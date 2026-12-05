@@ -1,0 +1,22 @@
+---
+// Placeholder da Fase 1. Dono a partir da Fase 2: motion (src/pages/index.astro).
+import { Font } from 'astro:assets';
+import '../styles/tokens.css';
+---
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Em construção</title>
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-mono" />
+  </head>
+  <body>
+    <main><h1>Em construção</h1><p class="num">R$ 2.289,99</p></main>
+  </body>
+</html>
+<style>
+  body { background: var(--bg-0); color: var(--text); font-family: var(--font-display); }
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+</style>

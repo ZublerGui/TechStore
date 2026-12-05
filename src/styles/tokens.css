@@ -1,0 +1,69 @@
+/*
+ * tokens.css — versão inicial (lead, Fase 1). Dono a partir da Fase 2: design (tarefa D1).
+ * Fonte: seção 4 de docs/briefing.md. Hex é a base; OKLCH substitui onde houver suporte.
+ * REGRA: nenhuma cor fora deste arquivo. Componentes usam var(--…).
+ */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: dark;
+
+    /* 60% — grafites (leve matiz frio) */
+    --bg-0: #050607;            /* fundo da página */
+    --bg-1: #0A0C0E;            /* seções */
+    --bg-2: #111417;            /* cards */
+    --bg-3: #181C20;            /* elevado */
+    --bg-4: #22272C;            /* hover e inputs */
+    --line: #2E343A;            /* hairline DECORATIVA (1,2–1,7:1) — nunca borda de controle */
+
+    /* Texto */
+    --text: #E8ECEF;            /* 17,68:1 no preto */
+    --text-muted: #9AA3AB;      /* 5,88:1 em --bg-4; também borda de controle (≥ 3:1) */
+
+    /* 30% — verde (luz, não bloco) */
+    --green: #76B900;           /* 8,71:1 no preto; botão verde = texto PRETO */
+    --green-hi: #8FD400;        /* hover, glow, foco */
+    --green-lo: #5A8F00;        /* pressionado; texto só grande sobre --bg-4 */
+    --green-deep: #1F3300;      /* superfícies tingidas */
+
+    /* 10% — roxo (uma coisa por viewport) */
+    --purple: #8B5CF6;          /* só preenchimento/glow — reprova como texto */
+    --purple-hi: #A78BFA;       /* texto roxo (6,79:1 em --bg-2) */
+    --purple-cta: #7C3AED;      /* botão roxo com texto branco (5,70:1) */
+    --purple-cta-deep: #6D28D9; /* botão roxo pressionado (7,10:1) */
+    --purple-deep: #2E1065;     /* base de glow */
+
+    /* Derivados semânticos */
+    --on-green: #050607;        /* texto sobre verde */
+    --on-purple: #FFFFFF;       /* texto sobre --purple-cta */
+    --tint-green: color-mix(in srgb, #76B900 8%, #050607);
+    --focus-ring: var(--green-hi);
+    --focus-ring-alt: var(--purple-hi);
+    --control-border: var(--text-muted);
+  }
+
+  @supports (color: oklch(0% 0 0)) {
+    :root {
+      --bg-0: oklch(12.1% 0.004 245.5);
+      --bg-1: oklch(15.3% 0.005 248.2);
+      --bg-2: oklch(18.9% 0.008 248.2);
+      --bg-3: oklch(22.4% 0.010 248.3);
+      --bg-4: oklch(27.0% 0.012 248.3);
+      --line: oklch(32.2% 0.014 248.2);
+      --text: oklch(94.1% 0.006 239.8);
+      --text-muted: oklch(71.1% 0.016 244.8);
+      --green: oklch(71.3% 0.194 130.8);
+      --green-hi: oklch(79.3% 0.211 129.4);
+      --green-lo: oklch(59.0% 0.161 130.8);
+      --green-deep: oklch(29.3% 0.078 129.5);
+      --purple: oklch(60.6% 0.219 292.7);
+      --purple-hi: oklch(70.9% 0.159 293.5);
+      --purple-cta: oklch(54.1% 0.247 293.0);
+      --purple-cta-deep: oklch(49.1% 0.241 292.6);
+      --purple-deep: oklch(28.3% 0.135 291.1);
+      --on-green: oklch(12.1% 0.004 245.5);
+      --tint-green: color-mix(in oklch, var(--green) 8%, var(--bg-0));
+    }
+  }
+}

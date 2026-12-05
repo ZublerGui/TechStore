@@ -1,0 +1,100 @@
+# PLAN.md — plano aprovado (05/12/2026)
+
+Briefing: `docs/briefing.md`. Regras de trabalho: `CLAUDE.md`. **Onde este plano diverge do briefing, vale o plano** (as divergências estão marcadas com ⚠).
+
+## 1. Direção estética — "datasheet industrial noturno"
+Uma ficha técnica impressa em papel preto, iluminada por baixo como uma PCB. A página é um documento técnico:
+- **Capítulos numerados** (`00`…`05`) com número gigante em Anybody wdth 140; títulos condensados (wdth 60–75).
+- **Legendas mono** no formato `FIG. 03 — DISSIPADOR / ALETAS ×48`, réguas e marcas de corte nas bordas dos blocos.
+- **Specs** em tabelas com hairlines e numerais tabulares.
+- **Assinatura:** linhas de blueprint que se desenham com o scroll (`stroke-dashoffset`, como plotter) + grain estático.
+- **Cor:** verde como luz (tintas `color-mix`, linhas, numeração); roxo uma única vez por viewport.
+- **Grid:** 14 colunas fluidas; conteúdo alterna entre 2–11 e 4–14; blueprints e números sangram para fora; legendas numa coluna estreita de margem.
+
+### Par de fontes (justificativa)
+- **Anybody** (OFL, variável: wght 100–900, **wdth 50–150**) — display **e** texto. Um único arquivo dá títulos condensados de chapa técnica e números de capítulo expandidos; o eixo `wdth` permite microinterações de largura. Não é Inter/Space Grotesk, então não lê como template.
+- **Martian Mono** (OFL, variável: wght 100–800, wdth 75–112,5) — preços, specs, legendas, badges. Mono → numerais naturalmente tabulares; ainda assim usar `tabular-nums`.
+- Self-hosted pelo Fonts API (já configurado em `astro.config.ts`; ~38 KB + ~57 KB woff2 latin). Preload só da display.
+- Risco: legibilidade da Anybody em parágrafo longo. Se a QA reprovar, texto corrido curto passa a Martian Mono wdth 87. Sem terceira família.
+
+### Imagens de produto
+Sem licença para fotos de lojas/fabricantes. Cada produto usa o **blueprint SVG original da sua categoria** com o modelo em mono. `imagens[]` aponta para `public/art/`.
+
+## 2. Decisões de stack
+- Sem framework de UI (ilhas em custom elements TS). Sem Tailwind. **Sem Lenis.**
+- Collections: `src/content.config.ts` com `file()` (confirmado no Astro 7.4.14), um JSON por categoria em `src/content/produtos/<categoria>.json`.
+- `validate:catalog` = `node scripts/validate-catalog.ts` (Node 26 roda TS nativo; `astro/zod`).
+- Testes unitários: `node --test` (`npm run test:unit`), sem dependência.
+- **CSP ligado** → proibido `style=""` no HTML (ver CLAUDE.md). A QA testa GSAP/Three com CSP; se quebrar, o lead desliga e registra aqui.
+- ⚠ **Styleguide em `/styleguide`** (`src/pages/styleguide.astro`, `noindex`), não `/_styleguide`: o Astro não gera rotas para arquivos com `_`.
+- ⚠ **Capítulos 00, 03, 04 e 05 da home** ficam com `motion` (dentro de M5); o capítulo 05 reaproveita o componente de comparação de preços de `loja` (`src/components/shop/PriceCompare.astro`).
+- Preço lido numa página de **busca** (2 placas-mãe KaBuM, fontes Terabyte) entra com a URL da busca e `observacao: 'URL de produto não capturada'`; prioridade no C3.
+- GPU 3D: **modelo procedural** por padrão (nenhum asset comercial limpo verificado). Frames do capítulo 02 e poster AVIF renderizados desse mesmo modelo.
+
+## 3. Pastas e donos
+Ver tabela em `CLAUDE.md` (fonte única).
+
+## 4. Tarefas
+Formato: **ID — tarefa** · depende de · critério de aceite.
+
+### design (agente design-system)
+- **D1 — tokens.css completo + `/styleguide`** · — · nenhum hex fora de `tokens.css` (grep `#[0-9a-f]{3,8}` em `src/` exceto tokens); styleguide mostra todos os tokens com razão de contraste.
+- **D2 — tipografia** (`<Font />`, escala `clamp()`, classes `.num` tabulares, eixos wdth) · D1 · preload só da display; CLS de fonte ≈ 0.
+- **D3 — `BaseLayout`, header com nav de vidro sticky, footer, skip link** · D1, D2 · skip link é a 1ª parada do Tab; landmarks `header/nav/main/footer`; nav com as 8 categorias na ordem; `lang="pt-BR"`.
+- **D4 — `Glass.astro`** (panel/card/nav/badge), camadas 1–6, liquid só com `html.liquid-ok` · D1 · styleguide mostra as camadas; aro para com reduced-motion.
+- **D5 — `Button`, `Badge`, `Price`, `Input`, `Select`, `Checkbox`, `Range`, `Skeleton`** · D1, D2, C5 (`formatBRL`/`formatData`) · foco visível, disabled, alvo ≥ 24 px, AA.
+- **D6 — 8 blueprints SVG** (GPU, CPU, RAM, M.2, fan, fonte, placa-mãe, gabinete) · D1 · originais, `currentColor`, `pathLength="1"`, servem de ícone, fundo e imagem de produto.
+
+### catalogo (agente catalog-data)
+- **C1 — schema Zod + collection + `validate:catalog`** · — · falha nos 4 casos da seção 8 (provado com fixtures inválidas em `scripts/fixtures/`).
+- **C2 — SEED → JSON** · C1 · validate passa; contagem por categoria igual ao seed; `null`/`origem`/`verificadoEm` exatamente como no seed.
+- **C3 — reverificação pelo navegador** (Pichau via meupc, Terabyte `?p=`, lacunas) · C2 + Playwright MCP · toda mudança com URL+data+origem; relatório em `docs/precos/2026-12.md`; nenhum bloqueio contornado.
+- **C4 — specs oficiais** (TDP, TGP, comprimento, fonte recomendada) · C2 · todo valor não nulo com URL em `fontesSpecs`.
+- **C5 — `porCategoria`, `facetas`, `filtrar`, `buscar`, `menorPreco`, `formatBRL`, `formatData`, `idadeDoPreco`** · C1 · testes unitários (acentos, `null`, empate, > 7 dias).
+- **C6 — compatibilidade + `/sobre-os-precos`** · C5, D3 · testes cobrem compatível / incompatível / "não foi possível checar".
+
+### loja (agente ecommerce-ui)
+- **L1 — listagem por categoria + ordenação** · D3, D5, C5 · 8 rotas estáticas; card com menor preço, loja, data.
+- **L2 — ilha de filtros na URL** · L1 · URL compartilhável reproduz estado; contagens; limpar; teclado.
+- **L3 — produto + tabela KaBuM × Terabyte × Pichau + compatibilidade** · C6, D4, D5 · badge roxo no menor; "preço consultado em DD/MM/AAAA"; `rel="noopener"`.
+- **L4 — carrinho** (`localStorage`, drawer + página, totais por loja, menor total, checklist, `aria-live`) · L3 · sobrevive a reload; botão leva às lojas; sem checkout.
+- **L5 — busca com índice JSON do build** · C5 · ignora acento/caixa; ≤ 100 KB JS gzip por rota.
+- **L6 — estados (vazio, esgotado, desatualizado, 404) + responsivo** · L1–L5 · screenshots 390/768/1440 aprovados pela QA.
+
+### motion (agente motion-3d)
+- **M1 — infra de motion** · D1 · Three fora do bundle inicial (verificado em `dist/`).
+- **M2 — GPU procedural com partes nomeadas → gltfpack** · M1 · ≤ 3 MB, ≤ 100 mil triângulos, nomes preservados; `docs/assets.md`.
+- **M3 — capítulo 01 Explosão** · M1, M2 · um canvas; pausa fora da tela; DPR limitado; etiquetas DOM.
+- **M4 — capítulo 02 Montagem** · M2 · ≤ 10 MB desktop / ≤ 5 MB mobile; preloader com progresso.
+- **M5 — capítulos 00, 03, 04, 05 + vidro em shader 30 fps** · D4, D6, C5, L3 · LCP = poster AVIF; parallax funciona sem JS.
+- **M6 — fallbacks + medição de FPS** · M3–M5 · reduced-motion = estado final sem pin.
+
+### qa (agente qa-perf-a11y)
+- **Q1 — Playwright (Chromium/Firefox/WebKit) + `test:e2e`** · — · smoke verde nos 3.
+- **Q2 — orçamento (JS gzip por rota, assets) + Lighthouse mobile** · Q1 · relatório em `docs/qa/`.
+- **Q3 — auditoria a11y** · D5, L3 · cada falha vira tarefa do dono.
+- **Q4 — e2e home → categoria → filtro → produto → carrinho + busca** · L4, L5 · verde nos 3 navegadores.
+- **Q5 — liquid-glass só no Chromium; fallbacks Firefox/WebKit; 3D no mobile** · D4, M6 · asserções por navegador.
+- **Q6 — screenshots 390/768/1440 por marco + resumo com números** · marcos · `docs/qa/<marco>/`.
+
+## 5. Marcos (commits só do lead)
+| Marco | Conteúdo | Commit |
+|---|---|---|
+| M1 | D1–D5, C1, C2, C5, Q1 | `feat: design system + catálogo` |
+| M2 | L1–L5, M1–M5, C3, C4, C6, D6, Q2–Q4 | `feat: páginas e scroll story` |
+| M3 | L6, M6, Q5, Q6 + correções da QA | `fix: qa` |
+
+Ciclo de verificação de cada marco: seção 12 do briefing.
+
+## 6. Riscos
+1. **Cobertura de preços** baixa em Pichau/Terabyte → muitos "preço não encontrado" (comportamento correto). Fontes (cache 14/10) já aparecem como desatualizadas.
+2. **Fatos do briefing não confirmáveis** (datas de Baseline, detalhes do Astro 7) → tudo atrás de `@supports` + fallback.
+3. **Hook `TaskCompleted`**: formato conferido na documentação na Fase 1; validar com `/doctor` após reinício.
+4. **CSP** pode conflitar com SplitText/Three/WebGPU → QA testa; plano B: desligar e registrar.
+5. **Lighthouse mobile ≥ 90 na home** → poster como LCP, sem 3D no mobile, GSAP só após interação/idle se preciso.
+6. **Custo de tokens** de 5 teammates → commits por marco permitem pausar.
+7. **Sites de fabricantes** podem bloquear leitura → spec fica `null`, compatibilidade mostra "não foi possível checar".
+8. **Hook global**: `astro check` falhando por arquivo de outro teammate bloqueia a conclusão de tarefa alheia → regra no CLAUDE.md: avisar o dono, não editar.
+
+## 7. Registro de decisões durante a execução
+- 05/12/2026 — Fase 1: Astro 7.4.14, GSAP 3.15.1, Three 0.187.0, Playwright 1.65.2, TypeScript 6.0.3, Node 26.13.1.
