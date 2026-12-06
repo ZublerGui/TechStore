@@ -1,0 +1,144 @@
+---
+/**
+ * Price — preço em BRL com loja, data da consulta e origem (seção 8).
+ * Formatação só por `formatBRL`/`formatData` de src/lib/catalog/preco.ts (C5).
+ *   - `null` → "preço não encontrado" (nunca R$ 0,00).
+ *   - Com data → "preço consultado em DD/MM/AAAA" + origem ("via meupc.net" etc.).
+ *   - Mais de 7 dias → selo "pode estar desatualizado".
+ * Passe `preco` (uma PrecoLoja) ou os campos soltos.
+ */
+import type { PrecoLoja } from '../../lib/catalog/types.ts';
+import {
+  formatBRL,
+  formatData,
+  fraseConsulta,
+  origemTexto,
+  precoDesatualizado,
+  TEXTO_SEM_PRECO,
+} from '../../lib/catalog/preco.ts';
+import Badge from './Badge.astro';
+
+interface Props {
+  preco?: PrecoLoja | null;
+  valor?: number | null;
+  loja?: string;
+  verificadoEm?: string | null;
+  origem?: PrecoLoja['origem'];
+  /** Ex.: "Menor preço no PIX". A loja entra depois de dois-pontos. */
+  rotulo?: string;
+  tamanho?: 'sm' | 'md' | 'lg';
+  /** Data de referência 'AAAA-MM-DD' para o selo de desatualizado (padrão: hoje no build). */
+  hoje?: string;
+  /** Esconde a linha de data/origem (só quando ela aparece em outro lugar, ex. cabeçalho da tabela). */
+  semData?: boolean;
+  class?: string;
+}
+
+const p = Astro.props;
+const valor = p.valor !== undefined ? p.valor : (p.preco?.precoPix ?? null);
+const loja = p.loja ?? p.preco?.loja;
+const verificadoEm = p.verificadoEm !== undefined ? p.verificadoEm : (p.preco?.verificadoEm ?? null);
+const origem = p.origem !== undefined ? p.origem : (p.preco?.origem ?? null);
+const tamanho = p.tamanho ?? 'md';
+
+const temPreco = typeof valor === 'number' && Number.isFinite(valor);
+const texto = formatBRL(valor);
+// "R$ 1.299,99" → moeda / inteiro / centavos (só visual; o texto continua contínuo para leitores de tela)
+const partes = temPreco ? /^(\D+?)\s*([\d.]+),(\d{2})$/u.exec(texto) : null;
+const frase = fraseConsulta(verificadoEm);
+const origemTxt = origemTexto(origem);
+const desatualizado = temPreco && precoDesatualizado(verificadoEm, p.hoje);
+---
+
+<div class:list={['price', `price--${tamanho}`, { 'price--vazio': !temPreco }, p.class]}>
+  {
+    (p.rotulo || loja) && (
+      <p class="price__rotulo">
+        {p.rotulo}
+        {p.rotulo && loja && ': '}
+        {loja && <strong class="price__loja">{loja}</strong>}
+      </p>
+    )
+  }
+  {
+    temPreco ? (
+      <p class="price__valor">
+        <data value={(valor as number).toFixed(2)}>
+          {partes ? (
+            <>
+              <span class="price__moeda">{partes[1]}</span>
+              <span class="price__int">{partes[2]}</span>
+              <span class="price__cent">,{partes[3]}</span>
+            </>
+          ) : (
+            texto
+          )}
+        </data>
+      </p>
+    ) : (
+      <p class="price__nada">{TEXTO_SEM_PRECO}</p>
+    )
+  }
+  {
+    !p.semData && temPreco && frase && (
+      <p class="price__meta">
+        {frase.replace(formatData(verificadoEm), '')}
+        <time datetime={verificadoEm ?? undefined}>{formatData(verificadoEm)}</time>
+        {origemTxt && <span class="price__origem"> · {origemTxt}</span>}
+      </p>
+    )
+  }
+  {desatualizado && <Badge variant="alerta" class="price__selo">pode estar desatualizado</Badge>}
+</div>
+
+<style is:global>
+  @layer components {
+    .price {
+      display: grid;
+      justify-items: start;
+      gap: 0.25rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .price__rotulo {
+      font-family: var(--font-mono);
+      font-size: var(--step--2);
+      font-stretch: var(--wdth-mono-narrow);
+      letter-spacing: var(--tracking-caps);
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .price__loja { color: var(--text); font-weight: 600; }
+    .price__valor {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      line-height: 1;
+      color: var(--text);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums slashed-zero;
+    }
+    .price__moeda { font-size: 0.5em; font-weight: 400; color: var(--green); margin-inline-end: 0.3em; vertical-align: 0.55em; }
+    .price__int { letter-spacing: -0.03em; }
+    .price__cent { font-size: 0.55em; font-weight: 400; vertical-align: 0.6em; color: var(--text-muted); }
+    .price__nada {
+      font-family: var(--font-mono);
+      font-size: var(--step--1);
+      color: var(--text-muted);
+      padding-block: 0.15em;
+      border-block-end: 1px dashed var(--line-strong);
+    }
+    .price__meta {
+      font-family: var(--font-mono);
+      font-size: var(--step--2);
+      font-stretch: var(--wdth-mono-narrow);
+      color: var(--text-muted);
+    }
+    .price__meta time { color: var(--text); }
+    .price__selo { margin-block-start: 0.2rem; }
+
+    .price--sm .price__valor { font-size: var(--step-1); }
+    .price--md .price__valor { font-size: var(--step-3); }
+    .price--lg .price__valor { font-size: var(--step-5); font-weight: 500; }
+    .price--lg .price__moeda { font-size: 0.36em; }
+    .price--lg .price__cent { font-size: 0.4em; }
+  }
+</style>

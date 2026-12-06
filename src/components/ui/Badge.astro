@@ -1,0 +1,93 @@
+---
+/**
+ * Badge — selo mono em caixa alta.
+ *   neutro   → texto --text-muted em --bg-3 (6,69:1)
+ *   verde    → texto --green em tinta verde (≥ 7:1)
+ *   roxo     → "menor preço": --purple-cta + texto branco (5,70:1). Conta como o roxo do viewport.
+ *   alerta   → "pode estar desatualizado" / "não foi possível checar": texto --warn (≥ 7,7:1)
+ *   perigo   → "incompatível" / "esgotado": texto --danger (≥ 6,5:1)
+ * O significado nunca depende só da cor: todo selo tem texto e as variantes de estado têm ícone.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Variante = 'neutro' | 'verde' | 'roxo' | 'alerta' | 'perigo';
+
+interface Props extends HTMLAttributes<'span'> {
+  variant?: Variante;
+  /** Esconde o ícone padrão das variantes alerta/perigo/verde. */
+  semIcone?: boolean;
+}
+
+const { variant = 'neutro', semIcone = false, class: className, ...rest } = Astro.props;
+const icone = semIcone ? null : variant === 'alerta' ? 'alerta' : variant === 'perigo' ? 'perigo' : variant === 'verde' ? 'ok' : null;
+---
+
+<span class:list={['badge', `badge--${variant}`, className]} {...rest}>
+  {
+    icone === 'alerta' && (
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.8 15 14H1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /><path d="M8 6v3.6M8 11.2v1.3" stroke="currentColor" stroke-width="1.6" /></svg>
+    )
+  }
+  {
+    icone === 'perigo' && (
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="m5.5 5.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.6" /></svg>
+    )
+  }
+  {
+    icone === 'ok' && (
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 8.5 3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+    )
+  }
+  <slot />
+</span>
+
+<style is:global>
+  @layer components {
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4em;
+      padding: 0.3em 0.6em;
+      font-family: var(--font-mono);
+      font-size: var(--step--2);
+      font-weight: 500;
+      font-stretch: var(--wdth-mono-narrow);
+      line-height: 1.25;
+      letter-spacing: var(--tracking-caps);
+      text-transform: uppercase;
+      white-space: nowrap;
+      vertical-align: middle;
+      border: 1px solid transparent;
+      border-radius: var(--radius-xs);
+      font-variant-numeric: tabular-nums;
+    }
+    .badge svg { width: 1.1em; height: 1.1em; flex: none; }
+
+    .badge--neutro { color: var(--text-muted); background: var(--bg-3); border-color: var(--line); }
+    .badge--verde {
+      color: var(--green);
+      background: var(--tint-green);
+      border-color: color-mix(in oklch, var(--green) 40%, transparent);
+    }
+    .badge--roxo {
+      color: var(--on-purple);
+      background: var(--purple-cta);
+      border-color: var(--purple-cta);
+      box-shadow: 0 0 1.2rem -0.3rem var(--glow-purple);
+    }
+    .badge--alerta {
+      color: var(--warn);
+      background: var(--bg-2);
+      border-color: color-mix(in oklch, var(--warn) 45%, transparent);
+      border-style: dashed;
+    }
+    .badge--perigo {
+      color: var(--danger);
+      background: var(--bg-2);
+      border-color: color-mix(in oklch, var(--danger) 45%, transparent);
+    }
+    @media (forced-colors: active) {
+      .badge { border-color: CanvasText; }
+    }
+  }
+</style>

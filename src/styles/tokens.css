@@ -1,7 +1,11 @@
 /*
- * tokens.css — versão inicial (lead, Fase 1). Dono a partir da Fase 2: design (tarefa D1).
- * Fonte: seção 4 de docs/briefing.md. Hex é a base; OKLCH substitui onde houver suporte.
- * REGRA: nenhuma cor fora deste arquivo. Componentes usam var(--…).
+ * tokens.css — dono: design (D1). Fonte: seção 4 de docs/briefing.md.
+ * REGRA: nenhuma cor fora deste arquivo. Componentes usam var(--…) e tintas com color-mix().
+ * Hex é a base (com alfa em #RRGGBBAA quando preciso); OKLCH substitui onde houver suporte.
+ * Contrastes (WCAG 2.x) calculados sobre os hex; o /styleguide recalcula no build a partir deste arquivo.
+ *
+ * Fontes: --font-display (Anybody) e --font-mono (Martian Mono) são definidas pelo <Font /> do Astro
+ * (cssVariable em astro.config.ts). Aqui só se referem a elas.
  */
 @layer reset, tokens, base, layout, components, utilities;
 
@@ -9,38 +13,131 @@
   :root {
     color-scheme: dark;
 
-    /* 60% — grafites (leve matiz frio) */
+    /* ── 60% — grafites (leve matiz frio) ─────────────────────────────── */
     --bg-0: #050607;            /* fundo da página */
     --bg-1: #0A0C0E;            /* seções */
     --bg-2: #111417;            /* cards */
     --bg-3: #181C20;            /* elevado */
     --bg-4: #22272C;            /* hover e inputs */
-    --line: #2E343A;            /* hairline DECORATIVA (1,2–1,7:1) — nunca borda de controle */
+    --line: #2E343A;            /* hairline DECORATIVA (1,20–1,61:1) — nunca borda de controle */
+    --line-strong: #6B747C;     /* régua/hairline forte: ≥ 3,17:1 em bg-0…bg-4 (serve como borda de controle) */
 
-    /* Texto */
-    --text: #E8ECEF;            /* 17,68:1 no preto */
-    --text-muted: #9AA3AB;      /* 5,88:1 em --bg-4; também borda de controle (≥ 3:1) */
+    /* ── Texto ──────────────────────────────────────────────────────────── */
+    --text: #E8ECEF;            /* 17,68:1 no preto; 13,9:1 em bg-4 */
+    --text-muted: #9AA3AB;      /* 7,92:1 em bg-0 · 5,88:1 em bg-4; também borda de controle */
 
-    /* 30% — verde (luz, não bloco) */
-    --green: #76B900;           /* 8,71:1 no preto; botão verde = texto PRETO */
+    /* ── 30% — verde (luz, não bloco) ──────────────────────────────────── */
+    --green: #76B900;           /* 8,41:1 em bg-0 · 6,25:1 em bg-4; botão verde = texto PRETO */
     --green-hi: #8FD400;        /* hover, glow, foco */
-    --green-lo: #5A8F00;        /* pressionado; texto só grande sobre --bg-4 */
+    --green-lo: #5A8F00;        /* pressionado; borda de controle (≥ 3,85:1); texto só grande sobre bg-4 */
     --green-deep: #1F3300;      /* superfícies tingidas */
 
-    /* 10% — roxo (uma coisa por viewport) */
-    --purple: #8B5CF6;          /* só preenchimento/glow — reprova como texto */
-    --purple-hi: #A78BFA;       /* texto roxo (6,79:1 em --bg-2) */
+    /* ── 10% — roxo (uma coisa por viewport) ───────────────────────────── */
+    --purple: #8B5CF6;          /* só preenchimento/glow — reprova como texto (4,36:1 em bg-2) */
+    --purple-hi: #A78BFA;       /* texto roxo (6,79:1 em bg-2) e anel de foco alternativo */
     --purple-cta: #7C3AED;      /* botão roxo com texto branco (5,70:1) */
     --purple-cta-deep: #6D28D9; /* botão roxo pressionado (7,10:1) */
     --purple-deep: #2E1065;     /* base de glow */
 
-    /* Derivados semânticos */
-    --on-green: #050607;        /* texto sobre verde */
+    /* ── Estado (fora do 60/30/10; só texto/ícone pequeno, nunca bloco) ── */
+    --warn: #E9B04F;            /* "pode estar desatualizado", "não foi possível checar" (7,74:1 em bg-4) */
+    --danger: #FF8A7A;          /* erro de campo, "incompatível" (6,57:1 em bg-4) */
+
+    /* ── Derivados semânticos ──────────────────────────────────────────── */
+    --on-green: #050607;        /* texto sobre verde (8,41:1; 5,18:1 sobre --green-lo) */
     --on-purple: #FFFFFF;       /* texto sobre --purple-cta */
     --tint-green: color-mix(in srgb, #76B900 8%, #050607);
+    --tint-purple: color-mix(in srgb, #8B5CF6 10%, #050607);
     --focus-ring: var(--green-hi);
     --focus-ring-alt: var(--purple-hi);
     --control-border: var(--text-muted);
+    --control-bg: var(--bg-4);
+    --control-disabled-text: var(--text-muted);
+
+    /* ── Vidro (seção 5) ───────────────────────────────────────────────── */
+    --glass-tint: #1114178C;            /* ≈ oklch(18% .01 248 / .55) */
+    --glass-tint-solid: #111417EB;      /* sem backdrop-filter (fallback/mobile) */
+    --glass-edge: #FFFFFF1A;            /* borda de espessura: branco 10% */
+    --glass-rim-base: color-mix(in srgb, #76B900 22%, transparent);
+    --glass-rim-hot: var(--green-hi);   /* hotspot do aro; [data-destaque] troca para roxo */
+    --glass-blur: 16px;
+    --glass-saturate: 180%;
+    --glass-thickness: 4px;
+    --grain: url('/art/grain.png');
+    --grain-opacity: 1;         /* o PNG já tem alfa ≤ 10 % (grain sutil); reduza aqui se precisar */
+
+    /* ── Luz (profundidade = camadas + luz, não sombra genérica) ───────── */
+    --glow-green: color-mix(in srgb, #8FD400 45%, transparent);
+    --glow-purple: color-mix(in srgb, #8B5CF6 45%, transparent);
+    --shade: #000000A6;                 /* só para escurecer fundo de drawer/modal */
+
+    /* ── Tipografia ────────────────────────────────────────────────────── */
+    --font-text: var(--font-display);
+    /* Escala fluida 360 → 1440 px (razão ~1,2 → ~1,333) */
+    --step--2: clamp(0.69rem, 0.67rem + 0.09vw, 0.75rem);
+    --step--1: clamp(0.8rem, 0.77rem + 0.15vw, 0.9rem);
+    --step-0: clamp(0.95rem, 0.91rem + 0.2vw, 1.075rem);
+    --step-1: clamp(1.14rem, 1.06rem + 0.37vw, 1.4rem);
+    --step-2: clamp(1.37rem, 1.22rem + 0.65vw, 1.85rem);
+    --step-3: clamp(1.64rem, 1.38rem + 1.12vw, 2.5rem);
+    --step-4: clamp(1.97rem, 1.54rem + 1.9vw, 3.4rem);
+    --step-5: clamp(2.36rem, 1.66rem + 3.1vw, 4.7rem);
+    --step-6: clamp(2.83rem, 1.7rem + 5vw, 6.6rem);
+    --step-chapter: clamp(5.5rem, 2.5rem + 15vw, 17rem); /* números de capítulo gigantes */
+    /* Eixo wdth (Anybody 50–150 %, Martian Mono 75–112,5 %) via font-stretch */
+    --wdth-condensed: 62%;
+    --wdth-semi: 80%;
+    --wdth-normal: 100%;
+    --wdth-wide: 125%;
+    --wdth-chapter: 140%;
+    --wdth-mono-narrow: 87.5%;
+    --leading-tight: 0.95;
+    --leading-snug: 1.15;
+    --leading-body: 1.55;
+    --tracking-caps: 0.08em;
+    --measure: 66ch;
+
+    /* ── Espaço (fluido) ───────────────────────────────────────────────── */
+    --space-3xs: clamp(0.25rem, 0.23rem + 0.09vw, 0.31rem);
+    --space-2xs: clamp(0.5rem, 0.48rem + 0.09vw, 0.56rem);
+    --space-xs: clamp(0.75rem, 0.71rem + 0.19vw, 0.88rem);
+    --space-s: clamp(1rem, 0.94rem + 0.28vw, 1.19rem);
+    --space-m: clamp(1.5rem, 1.42rem + 0.37vw, 1.75rem);
+    --space-l: clamp(2rem, 1.89rem + 0.46vw, 2.38rem);
+    --space-xl: clamp(3rem, 2.83rem + 0.74vw, 3.56rem);
+    --space-2xl: clamp(4rem, 3.5rem + 2.2vw, 5.5rem);
+    --space-3xl: clamp(6rem, 4.9rem + 4.8vw, 9.25rem);
+
+    /* ── Grid editorial (14 colunas) ───────────────────────────────────── */
+    --page-max: 1560px;
+    --page-pad: clamp(1rem, 0.4rem + 2.6vw, 2.75rem);
+    --gutter: clamp(0.25rem, -0.1rem + 1.5vw, 1.5rem);
+    --header-h: 3.75rem;
+
+    /* ── Forma ─────────────────────────────────────────────────────────── */
+    --radius-xs: 2px;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 14px;
+    --hairline: 1px;
+    --target-min: 2.75rem;  /* 44 px; mínimo absoluto do projeto = 24 px */
+    --target-small: 1.5rem; /* 24 px */
+
+    /* ── Movimento ─────────────────────────────────────────────────────── */
+    --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --dur-1: 120ms;
+    --dur-2: 220ms;
+    --dur-3: 420ms;
+    --lift: -1.5px;         /* hover desloca 1–2 px */
+
+    /* ── Camadas ───────────────────────────────────────────────────────── */
+    --z-base: 1;
+    --z-sticky: 40;
+    --z-header: 50;
+    --z-drawer: 80;
+    --z-toast: 90;
+    --z-skip: 100;
   }
 
   @supports (color: oklch(0% 0 0)) {
@@ -51,6 +148,7 @@
       --bg-3: oklch(22.4% 0.010 248.3);
       --bg-4: oklch(27.0% 0.012 248.3);
       --line: oklch(32.2% 0.014 248.2);
+      --line-strong: oklch(55.4% 0.017 244.9);
       --text: oklch(94.1% 0.006 239.8);
       --text-muted: oklch(71.1% 0.016 244.8);
       --green: oklch(71.3% 0.194 130.8);
@@ -62,8 +160,19 @@
       --purple-cta: oklch(54.1% 0.247 293.0);
       --purple-cta-deep: oklch(49.1% 0.241 292.6);
       --purple-deep: oklch(28.3% 0.135 291.1);
+      --warn: oklch(79.2% 0.131 78.1);
+      --danger: oklch(75.8% 0.145 29.0);
       --on-green: oklch(12.1% 0.004 245.5);
+      --on-purple: oklch(100% 0 0);
       --tint-green: color-mix(in oklch, var(--green) 8%, var(--bg-0));
+      --tint-purple: color-mix(in oklch, var(--purple) 10%, var(--bg-0));
+      --glass-tint: oklch(18% 0.01 248 / 0.55);
+      --glass-tint-solid: oklch(18% 0.01 248 / 0.92);
+      --glass-edge: oklch(100% 0 0 / 0.1);
+      --glass-rim-base: color-mix(in oklch, var(--green) 22%, transparent);
+      --glow-green: color-mix(in oklch, var(--green-hi) 45%, transparent);
+      --glow-purple: color-mix(in oklch, var(--purple) 45%, transparent);
+      --shade: oklch(0% 0 0 / 0.65);
     }
   }
 }

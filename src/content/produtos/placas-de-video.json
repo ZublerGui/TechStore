@@ -1,0 +1,1330 @@
+[
+  {
+    "id": "gigabyte-rx-9050-gaming-oc-8g",
+    "slug": "gigabyte-rx-9050-gaming-oc-8g",
+    "categoria": "placas-de-video",
+    "marca": "Gigabyte",
+    "modelo": "RX 9050 Gaming OC 8G",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RX 9050",
+      "vramGB": 8,
+      "tipoMemoria": "GDDR6",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 2599.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 305.88
+        },
+        "url": "https://www.kabum.com.br/produto/1053619/placa-de-video-gigabyte-rx-9050-gaming-oc-8gb-amd-radeon-8gb-gddr6-128bit-gv-r9050gaming-oc-8gd",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 2198.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 215.59
+        },
+        "url": "https://www.terabyteshop.com.br/produto/43022",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: Gigabyte RX 9050 Gaming OC 8G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/1053619/placa-de-video-gigabyte-rx-9050-gaming-oc-8gb-amd-radeon-8gb-gddr6-128bit-gv-r9050gaming-oc-8gd"
+    ]
+  },
+  {
+    "id": "msi-rtx-5050-shadow-2x-oc-8g",
+    "slug": "msi-rtx-5050-shadow-2x-oc-8g",
+    "categoria": "placas-de-video",
+    "marca": "MSI",
+    "modelo": "RTX 5050 Shadow 2X OC 8G",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RTX 5050",
+      "vramGB": 8,
+      "tipoMemoria": "GDDR7",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 3199.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 313.72
+        },
+        "url": "https://www.terabyteshop.com.br/produto/44895",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: MSI RTX 5050 Shadow 2X OC 8G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": []
+  },
+  {
+    "id": "asus-dual-rtx-5060-oc-8g",
+    "slug": "asus-dual-rtx-5060-oc-8g",
+    "categoria": "placas-de-video",
+    "marca": "ASUS",
+    "modelo": "Dual RTX 5060 OC 8G",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RTX 5060",
+      "vramGB": 8,
+      "tipoMemoria": "GDDR7",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 3799.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 447.05
+        },
+        "url": "https://www.kabum.com.br/produto/1052410/placa-de-video-rtx-5060-dual-oc-asus-8gb-gddr7-90yv0ps0-m0na00",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 3549.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 348.04
+        },
+        "url": "https://www.terabyteshop.com.br/produto/36243",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: ASUS Dual RTX 5060 OC 8G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/1052410/placa-de-video-rtx-5060-dual-oc-asus-8gb-gddr7-90yv0ps0-m0na00"
+    ]
+  },
+  {
+    "id": "msi-rtx-5060-8g-ventus-2x-oc",
+    "slug": "msi-rtx-5060-8g-ventus-2x-oc",
+    "categoria": "placas-de-video",
+    "marca": "MSI",
+    "modelo": "RTX 5060 8G Ventus 2X OC",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RTX 5060",
+      "vramGB": 8,
+      "tipoMemoria": "GDDR7",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 3799.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 399.99
+        },
+        "url": "https://www.kabum.com.br/produto/997884/placa-de-video-msi-geforce-rtx5060-8gb-gdrr7-ventus-oc-edition-2x-128-bits-912-v537-054",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 3649.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 357.84
+        },
+        "url": "https://www.terabyteshop.com.br/produto/36248",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: MSI RTX 5060 8G Ventus 2X OC",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/997884/placa-de-video-msi-geforce-rtx5060-8gb-gdrr7-ventus-oc-edition-2x-128-bits-912-v537-054"
+    ]
+  },
+  {
+    "id": "zotac-rtx-5060-twin-edge-oc-8g",
+    "slug": "zotac-rtx-5060-twin-edge-oc-8g",
+    "categoria": "placas-de-video",
+    "marca": "Zotac",
+    "modelo": "RTX 5060 Twin Edge OC 8G",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RTX 5060",
+      "vramGB": 8,
+      "tipoMemoria": "GDDR7",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 3599.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 399.99
+        },
+        "url": "https://www.kabum.com.br/produto/1078268/placa-de-video-zotac-gaming-rtx-5060-twin-edge-oc-nvidia-geforce-8gb-gddr7-128-bits-dual-fan-dlss-4-zt-b50600h-10m",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://www.terabyteshop.com.br/produto/43745",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "esgotado",
+        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: Zotac RTX 5060 Twin Edge OC 8G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/1078268/placa-de-video-zotac-gaming-rtx-5060-twin-edge-oc-nvidia-geforce-8gb-gddr7-128-bits-dual-fan-dlss-4-zt-b50600h-10m"
+    ]
+  },
+  {
+    "id": "msi-rtx-5060-ti-8g-ventus-2x-oc-plus",
+    "slug": "msi-rtx-5060-ti-8g-ventus-2x-oc-plus",
+    "categoria": "placas-de-video",
+    "marca": "MSI",
+    "modelo": "RTX 5060 Ti 8G Ventus 2X OC Plus",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RTX 5060 Ti",
+      "vramGB": 8,
+      "tipoMemoria": "GDDR7",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 4199.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 494.11
+        },
+        "url": "https://www.kabum.com.br/produto/751906/placa-de-video-msi-rtx-5060-ti-8g-ventus-2x-oc-plus-nvidia-geforce-8gb-gddr7-128-bit-2617-mhz-fp4-e-dlss-4-ray-tracing-g506t-8v2cp",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: MSI RTX 5060 Ti 8G Ventus 2X OC Plus",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/751906/placa-de-video-msi-rtx-5060-ti-8g-ventus-2x-oc-plus-nvidia-geforce-8gb-gddr7-128-bit-2617-mhz-fp4-e-dlss-4-ray-tracing-g506t-8v2cp"
+    ]
+  },
+  {
+    "id": "asus-prime-rtx-5060-ti-o16g",
+    "slug": "asus-prime-rtx-5060-ti-o16g",
+    "categoria": "placas-de-video",
+    "marca": "ASUS",
+    "modelo": "Prime RTX 5060 Ti O16G",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RTX 5060 Ti",
+      "vramGB": 16,
+      "tipoMemoria": "GDDR7",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 6299.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 741.17
+        },
+        "url": "https://www.kabum.com.br/produto/730379/placa-de-video-asus-prime-rtx-5060-ti-o16g-nvidia-geforce-16gb-gddr7-128-bits-2602mhz-opengl-4-6-ray-tracing-90yv0mh2-m0na00",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 5989.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 587.25
+        },
+        "url": "https://www.terabyteshop.com.br/produto/35792",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: ASUS Prime RTX 5060 Ti O16G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/730379/placa-de-video-asus-prime-rtx-5060-ti-o16g-nvidia-geforce-16gb-gddr7-128-bits-2602mhz-opengl-4-6-ray-tracing-90yv0mh2-m0na00"
+    ]
+  },
+  {
+    "id": "gigabyte-rtx-5060-ti-gaming-oc-16g",
+    "slug": "gigabyte-rtx-5060-ti-gaming-oc-16g",
+    "categoria": "placas-de-video",
+    "marca": "Gigabyte",
+    "modelo": "RTX 5060 Ti Gaming OC 16G",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RTX 5060 Ti",
+      "vramGB": 16,
+      "tipoMemoria": "GDDR7",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 5973.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 585.69
+        },
+        "url": "https://www.terabyteshop.com.br/produto/35800",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: Gigabyte RTX 5060 Ti Gaming OC 16G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": []
+  },
+  {
+    "id": "palit-rtx-5070-infinity-3-12g",
+    "slug": "palit-rtx-5070-infinity-3-12g",
+    "categoria": "placas-de-video",
+    "marca": "Palit",
+    "modelo": "RTX 5070 Infinity 3 12G",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RTX 5070",
+      "vramGB": 12,
+      "tipoMemoria": "GDDR7",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 6999.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 795.45
+        },
+        "url": "https://www.kabum.com.br/produto/989623/placa-de-video-palit-rtx-5070-infinity-3-nvidia-geforce-12gb-gddr7-192bit-3-dp-e-hdmi-ne75070019k9-gb2050s",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "pre-venda",
+        "observacao": "Pré-venda"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 6799.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 666.67
+        },
+        "url": "https://www.terabyteshop.com.br/produto/35242",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://www.pichau.com.br/placa-de-video-palit-geforce-rtx-5070-infinity-3-12gb-gddr7-192-bit-ne75070019k9-gb2050s-nac",
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado",
+        "observacao": "URL do produto conhecida; preço não lido"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: Palit RTX 5070 Infinity 3 12G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/989623/placa-de-video-palit-rtx-5070-infinity-3-nvidia-geforce-12gb-gddr7-192bit-3-dp-e-hdmi-ne75070019k9-gb2050s"
+    ]
+  },
+  {
+    "id": "asus-dual-rtx-5070-o12g",
+    "slug": "asus-dual-rtx-5070-o12g",
+    "categoria": "placas-de-video",
+    "marca": "ASUS",
+    "modelo": "Dual RTX 5070 O12G",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RTX 5070",
+      "vramGB": 12,
+      "tipoMemoria": "GDDR7",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 6999.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 777.77
+        },
+        "url": "https://www.kabum.com.br/produto/1076357/placa-de-video-asus-dual-nvidia-geforce-rtx-5070-12gb-gddr7-dual-rtx5070-o12g",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: ASUS Dual RTX 5070 O12G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/1076357/placa-de-video-asus-dual-nvidia-geforce-rtx-5070-12gb-gddr7-dual-rtx5070-o12g"
+    ]
+  },
+  {
+    "id": "gigabyte-rtx-5070-gaming-oc-12g",
+    "slug": "gigabyte-rtx-5070-gaming-oc-12g",
+    "categoria": "placas-de-video",
+    "marca": "Gigabyte",
+    "modelo": "RTX 5070 Gaming OC 12G",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RTX 5070",
+      "vramGB": 12,
+      "tipoMemoria": "GDDR7",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 6999.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 686.27
+        },
+        "url": "https://www.terabyteshop.com.br/produto/34884",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://www.pichau.com.br/placa-de-video-gigabyte-geforce-rtx-5070-gaming-oc-12gb-gddr7-192-bit-gv-n5070gaming-oc-12gd",
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado",
+        "observacao": "URL do produto conhecida; preço não lido"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: Gigabyte RTX 5070 Gaming OC 12G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.pichau.com.br/placa-de-video-gigabyte-geforce-rtx-5070-gaming-oc-12gb-gddr7-192-bit-gv-n5070gaming-oc-12gd"
+    ]
+  },
+  {
+    "id": "msi-rtx-5070-ti-16g-ventus-3x-oc",
+    "slug": "msi-rtx-5070-ti-16g-ventus-3x-oc",
+    "categoria": "placas-de-video",
+    "marca": "MSI",
+    "modelo": "RTX 5070 Ti 16G Ventus 3X OC",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RTX 5070 Ti",
+      "vramGB": 16,
+      "tipoMemoria": "GDDR7",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 11999,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 1199.9
+        },
+        "url": "https://www.kabum.com.br/produto/726011/placa-de-video-rtx-5070-ti-16gb-gddr7-256bits-ventus-3x-oc-msi-912-v531-092",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-cache",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://www.terabyteshop.com.br/produto/34716/placa-de-video-msi-nvidia-geforce-rtx-5070-ti-ventus-3x-oc-16gb-gddr7-dlss-ray-tracing-g507t-16v3c",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "indisponivel"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: MSI RTX 5070 Ti 16G Ventus 3X OC",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/726011/placa-de-video-rtx-5070-ti-16gb-gddr7-256bits-ventus-3x-oc-msi-912-v531-092"
+    ]
+  },
+  {
+    "id": "asus-prime-rtx-5070-ti-oc-16g",
+    "slug": "asus-prime-rtx-5070-ti-oc-16g",
+    "categoria": "placas-de-video",
+    "marca": "ASUS",
+    "modelo": "Prime RTX 5070 Ti OC 16G",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RTX 5070 Ti",
+      "vramGB": 16,
+      "tipoMemoria": "GDDR7",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 10299.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 1009.8
+        },
+        "url": "https://www.terabyteshop.com.br/produto/34579/placa-de-video-asus-prime-nvidia-geforce-rtx-5070-ti-oc-edition-16gb-gddr7-dlss-ray-tracing-prime-rtx5070ti-o16g",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: ASUS Prime RTX 5070 Ti OC 16G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.terabyteshop.com.br/produto/34579/placa-de-video-asus-prime-nvidia-geforce-rtx-5070-ti-oc-edition-16gb-gddr7-dlss-ray-tracing-prime-rtx5070ti-o16g"
+    ]
+  },
+  {
+    "id": "palit-rtx-5080-gamingpro-oc-v1-16g",
+    "slug": "palit-rtx-5080-gamingpro-oc-v1-16g",
+    "categoria": "placas-de-video",
+    "marca": "Palit",
+    "modelo": "RTX 5080 GamingPro OC V1 16G",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RTX 5080",
+      "vramGB": 16,
+      "tipoMemoria": "GDDR7",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 13999.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 1555.55
+        },
+        "url": "https://www.kabum.com.br/produto/1088882/placa-de-video-palit-geforce-rtx-5080-gamingpro-oc-v1-nvidia-geforce-16gb-gddr7-256-bits-ne75080s19t2-gb2031y",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 13149.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 1289.22
+        },
+        "url": "https://www.terabyteshop.com.br/produto/41158",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: Palit RTX 5080 GamingPro OC V1 16G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/1088882/placa-de-video-palit-geforce-rtx-5080-gamingpro-oc-v1-nvidia-geforce-16gb-gddr7-256-bits-ne75080s19t2-gb2031y"
+    ]
+  },
+  {
+    "id": "zotac-rtx-5080-solid-core-oc-16g",
+    "slug": "zotac-rtx-5080-solid-core-oc-16g",
+    "categoria": "placas-de-video",
+    "marca": "Zotac",
+    "modelo": "RTX 5080 Solid Core OC 16G",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RTX 5080",
+      "vramGB": 16,
+      "tipoMemoria": "GDDR7",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 13999.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 1555.55
+        },
+        "url": "https://www.kabum.com.br/produto/1086061/placa-de-video-zotac-rtx-5080-solid-core-oc-nvidia-geforce-16gb-gddr7-256bits-zt-b50800j2-10a-",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 12799.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 1254.9
+        },
+        "url": "https://www.terabyteshop.com.br/produto/43103",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: Zotac RTX 5080 Solid Core OC 16G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/1086061/placa-de-video-zotac-rtx-5080-solid-core-oc-nvidia-geforce-16gb-gddr7-256bits-zt-b50800j2-10a-"
+    ]
+  },
+  {
+    "id": "msi-rtx-5080-16g-shadow-3x-oc",
+    "slug": "msi-rtx-5080-16g-shadow-3x-oc",
+    "categoria": "placas-de-video",
+    "marca": "MSI",
+    "modelo": "RTX 5080 16G Shadow 3X OC",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RTX 5080",
+      "vramGB": 16,
+      "tipoMemoria": "GDDR7",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 14759.98,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 1639.99
+        },
+        "url": "https://www.kabum.com.br/produto/776956/placa-de-video-rtx-5080-shadow-3x-oc-16g-msi-nvidia-geforce-16gb-gddr7-256bits-dlss-ray-tracing-912-v531-031",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 13459.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 1319.61
+        },
+        "url": "https://www.terabyteshop.com.br/produto/35003",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: MSI RTX 5080 16G Shadow 3X OC",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/776956/placa-de-video-rtx-5080-shadow-3x-oc-16g-msi-nvidia-geforce-16gb-gddr7-256bits-dlss-ray-tracing-912-v531-031"
+    ]
+  },
+  {
+    "id": "asus-tuf-gaming-rtx-5090-32g",
+    "slug": "asus-tuf-gaming-rtx-5090-32g",
+    "categoria": "placas-de-video",
+    "marca": "ASUS",
+    "modelo": "TUF Gaming RTX 5090 32G",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RTX 5090",
+      "vramGB": 32,
+      "tipoMemoria": "GDDR7",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 49999.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 5882.35
+        },
+        "url": "https://www.kabum.com.br/produto/700805/placa-de-video-asus-rtx5090-tuf-gaming-nvidia-geforce-32gb-gddr7-g-sync-ray-tracing-dlss-4-hdr-90yv0ly1-m0na00",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: ASUS TUF Gaming RTX 5090 32G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/700805/placa-de-video-asus-rtx5090-tuf-gaming-nvidia-geforce-32gb-gddr7-g-sync-ray-tracing-dlss-4-hdr-90yv0ly1-m0na00"
+    ]
+  },
+  {
+    "id": "zotac-rtx-5090-solid-oc-32g",
+    "slug": "zotac-rtx-5090-solid-oc-32g",
+    "categoria": "placas-de-video",
+    "marca": "Zotac",
+    "modelo": "RTX 5090 Solid OC 32G",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RTX 5090",
+      "vramGB": 32,
+      "tipoMemoria": "GDDR7",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 45899.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 4500
+        },
+        "url": "https://www.terabyteshop.com.br/produto/42587",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: Zotac RTX 5090 Solid OC 32G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": []
+  },
+  {
+    "id": "gigabyte-rx-9070-gaming-oc-16g",
+    "slug": "gigabyte-rx-9070-gaming-oc-16g",
+    "categoria": "placas-de-video",
+    "marca": "Gigabyte",
+    "modelo": "RX 9070 Gaming OC 16G",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RX 9070",
+      "vramGB": 16,
+      "tipoMemoria": "GDDR6",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 7099.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 835.29
+        },
+        "url": "https://www.kabum.com.br/produto/734680/placa-de-video-gigabyte-rx-9070-gaming-oc-amd-radeon-16gb-gddr6-256-bit-opengl-4-6-gv-r9070gaming-oc-16gd",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: Gigabyte RX 9070 Gaming OC 16G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/734680/placa-de-video-gigabyte-rx-9070-gaming-oc-amd-radeon-16gb-gddr6-256-bit-opengl-4-6-gv-r9070gaming-oc-16gd"
+    ]
+  },
+  {
+    "id": "asus-prime-rx-9070-xt-o16g",
+    "slug": "asus-prime-rx-9070-xt-o16g",
+    "categoria": "placas-de-video",
+    "marca": "ASUS",
+    "modelo": "Prime RX 9070 XT O16G",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RX 9070 XT",
+      "vramGB": 16,
+      "tipoMemoria": "GDDR6",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 7799.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 917.64
+        },
+        "url": "https://www.kabum.com.br/produto/690385/placa-de-video-asus-prime-rx-9070-xt-o16g-amd-radeon-16gb-gddr6-axial-tech-opengl-4-6-90yv0l71-m0na00",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: ASUS Prime RX 9070 XT O16G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/690385/placa-de-video-asus-prime-rx-9070-xt-o16g-amd-radeon-16gb-gddr6-axial-tech-opengl-4-6-90yv0l71-m0na00"
+    ]
+  },
+  {
+    "id": "gigabyte-rx-9070-xt-gaming-oc-ice-16g",
+    "slug": "gigabyte-rx-9070-xt-gaming-oc-ice-16g",
+    "categoria": "placas-de-video",
+    "marca": "Gigabyte",
+    "modelo": "RX 9070 XT Gaming OC ICE 16G",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RX 9070 XT",
+      "vramGB": 16,
+      "tipoMemoria": "GDDR6",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 6899.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 676.47
+        },
+        "url": "https://www.terabyteshop.com.br/produto/40805",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: Gigabyte RX 9070 XT Gaming OC ICE 16G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": []
+  },
+  {
+    "id": "gigabyte-rx-9060-xt-gaming-oc-16g",
+    "slug": "gigabyte-rx-9060-xt-gaming-oc-16g",
+    "categoria": "placas-de-video",
+    "marca": "Gigabyte",
+    "modelo": "RX 9060 XT Gaming OC 16G",
+    "specs": {
+      "categoria": "placas-de-video",
+      "chip": "RX 9060 XT",
+      "vramGB": 16,
+      "tipoMemoria": "GDDR6",
+      "tgpW": null,
+      "comprimentoMm": null,
+      "fonteRecomendadaW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://www.kabum.com.br/produto/877866/placa-de-video-amd-gigabyte-radeon-rx9060-xt-16gb-gaming-oc-gddr6-128bits-9vr906xtgo-00-g10",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "esgotado"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gpu.svg",
+        "alt": "Blueprint de placa de vídeo: Gigabyte RX 9060 XT Gaming OC 16G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/877866/placa-de-video-amd-gigabyte-radeon-rx9060-xt-16gb-gaming-oc-gddr6-128bits-9vr906xtgo-00-g10"
+    ]
+  }
+]

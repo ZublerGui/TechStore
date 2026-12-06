@@ -1,0 +1,32 @@
+---
+/**
+ * Checkbox — input nativo (invisível) sobre uma caixa desenhada; a linha inteira é o alvo (≥ 32 px).
+ * `contagem` mostra o número de produtos da faceta (alinhado à direita, tabular).
+ */
+import type { HTMLAttributes } from 'astro/types';
+import '../../styles/fields.css';
+import { uid } from './uid.ts';
+
+interface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'class'> {
+  label: string;
+  contagem?: number;
+  class?: string;
+}
+
+const { label, contagem, id: idProp, class: className, ...rest } = Astro.props;
+const id = idProp ?? uid('chk');
+---
+
+<label class:list={['check', className]} for={id}>
+  <input id={id} class="check__input" type="checkbox" {...rest} />
+  <span class="check__box" aria-hidden="true"></span>
+  <span class="check__label">{label}</span>
+  {
+    contagem !== undefined && (
+      <span class="check__count">
+        {contagem}
+        <span class="sr-only"> {contagem === 1 ? 'produto' : 'produtos'}</span>
+      </span>
+    )
+  }
+</label>

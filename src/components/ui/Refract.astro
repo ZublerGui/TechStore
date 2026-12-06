@@ -1,0 +1,40 @@
+---
+/**
+ * Refract — camada 6 do vidro: refração no próprio conteúdo (qualquer navegador).
+ * Use só em títulos curtos e badges, nunca em texto corrido.
+ * Cada instância tem filtro SVG com ID único; o runtime aplica `filter: url(#id)` via CSSOM (CSP).
+ * Sem JS: o texto aparece sem refração (progressivo).
+ */
+import type { HTMLTag } from 'astro/types';
+import { uid, semente } from './uid.ts';
+
+interface Props {
+  as?: HTMLTag;
+  /** Deslocamento em px (padrão 3). */
+  intensidade?: number;
+  class?: string;
+  [attr: string]: unknown;
+}
+
+const { as: Tag = 'span', intensidade = 3, class: className, ...rest } = Astro.props;
+const id = uid('refr');
+const seed = semente(id);
+---
+
+<Tag class:list={['refract', className]} data-refr={id} {...rest}><slot /></Tag>
+<svg class="refract__defs" aria-hidden="true" focusable="false" width="0" height="0">
+  <filter id={id} x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.018 0.06" numOctaves="3" seed={seed} result="ruido" />
+    <feDisplacementMap in="SourceGraphic" in2="ruido" scale={intensidade} xChannelSelector="R" yChannelSelector="G" />
+  </filter>
+</svg>
+
+<style>
+  @layer components {
+    .refract { display: inline-block; }
+    .refract__defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+    @media (prefers-reduced-transparency: reduce) {
+      .refract { filter: none !important; }
+    }
+  }
+</style>

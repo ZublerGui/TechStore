@@ -1,0 +1,100 @@
+---
+import { CATEGORIAS } from '../../lib/catalog/types.ts';
+import { ROTULO_CATEGORIA } from '../../lib/catalog/consulta.ts';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<footer class="site-footer">
+  <div class="ruler" aria-hidden="true"></div>
+  <div class="grid-14 site-footer__grid">
+    <div class="site-footer__sobre">
+      <p class="site-footer__marca">Tech<span class="keyword">Store</span></p>
+      <p class="site-footer__texto">
+        Comparador de peças de PC. Mostramos o menor preço no PIX entre KaBuM, Terabyte e Pichau, sempre com a
+        loja, o link e a data da consulta. Sem vínculo com as lojas ou com fabricantes; confira o preço na
+        loja antes de comprar.
+      </p>
+      <p><a class="site-footer__metodo" href="/sobre-os-precos">Como coletamos os preços</a></p>
+    </div>
+
+    <nav class="site-footer__nav" aria-label="Categorias (rodapé)">
+      <p class="caption">FIG. 00 — Índice de categorias</p>
+      <ol role="list">
+        {
+          CATEGORIAS.map((c, i) => (
+            <li>
+              <a href={`/${c}`}>
+                <span class="num" aria-hidden="true">{pad(i + 1)}</span> {ROTULO_CATEGORIA[c]}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div class="site-footer__links">
+      <p class="caption">Atalhos</p>
+      <ul role="list">
+        <li><a href="/busca">Buscar peças</a></li>
+        <li><a href="/carrinho">Carrinho</a></li>
+        <li><a href="/sobre-os-precos">Sobre os preços</a></li>
+      </ul>
+    </div>
+
+    <p class="caption site-footer__legal">
+      Visual inspirado em hardware de vídeo; nenhuma marca de fabricante é usada como identidade. Nomes de
+      produtos citados apenas como dado. Ilustrações técnicas originais.
+    </p>
+  </div>
+</footer>
+
+<style>
+  @layer components {
+    .site-footer {
+      margin-block-start: var(--space-3xl);
+      padding-block: 0 var(--space-xl);
+      background: linear-gradient(to bottom, var(--bg-1), var(--bg-0));
+      border-top: 1px solid var(--line);
+    }
+    .site-footer__grid { padding-block-start: var(--space-xl); row-gap: var(--space-l); }
+    .site-footer__marca {
+      font-family: var(--font-display);
+      font-size: var(--step-3);
+      font-weight: 800;
+      font-stretch: var(--wdth-wide);
+      letter-spacing: -0.02em;
+      line-height: 1;
+      margin-block-end: var(--space-s);
+    }
+    .site-footer__metodo { display: inline-flex; align-items: center; min-height: var(--target-small); }
+    .site-footer__texto { color: var(--text-muted); font-size: var(--step--1); margin-block-end: var(--space-xs); }
+    .site-footer ol, .site-footer ul { display: grid; gap: 0.1rem; margin-block-start: var(--space-2xs); }
+    .site-footer li a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5em;
+      min-height: 2rem;
+      text-decoration: none;
+      font-size: var(--step--1);
+      transition: translate var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+    }
+    .site-footer li a:hover { translate: 2px 0; }
+    .site-footer li .num { color: var(--green); font-size: var(--step--2); }
+
+    @media (min-width: 64em) {
+      .site-footer__sobre { grid-column: 2 / 8; }
+      .site-footer__nav { grid-column: 9 / 13; }
+      .site-footer__links { grid-column: 13 / 16; }
+      .site-footer__legal { grid-column: 9 / 16; }
+    }
+    @media (min-width: 48em) and (max-width: 63.99em) {
+      .site-footer__sobre { grid-column: 2 / 16; }
+      .site-footer__nav { grid-column: 2 / 10; }
+      .site-footer__links { grid-column: 10 / 16; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .site-footer li a:hover { translate: none; }
+    }
+  }
+</style>

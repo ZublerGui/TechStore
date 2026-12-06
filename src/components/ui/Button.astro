@@ -1,0 +1,184 @@
+---
+/**
+ * Button — primário (verde, texto PRETO), especial (roxo --purple-cta, texto branco), ghost.
+ * Com `href` vira <a>; `externo` abre em nova aba com rel="noopener" (links para as lojas).
+ * Disabled em <a>: sem href + aria-disabled. Luz de reflexo segue o cursor (--mx/--my via ui-runtime).
+ * Alvo: 44 px (md) / 32 px (sm), sempre ≥ 24 px.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Variante = 'primario' | 'especial' | 'ghost';
+
+interface Props extends Omit<HTMLAttributes<'button'>, 'type' | 'disabled'> {
+  variant?: Variante;
+  tamanho?: 'md' | 'sm';
+  href?: string;
+  externo?: boolean;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  /** Ocupa a largura do contêiner. */
+  bloco?: boolean;
+  class?: string;
+}
+
+const {
+  variant = 'primario',
+  tamanho = 'md',
+  href,
+  externo = false,
+  type = 'button',
+  disabled = false,
+  bloco = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const classes = ['btn', `btn--${variant}`, `btn--${tamanho}`, { 'btn--bloco': bloco }, className];
+---
+
+{
+  href !== undefined ? (
+    <a
+      class:list={classes}
+      href={disabled ? undefined : href}
+      aria-disabled={disabled ? 'true' : undefined}
+      role={disabled ? 'link' : undefined}
+      target={externo ? '_blank' : undefined}
+      rel={externo ? 'noopener' : undefined}
+      {...(rest as HTMLAttributes<'a'>)}
+    >
+      <slot name="icone" />
+      <span class="btn__label"><slot /></span>
+      {externo && <span class="sr-only"> (abre em nova aba)</span>}
+      {externo && (
+        <svg class="btn__ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M6 3h7v7M13 3 5 11" fill="none" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+      )}
+    </a>
+  ) : (
+    <button class:list={classes} type={type} disabled={disabled} {...rest}>
+      <slot name="icone" />
+      <span class="btn__label"><slot /></span>
+    </button>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .btn {
+      --btn-bg: transparent;
+      --btn-fg: var(--text);
+      --btn-border: var(--control-border);
+      --btn-light: color-mix(in oklch, var(--green) 16%, transparent);
+      --btn-glow: var(--glow-green);
+      --btn-ring: var(--focus-ring);
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55em;
+      min-height: var(--target-min);
+      padding: 0.5em 1.3em;
+      font-family: var(--font-display);
+      font-size: var(--step-0);
+      font-weight: 700;
+      font-stretch: var(--wdth-semi);
+      letter-spacing: 0.01em;
+      line-height: 1.1;
+      text-align: center;
+      text-decoration: none;
+      color: var(--btn-fg);
+      background: var(--btn-bg);
+      border: 1px solid var(--btn-border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition:
+        translate var(--dur-1) var(--ease-out),
+        background-color var(--dur-1) var(--ease-out),
+        border-color var(--dur-1) var(--ease-out),
+        box-shadow var(--dur-2) var(--ease-out),
+        color var(--dur-1) var(--ease-out);
+    }
+    /* luz de reflexo que segue o cursor */
+    .btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(9rem circle at var(--mx, 50%) var(--my, 0%), var(--btn-light), transparent 70%);
+      opacity: 0;
+      transition: opacity var(--dur-2) var(--ease-out);
+      pointer-events: none;
+    }
+    .btn :where(svg) { width: 1.1em; height: 1.1em; flex: none; }
+    .btn__ext { width: 0.85em !important; height: 0.85em !important; }
+
+    .btn:where(:not(:disabled, [aria-disabled='true'])):hover {
+      translate: 0 var(--lift);
+      box-shadow: 0 0 0 1px var(--btn-glow), 0 0.4rem 1.4rem -0.8rem var(--btn-glow);
+    }
+    .btn:where(:not(:disabled, [aria-disabled='true'])):hover::before { opacity: 1; }
+    .btn:where(:not(:disabled, [aria-disabled='true'])):active { translate: 0 0; box-shadow: none; }
+    .btn:focus-visible { outline: 2px solid var(--btn-ring); outline-offset: 3px; }
+
+    /* Primário: verde com texto PRETO (8,41:1; pressionado 5,18:1) */
+    .btn--primario {
+      --btn-bg: var(--green);
+      --btn-fg: var(--on-green);
+      --btn-border: var(--green);
+      --btn-light: color-mix(in oklch, var(--green-hi) 85%, transparent);
+    }
+    .btn--primario:where(:not(:disabled, [aria-disabled='true'])):hover { --btn-border: var(--green-hi); }
+    .btn--primario:where(:not(:disabled, [aria-disabled='true'])):active { --btn-bg: var(--green-lo); --btn-border: var(--green-lo); }
+
+    /* Especial: roxo --purple-cta com texto branco (5,70:1; pressionado 7,10:1). Uma vez por viewport. */
+    .btn--especial {
+      --btn-bg: var(--purple-cta);
+      --btn-fg: var(--on-purple);
+      --btn-border: var(--purple-cta);
+      --btn-light: color-mix(in oklch, var(--purple-cta-deep) 70%, transparent);
+      --btn-glow: var(--glow-purple);
+      --btn-ring: var(--focus-ring-alt);
+    }
+    .btn--especial:where(:not(:disabled, [aria-disabled='true'])):hover { --btn-border: var(--purple-hi); }
+    .btn--especial:where(:not(:disabled, [aria-disabled='true'])):active { --btn-bg: var(--purple-cta-deep); --btn-border: var(--purple-cta-deep); }
+
+    /* Ghost: borda --control-border (≥ 3:1), texto --text */
+    .btn--ghost { --btn-bg: transparent; }
+    .btn--ghost:where(:not(:disabled, [aria-disabled='true'])):hover {
+      --btn-border: var(--green);
+      --btn-fg: var(--green-hi);
+      --btn-bg: var(--tint-green);
+    }
+    .btn--ghost:where(:not(:disabled, [aria-disabled='true'])):active { --btn-border: var(--green-lo); }
+
+    /* Disabled: perceptível sem depender só da cor (borda tracejada) */
+    .btn:is(:disabled, [aria-disabled='true']) {
+      --btn-bg: var(--bg-3);
+      --btn-fg: var(--control-disabled-text);
+      --btn-border: var(--line-strong);
+      border-style: dashed;
+      cursor: not-allowed;
+    }
+
+    .btn--sm {
+      min-height: 2rem;
+      padding: 0.35em 0.9em;
+      font-size: var(--step--1);
+    }
+    .btn--bloco { display: flex; width: 100%; }
+
+    @media (forced-colors: active) {
+      .btn { border-color: ButtonText; }
+      .btn:is(:disabled, [aria-disabled='true']) { color: GrayText; border-color: GrayText; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn:hover { translate: none !important; }
+    }
+  }
+</style>

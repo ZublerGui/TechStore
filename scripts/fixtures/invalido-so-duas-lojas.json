@@ -1,0 +1,55 @@
+[
+  {
+    "id": "amd-ryzen-7-9800x3d",
+    "slug": "amd-ryzen-7-9800x3d",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 7 9800X3D",
+    "codigoFabricante": "100-100001084WOF",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "nucleos": 8,
+      "threads": 16,
+      "boostGHz": 5.2,
+      "tdpW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 2289.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 254.44
+        },
+        "url": "https://www.kabum.com.br/produto/662405/processador-amd-ryzen-7-9800x3d-4-7ghz-5-2ghz-max-turbo-cache-104mb-8-nucleos-16-threads-am5-com-video-integrado-100-100001084wof",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 2999.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 294.12
+        },
+        "url": "https://www.terabyteshop.com.br/produto/32518/processador-amd-ryzen-7-9800x3d-47ghz-52ghz-turbo-8-cores-16-threads-am5-sem-cooler-100-1000001084wof",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 7 9800X3D",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/662405/processador-amd-ryzen-7-9800x3d-4-7ghz-5-2ghz-max-turbo-cache-104mb-8-nucleos-16-threads-am5-com-video-integrado-100-100001084wof"
+    ]
+  }
+]

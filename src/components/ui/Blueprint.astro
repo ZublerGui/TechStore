@@ -1,0 +1,81 @@
+---
+/**
+ * Blueprint — desenho técnico original (D6) referenciado por <use> (arquivo em cache, sem inflar o HTML).
+ * Cor = currentColor (padrão --green-lo no desenho, --green no ícone); espessura = --bp-traco.
+ * `desenhar`: as linhas se desenham com o scroll (stroke-dashoffset, como plotter), só dentro de
+ * @supports (animation-timeline: view()) e sem reduced-motion. Sem suporte → desenho completo e estático.
+ * Acessibilidade: com `titulo` vira role="img" com rótulo; sem `titulo` é decorativo (aria-hidden).
+ * Não use como <img src>: em <img> o currentColor não herda a cor da página.
+ */
+import type { Categoria } from '../../lib/catalog/types.ts';
+import { BLUEPRINT_POR_CATEGORIA, blueprintDeSrc } from './blueprints.ts';
+import type { NomeBlueprint } from './blueprints.ts';
+
+interface Props {
+  nome?: NomeBlueprint;
+  categoria?: Categoria;
+  /** Caminho de `produto.imagens[].src` (ex. '/art/gpu.svg'). */
+  src?: string;
+  variante?: 'desenho' | 'icone';
+  titulo?: string;
+  desenhar?: boolean;
+  class?: string;
+}
+
+const { nome: nomeProp, categoria, src, variante = 'desenho', titulo, desenhar = false, class: className } = Astro.props;
+const nome =
+  nomeProp ?? (categoria ? BLUEPRINT_POR_CATEGORIA[categoria] : undefined) ?? (src ? blueprintDeSrc(src) : undefined) ?? 'gpu';
+const icone = variante === 'icone';
+const [w, h] = icone ? [48, 48] : [400, 300];
+---
+
+<svg
+  class:list={['bp', `bp--${variante}`, { 'bp--desenhar': desenhar }, className]}
+  viewBox={`0 0 ${w} ${h}`}
+  width={w}
+  height={h}
+  role={titulo ? 'img' : undefined}
+  aria-label={titulo}
+  aria-hidden={titulo ? undefined : 'true'}
+  focusable="false"
+>
+  <use href={`/art/${nome}.svg#${icone ? 'icone' : 'bp'}`}></use>
+</svg>
+
+<style is:global>
+  @layer components {
+    .bp {
+      --bp-traco: 1.25;
+      color: var(--green-lo);
+      stroke: currentColor;
+      stroke-width: var(--bp-traco);
+      fill: none;
+      overflow: visible;
+    }
+    .bp--desenho { display: block; width: 100%; height: auto; }
+    .bp--icone {
+      --bp-traco: 2;
+      display: inline-block;
+      width: var(--bp-tamanho, 1.5rem);
+      height: var(--bp-tamanho, 1.5rem);
+      color: var(--green);
+      vertical-align: middle;
+      flex: none;
+    }
+
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        .bp--desenhar {
+          stroke-dasharray: 1 2;
+          stroke-dashoffset: 1;
+          animation: bp-plot linear both;
+          animation-timeline: view();
+          animation-range: entry 5% cover 45%;
+        }
+      }
+    }
+    @keyframes bp-plot {
+      to { stroke-dashoffset: 0; }
+    }
+  }
+</style>

@@ -15,7 +15,10 @@
     "validate:catalog": "node scripts/validate-catalog.ts",
     "test:unit": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\"",
     "test:e2e": "playwright test",
-    "astro": "astro"
+    "astro": "astro",
+    "build:assets": "node src/three/tools/build-assets.ts",
+    "qa:budget": "node tests/perf/budget.ts --out docs/qa/budget.md",
+    "qa:lh": "node tests/perf/lighthouse.mjs"
   },
   "dependencies": {
     "astro": "^7.4.14",
@@ -28,6 +31,7 @@
     "@types/three": "^0.187.0",
     "gltfpack": "^1.3.0",
     "lighthouse": "^13.7.0",
+    "sharp": "^0.35.6",
     "typescript": "^6.0.3"
   }
 }

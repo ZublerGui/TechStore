@@ -1,0 +1,675 @@
+---
+/**
+ * /styleguide — interno (noindex). Dono: design.
+ * Lê src/styles/tokens.css no build (?raw), lista TODOS os tokens e calcula as razões de contraste WCAG 2.x
+ * a partir dos hex do próprio arquivo (fonte única). Nenhuma cor é escrita aqui.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Glass from '../components/ui/Glass.astro';
+import Refract from '../components/ui/Refract.astro';
+import Button from '../components/ui/Button.astro';
+import Badge from '../components/ui/Badge.astro';
+import Price from '../components/ui/Price.astro';
+import Input from '../components/ui/Input.astro';
+import Select from '../components/ui/Select.astro';
+import Checkbox from '../components/ui/Checkbox.astro';
+import Range from '../components/ui/Range.astro';
+import Skeleton from '../components/ui/Skeleton.astro';
+import Blueprint from '../components/ui/Blueprint.astro';
+import { BLUEPRINT_POR_CATEGORIA } from '../components/ui/blueprints.ts';
+import { ROTULO_CATEGORIA } from '../lib/catalog/consulta.ts';
+import { CATEGORIAS } from '../lib/catalog/types.ts';
+import tokensRaw from '../styles/tokens.css?raw';
+import { hojeISO } from '../lib/catalog/preco.ts';
+
+/* ── Parse de tokens.css ───────────────────────────────────────────── */
+interface Token { nome: string; valor: string; nota: string; oklch?: string }
+interface Grupo { titulo: string; tokens: Token[] }
+
+const [blocoBase = '', blocoOklch = ''] = tokensRaw.split('@supports (color: oklch');
+const corpoBase = blocoBase.slice(blocoBase.indexOf(':root'));
+const reDecl = /(--[\w-]+):\s*([^;]+);[ \t]*(?:\/\*\s*(.*?)\s*\*\/)?/g;
+
+const oklchPorNome = new Map<string, string>();
+for (const m of blocoOklch.matchAll(reDecl)) oklchPorNome.set(m[1]!, m[2]!.trim());
+
+const grupos: Grupo[] = [];
+for (const trecho of corpoBase.split(/\/\*\s*──\s*/).slice(1)) {
+  const titulo = (trecho.split(/\s*─/)[0] ?? '').trim();
+  const tokens: Token[] = [];
+  for (const m of trecho.matchAll(reDecl)) {
+    tokens.push({ nome: m[1]!, valor: m[2]!.trim(), nota: m[3] ?? '', oklch: oklchPorNome.get(m[1]!) });
+  }
+  if (tokens.length) grupos.push({ titulo, tokens });
+}
+
+const ehCor = (v: string) =>
+  /^(#|color-mix|oklch|transparent)/.test(v) ||
+  /^var\(--(bg|line|text|green|purple|warn|danger|on|focus|control|glass)/.test(v);
+const gruposCor = grupos.filter((g) => g.tokens.some((t) => ehCor(t.valor)));
+const gruposOutros = grupos
+  .map((g) => ({ ...g, tokens: g.tokens.filter((t) => !ehCor(t.valor)) }))
+  .filter((g) => g.tokens.length);
+
+/* ── Contraste WCAG 2.x (sobre os hex do arquivo) ──────────────────── */
+const hexDe = new Map<string, string>();
+for (const g of grupos) for (const t of g.tokens) if (/^#[0-9a-f]{6}$/i.test(t.valor)) hexDe.set(t.nome, t.valor);
+
+const canal = (c: number) => {
+  const s = c / 255;
+  return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+};
+const lum = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => canal(parseInt(hex.slice(i, i + 2), 16)));
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+};
+const razao = (a: string, b: string) => {
+  const ha = hexDe.get(a);
+  const hb = hexDe.get(b);
+  if (!ha || !hb) return NaN;
+  const [x, y] = [lum(ha), lum(hb)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+type Nivel = 'aa' | 'ui' | 'falha';
+const nivel = (r: number, minimo: number): Nivel => (r >= Math.max(minimo, 4.5) ? 'aa' : r >= minimo ? 'ui' : 'falha');
+const fmt = (r: number) => r.toFixed(2).replace('.', ',');
+
+const fundos = ['--bg-0', '--bg-1', '--bg-2', '--bg-3', '--bg-4'];
+const frentes: { nome: string; uso: string; minimo: number }[] = [
+  { nome: '--text', uso: 'texto', minimo: 4.5 },
+  { nome: '--text-muted', uso: 'texto secundário / borda de controle', minimo: 4.5 },
+  { nome: '--green', uso: 'palavra-chave, ícone', minimo: 4.5 },
+  { nome: '--green-hi', uso: 'hover, foco', minimo: 3 },
+  { nome: '--green-lo', uso: 'borda de controle; texto grande', minimo: 3 },
+  { nome: '--purple-hi', uso: 'texto roxo, foco alt.', minimo: 4.5 },
+  { nome: '--purple', uso: 'só preenchimento/glow', minimo: 4.5 },
+  { nome: '--warn', uso: 'estado', minimo: 4.5 },
+  { nome: '--danger', uso: 'estado', minimo: 4.5 },
+  { nome: '--line-strong', uso: 'régua / borda (≥ 3:1)', minimo: 3 },
+  { nome: '--line', uso: 'hairline decorativa', minimo: 3 },
+];
+const pares: { fg: string; bg: string; uso: string; minimo: number; proibido?: boolean }[] = [
+  { fg: '--on-green', bg: '--green', uso: 'Botão verde (texto preto)', minimo: 4.5 },
+  { fg: '--on-green', bg: '--green-hi', uso: 'Botão verde em hover', minimo: 4.5 },
+  { fg: '--on-green', bg: '--green-lo', uso: 'Botão verde pressionado', minimo: 4.5 },
+  { fg: '--on-purple', bg: '--purple-cta', uso: 'Botão roxo / badge menor preço', minimo: 4.5 },
+  { fg: '--on-purple', bg: '--purple-cta-deep', uso: 'Botão roxo pressionado', minimo: 4.5 },
+  { fg: '--on-purple', bg: '--purple', uso: 'PROIBIDO: branco em --purple', minimo: 4.5, proibido: true },
+  { fg: '--on-purple', bg: '--green', uso: 'PROIBIDO: branco no verde', minimo: 4.5, proibido: true },
+  { fg: '--text-muted', bg: '--bg-4', uso: 'Borda de input sobre o input', minimo: 3 },
+  { fg: '--text-muted', bg: '--bg-0', uso: 'Borda de input sobre a página', minimo: 3 },
+  { fg: '--green-hi', bg: '--bg-0', uso: 'Anel de foco', minimo: 3 },
+  { fg: '--purple-hi', bg: '--bg-0', uso: 'Anel de foco alternativo', minimo: 3 },
+];
+
+const hoje = hojeISO();
+const diasAtras = (n: number) => {
+  const [a, m, d] = hoje.split('-').map(Number) as [number, number, number];
+  const dt = new Date(Date.UTC(a, m - 1, d - n));
+  return dt.toISOString().slice(0, 10);
+};
+const pad = (n: number) => String(n).padStart(2, '0');
+const larguras = [50, 62, 80, 100, 125, 150];
+const pesos = [100, 300, 400, 600, 800, 900];
+const passos = ['-2', '-1', '0', '1', '2', '3', '4', '5', '6'];
+---
+
+<BaseLayout title="Styleguide" noindex mainClass="sg">
+  <header class="grid-14 sg-intro">
+    <p class="caption col-margin">DOC. INTERNO — REV. D1–D5</p>
+    <div class="col-2-11 stack">
+      <p class="eyebrow">Design system</p>
+      <h1>Datasheet <span class="keyword">industrial</span> noturno</h1>
+      <p class="text-muted">
+        Todos os tokens de <code>src/styles/tokens.css</code>, lidos no build. As razões de contraste são calculadas aqui
+        a partir dos hex do arquivo (WCAG 2.x). Mínimos: texto 4,5:1 · controles e texto grande 3:1.
+      </p>
+    </div>
+  </header>
+
+  <!-- 00 COR -->
+  <section class="grid-14 sg-sec" aria-labelledby="sg-cor">
+    <p class="chapter-num col-full sg-chapter" aria-hidden="true">00</p>
+    <div class="col-2-11"><h2 id="sg-cor">Cor <span class="caption">60 / 30 / 10</span></h2></div>
+    {
+      gruposCor.map((g, gi) => (
+        <div class="col-full sg-grupo">
+          <p class="caption">FIG. 00.{gi + 1} — {g.titulo}</p>
+          <ul class="sg-swatches" role="list">
+            {g.tokens.filter((t) => ehCor(t.valor)).map((t) => (
+              <li class="sg-swatch">
+                <span class="sg-swatch__cor" data-sw={t.nome} />
+                <code class="sg-swatch__nome">{t.nome}</code>
+                <span class="sg-swatch__valor num">{t.valor}</span>
+                {t.oklch && <span class="sg-swatch__valor num">{t.oklch}</span>}
+                {t.nota && <span class="sg-swatch__nota">{t.nota}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+
+    <div class="col-full sg-grupo">
+      <p class="caption">FIG. 00.9 — Matriz de contraste (texto/UI × fundo)</p>
+      <div class="sg-scroll" tabindex="0" role="region" aria-label="Matriz de contraste">
+        <table class="sg-matriz">
+          <thead>
+            <tr>
+              <th scope="col">Frente</th>
+              <th scope="col">Uso · mínimo</th>
+              {fundos.map((f) => <th scope="col"><code>{f}</code></th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              frentes.map((fr) => (
+                <tr>
+                  <th scope="row"><code>{fr.nome}</code></th>
+                  <td class="sg-uso">{fr.uso} · {fmt(fr.minimo)}:1</td>
+                  {fundos.map((f) => {
+                    const r = razao(fr.nome, f);
+                    const n = nivel(r, fr.minimo);
+                    return (
+                      <td class={`sg-cel sg-cel--${n}`}>
+                        <span class="sg-amostra" data-fg={fr.nome} data-bg={f}>Aa</span>
+                        <span class="num">{fmt(r)}</span>
+                        <span class="sg-tag">{n === 'aa' ? 'AA' : n === 'ui' ? '≥3' : 'falha'}</span>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-2-11 sg-grupo">
+      <p class="caption">FIG. 00.10 — Pares obrigatórios</p>
+      <div class="sg-scroll" tabindex="0" role="region" aria-label="Pares obrigatórios">
+      <table>
+        <thead><tr><th scope="col">Amostra</th><th scope="col">Par</th><th scope="col">Uso</th><th scope="col">Razão</th></tr></thead>
+        <tbody>
+          {
+            pares.map((p) => {
+              const r = razao(p.fg, p.bg);
+              const ok = r >= p.minimo;
+              return (
+                <tr class:list={{ 'sg-proibido': p.proibido }}>
+                  <td><span class="sg-amostra sg-amostra--lg" data-fg={p.fg} data-bg={p.bg}>R$ 1.299</span></td>
+                  <td><code>{p.fg}</code> / <code>{p.bg}</code></td>
+                  <td>{p.uso}</td>
+                  <td class="num">
+                    {fmt(r)}:1{' '}
+                    {p.proibido ? <Badge variant="perigo">não usar</Badge> : ok ? <Badge variant="verde">passa</Badge> : <Badge variant="perigo">falha</Badge>}
+                  </td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 TIPOGRAFIA -->
+  <section class="grid-14 sg-sec" aria-labelledby="sg-tipo">
+    <p class="chapter-num col-full sg-chapter sg-chapter--r" aria-hidden="true">01</p>
+    <div class="col-4-14"><h2 id="sg-tipo">Tipografia</h2></div>
+    <p class="caption col-margin">FIG. 01.1 — FAMÍLIAS</p>
+    <div class="col-4-14 sg-familias">
+      <div>
+        <p class="sg-display">Anybody</p>
+        <p class="caption">--font-display · OFL · wght 100–900 · wdth 50–150 · display e texto · preload</p>
+      </div>
+      <div>
+        <p class="sg-mono num">Martian Mono 0123456789</p>
+        <p class="caption">--font-mono · OFL · wght 100–800 · wdth 75–112,5 · specs, preços, legendas</p>
+      </div>
+    </div>
+
+    <p class="caption col-margin">FIG. 01.2 — ESCALA FLUIDA</p>
+    <ol class="col-4-14 sg-escala" role="list">
+      {
+        passos.map((s) => (
+          <li>
+            <code class="caption">--step-{s}</code>
+            <span class={`step-${s}`}>Placa de vídeo 16 GB</span>
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="caption col-margin">FIG. 01.3 — EIXO WDTH</p>
+    <ol class="col-4-14 sg-eixo" role="list">
+      {
+        larguras.map((w) => (
+          <li>
+            <code class="caption">wdth {w}</code>
+            <span class={`sg-w${w}`}>Gabinete</span>
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="caption col-margin">FIG. 01.4 — PESO</p>
+    <p class="col-4-14 sg-pesos">
+      {pesos.map((w) => <span class={`sg-p${w}`}>{w}</span>)}
+    </p>
+
+    <p class="caption col-margin">FIG. 01.5 — PAPÉIS</p>
+    <div class="col-4-14 stack">
+      <h1>H1 condensado de chapa técnica</h1>
+      <h2>H2 · <span class="keyword">palavra-chave</span> em verde</h2>
+      <h3>H3 semicondensado</h3>
+      <p class="eyebrow">Eyebrow mono</p>
+      <p class="caption">FIG. 03 — DISSIPADOR / ALETAS <b>×48</b></p>
+      <p>
+        Texto corrido em Anybody 100 %. Uma ficha técnica impressa em papel preto, iluminada por baixo como uma PCB.
+        Parágrafos limitados a 66 caracteres por linha.
+      </p>
+      <p class="text-purple">Texto roxo usa --purple-hi.</p>
+    </div>
+
+    <p class="caption col-margin">FIG. 01.6 — NUMERAIS TABULARES</p>
+    <div class="col-4-14">
+      <table class="sg-specs">
+        <caption class="caption">Specs · .num (Martian Mono, tabular-nums, zero cortado)</caption>
+        <thead><tr><th scope="col">Item</th><th scope="col" class="sg-dir">PIX</th><th scope="col" class="sg-dir">TGP</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Placa A</th><td class="num sg-dir">R$ 1.111,11</td><td class="num sg-dir">250 W</td></tr>
+          <tr><th scope="row">Placa B</th><td class="num sg-dir">R$ 10.890,00</td><td class="num sg-dir">575 W</td></tr>
+          <tr><th scope="row">Placa C</th><td class="num sg-dir">R$ 809,90</td><td class="num sg-dir">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 02 GRID -->
+  <section class="grid-14 sg-sec sg-gridsec" aria-labelledby="sg-grid">
+    <div class="sg-cols grid-14 bleed" aria-hidden="true">
+      {Array.from({ length: 14 }, (_, i) => <span>{pad(i + 1)}</span>)}
+    </div>
+    <p class="chapter-num col-full sg-chapter" aria-hidden="true">02</p>
+    <div class="col-2-11"><h2 id="sg-grid">Grid editorial · 14 colunas</h2></div>
+    <p class="caption col-margin">.col-margin</p>
+    <div class="col-2-11 sg-bloco crop-marks"><code>.col-2-11</code> — conteúdo à esquerda</div>
+    <div class="col-4-14 sg-bloco crop-marks"><code>.col-4-14</code> — conteúdo à direita</div>
+    <div class="bleed-right sg-bloco"><code>.bleed-right</code> — sangra para a borda</div>
+    <div class="bleed sg-bloco"><code>.bleed</code> — sangria total</div>
+    <div class="col-full"><div class="ruler" aria-hidden="true"></div><p class="caption">.ruler · .crop-marks · .hairline</p></div>
+  </section>
+
+  <!-- 03 VIDRO -->
+  <section class="grid-14 sg-sec" aria-labelledby="sg-vidro">
+    <p class="chapter-num col-full sg-chapter sg-chapter--r" aria-hidden="true">03</p>
+    <div class="col-4-14">
+      <h2 id="sg-vidro">Vidro em camadas</h2>
+      <p class="text-muted">
+        Cada quadro acrescenta uma camada sobre um fundo listrado. Liquid glass (7):
+        <span class="sg-liquid sg-liquid--off">inativo neste navegador (camadas 1–5)</span> <span class="sg-liquid sg-liquid--on">ativo (Chromium, html.liquid-ok)</span>.
+      </p>
+    </div>
+    <div class="bleed sg-palco">
+      <div class="sg-palco__fundo" aria-hidden="true">
+        <span>BACKDROP 2610 MHz</span><span>GDDR7 · 256 BIT</span><span>TECHSTORE · FIG. 03</span>
+      </div>
+      <div class="sg-camadas">
+        <Glass class="sg-ly sg-ly-1"><p class="caption">1 · amostragem estendida</p><p>blur 16px + saturate 180%, 200% de altura</p></Glass>
+        <Glass class="sg-ly sg-ly-2"><p class="caption">2 · + tinta escura</p><p>oklch(18% .01 248 / .55)</p></Glass>
+        <Glass class="sg-ly sg-ly-3"><p class="caption">3 · + borda de espessura</p><p>4 px, blur 8px + brilho 1,2</p></Glass>
+        <Glass class="sg-ly sg-ly-4"><p class="caption">4 · + aro especular</p><p>@property --rim (hover/foco)</p></Glass>
+        <Glass class="sg-ly"><p class="caption">5 · + grain estático</p><p>PNG de feTurbulence, sem animação</p></Glass>
+        <Glass class="sg-ly"><p class="caption">6 · + refração</p><Refract as="p" class="sg-refr">Refração só em títulos</Refract></Glass>
+      </div>
+      <div class="sg-variantes">
+        <Glass variant="panel" class="sg-v-panel">
+          <p class="caption">variant="panel" · liquid no Chromium</p>
+          <h3>Painel</h3>
+          <p>Raio 14 px, padding M. Use para blocos de conteúdo sobre arte.</p>
+          <Button variant="ghost" tamanho="sm">Ação dentro do vidro</Button>
+        </Glass>
+        <Glass variant="card" as="article" class="sg-v-card" tabindex="0">
+          <p class="caption">variant="card" · hover/foco</p>
+          <h3>Card</h3>
+          <p>Desloca 1,5 px e acende o aro. No mobile perde o blur ao vivo.</p>
+        </Glass>
+        <Glass variant="card" destaque class="sg-v-card">
+          <p class="caption">destaque · hotspot roxo</p>
+          <h3>Card em destaque</h3>
+          <p>Aro anima sempre (para com reduced-motion).</p>
+        </Glass>
+        <div class="sg-v-badges">
+          <Glass variant="badge">variant="badge"</Glass>
+          <Glass variant="badge" refracao>badge + refração</Glass>
+        </div>
+      </div>
+      <Glass variant="nav" class="sg-v-nav"><p class="caption sg-v-nav__txt">variant="nav" · hairline verde na base (é a do header)</p></Glass>
+    </div>
+  </section>
+
+  <!-- 04 COMPONENTES -->
+  <section class="grid-14 sg-sec" aria-labelledby="sg-comp">
+    <p class="chapter-num col-full sg-chapter" aria-hidden="true">04</p>
+    <div class="col-2-11"><h2 id="sg-comp">Componentes</h2><p class="text-muted">Use Tab para ver os focos; todos os alvos ≥ 24 px.</p></div>
+
+    <p class="caption col-margin">FIG. 04.1 — BUTTON</p>
+    <div class="col-2-11 sg-demo">
+      <div class="cluster">
+        <Button>Ver ofertas</Button>
+        <Button variant="especial">Menor total</Button>
+        <Button variant="ghost">Comparar</Button>
+        <Button href="/processadores" variant="ghost">Link interno</Button>
+        <Button href="https://example.com/" externo variant="primario">Ir para a loja</Button>
+      </div>
+      <div class="cluster">
+        <Button tamanho="sm">Pequeno</Button>
+        <Button tamanho="sm" variant="especial">Pequeno</Button>
+        <Button tamanho="sm" variant="ghost">Pequeno</Button>
+      </div>
+      <div class="cluster">
+        <Button disabled>Desabilitado</Button>
+        <Button variant="especial" disabled>Desabilitado</Button>
+        <Button variant="ghost" disabled>Desabilitado</Button>
+        <Button href="/carrinho" disabled>Link desabilitado</Button>
+      </div>
+    </div>
+
+    <p class="caption col-margin">FIG. 04.2 — BADGE</p>
+    <div class="col-2-11 cluster">
+      <Badge>neutro</Badge>
+      <Badge variant="verde">compatível</Badge>
+      <Badge variant="roxo">menor preço</Badge>
+      <Badge variant="alerta">pode estar desatualizado</Badge>
+      <Badge variant="alerta">não foi possível checar</Badge>
+      <Badge variant="perigo">incompatível</Badge>
+      <Badge variant="perigo">esgotado</Badge>
+    </div>
+
+    <p class="caption col-margin">FIG. 04.3 — PRICE</p>
+    <div class="col-2-11 sg-precos sg-demo">
+      <Price valor={2289.99} rotulo="Menor preço no PIX" loja="KaBuM" verificadoEm={hoje} origem="loja-navegador" tamanho="lg" />
+      <Price valor={459.9} loja="Pichau" verificadoEm={diasAtras(3)} origem="agregador-meupc" />
+      <Price valor={649} loja="Terabyte" verificadoEm={diasAtras(52)} origem="loja-cache" />
+      <Price valor={null} loja="Terabyte" />
+      <Price valor={1199.99} loja="KaBuM" verificadoEm={hoje} tamanho="sm" />
+    </div>
+
+    <p class="caption col-margin">FIG. 04.4 — CAMPOS</p>
+    <div class="col-2-11 sg-campos sg-demo">
+      <Input label="Buscar peça" type="search" name="q" placeholder="ex.: Ryzen 7 9700X" dica="Ignora acentos e maiúsculas." />
+      <Input label="Preço máximo" name="max" inputmode="numeric" numerico value="2500" required />
+      <Input label="E-mail" type="email" name="email" value="nome@" erro="Informe um e-mail válido." />
+      <Input label="Desabilitado" name="d" value="não editável" disabled />
+      <Select
+        label="Ordenar por"
+        name="ordem"
+        selecionado="menor-preco"
+        opcoes={[
+          { valor: 'menor-preco', rotulo: 'Menor preço' },
+          { valor: 'maior-preco', rotulo: 'Maior preço' },
+          { valor: 'nome', rotulo: 'Nome' },
+        ]}
+      />
+      <Select label="Socket (desabilitado)" name="socket" disabled opcoes={[{ valor: 'am5', rotulo: 'AM5' }]} />
+      <fieldset class="sg-fieldset">
+        <legend class="field__label">Socket</legend>
+        <Checkbox label="AM5" name="socket" value="AM5" contagem={7} checked />
+        <Checkbox label="AM4" name="socket" value="AM4" contagem={3} />
+        <Checkbox label="LGA1851" name="socket" value="LGA1851" contagem={0} disabled />
+        <Checkbox label="Só disponíveis" name="disp" checked disabled />
+      </fieldset>
+      <div class="stack">
+        <Range label="Preço até" name="preco" min={300} max={12000} step={50} value={4500} unidade="BRL" />
+        <Range label="Fonte mínima" name="fonte" min={450} max={1200} step={50} value={750} unidade="W" />
+        <Range label="Desabilitado" name="x" min={0} max={100} value={30} disabled />
+      </div>
+    </div>
+
+    <p class="caption col-margin">FIG. 04.5 — SKELETON</p>
+    <div class="col-2-11 sg-skel sg-demo" aria-busy="true">
+      <Skeleton variante="card" />
+      <div class="stack"><Skeleton linhas={3} /><Skeleton variante="preco" /></div>
+    </div>
+  </section>
+
+  <!-- 05 BLUEPRINTS -->
+  <section class="grid-14 sg-sec" aria-labelledby="sg-bp">
+    <p class="chapter-num col-full sg-chapter sg-chapter--r" aria-hidden="true">05</p>
+    <div class="col-4-14">
+      <h2 id="sg-bp">Blueprints</h2>
+      <p class="text-muted">
+        8 desenhos técnicos originais em <code>public/art/</code>, por <code>&lt;use&gt;</code>: currentColor, <code>pathLength="1"</code>.
+        Com <code>desenhar</code>, as linhas se traçam com o scroll (só com animation-timeline e sem reduced-motion).
+      </p>
+    </div>
+    <ul class="col-full sg-bps" role="list">
+      {
+        CATEGORIAS.map((c, i) => (
+          <li class="sg-bp crop-marks">
+            <Blueprint categoria={c} desenhar titulo={'Desenho técnico: ' + ROTULO_CATEGORIA[c]} />
+            <p class="caption">
+              FIG. 05.{i + 1} — {ROTULO_CATEGORIA[c]} / <b>{BLUEPRINT_POR_CATEGORIA[c]}.svg</b>
+            </p>
+            <p class="sg-bp__icones">
+              <Blueprint categoria={c} variante="icone" class="sg-ic-48" />
+              <Blueprint categoria={c} variante="icone" />
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- TOKENS NÃO-COR -->
+  <section class="grid-14 sg-sec" aria-labelledby="sg-outros">
+    <p class="chapter-num col-full sg-chapter" aria-hidden="true">06</p>
+    <div class="col-2-11"><h2 id="sg-outros">Escala, espaço, forma e movimento</h2></div>
+    {
+      gruposOutros.map((g, gi) => (
+        <div class="col-2-11 sg-grupo">
+          <p class="caption">FIG. 06.{gi + 1} — {g.titulo}</p>
+          <div class="sg-scroll" tabindex="0" role="region" aria-label={`Tokens: ${g.titulo}`}>
+            <table class="sg-tok">
+              <tbody>
+                {g.tokens.map((t) => (
+                  <tr>
+                    <th scope="row"><code>{t.nome}</code></th>
+                    <td class="num">{t.valor}</td>
+                    <td class="sg-tok__vis">{/^--space-/.test(t.nome) && <span class="sg-barra" data-w={t.nome} />}</td>
+                    <td class="text-muted">{t.nota}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ))
+    }
+  </section>
+</BaseLayout>
+
+<script>
+  // CSP: cores e larguras aplicadas via CSSOM (sem atributo style).
+  for (const el of document.querySelectorAll<HTMLElement>('[data-sw]')) el.style.setProperty('--sw', `var(${el.dataset.sw})`);
+  for (const el of document.querySelectorAll<HTMLElement>('[data-fg]')) {
+    el.style.color = `var(${el.dataset.fg})`;
+    el.style.backgroundColor = `var(${el.dataset.bg})`;
+  }
+  for (const el of document.querySelectorAll<HTMLElement>('[data-w]')) el.style.width = `var(${el.dataset.w})`;
+</script>
+
+<style is:global>
+  @layer components {
+    .sg-intro { padding-block: var(--space-2xl) var(--space-l); }
+    .sg-sec { position: relative; padding-block: var(--space-2xl); border-top: 1px solid var(--line); }
+    .sg-chapter { margin-block-end: calc(-1 * var(--space-xl)); margin-inline-start: calc(-1 * var(--page-pad)); }
+    .sg-chapter--r { text-align: end; margin-inline: 0 calc(-1 * var(--page-pad)); }
+    .sg-sec h2 .caption { vertical-align: middle; margin-inline-start: 0.5rem; }
+    .sg-grupo { display: grid; gap: var(--space-xs); }
+
+    .sg-swatches {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+      gap: var(--space-s);
+    }
+    .sg-swatch { display: grid; gap: 0.2rem; align-content: start; }
+    .sg-swatch__cor {
+      display: block;
+      height: 4.5rem;
+      margin-block-end: 0.35rem;
+      background: var(--grain), var(--sw, transparent);
+      background-size: 128px 128px, auto;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+    }
+    .sg-swatch__nome { font-size: var(--step--1); color: var(--text); }
+    .sg-swatch__valor { font-size: var(--step--2); color: var(--text-muted); overflow-wrap: anywhere; }
+    .sg-swatch__nota { font-size: var(--step--2); color: var(--text-muted); }
+
+    .sg-scroll { overflow-x: auto; }
+    .sg-scroll:focus-visible { outline-offset: 2px; }
+    .sg-matriz { min-width: 52rem; }
+    .sg-matriz th, .sg-matriz td { white-space: nowrap; }
+    .sg-uso { font-size: var(--step--2); color: var(--text-muted); }
+    .sg-cel { font-size: var(--step--1); }
+    .sg-cel > * { vertical-align: middle; }
+    .sg-amostra {
+      display: inline-grid;
+      place-items: center;
+      min-width: 2.25rem;
+      height: 1.75rem;
+      margin-inline-end: 0.4rem;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xs);
+    }
+    .sg-amostra--lg { padding-inline: 0.6rem; font-family: var(--font-mono); height: 2.25rem; white-space: nowrap; }
+    .sg-tag { margin-inline-start: 0.35rem; font-family: var(--font-mono); font-size: var(--step--2); }
+    .sg-cel--aa .sg-tag { color: var(--green); }
+    .sg-cel--ui .sg-tag { color: var(--warn); }
+    .sg-cel--falha .sg-tag { color: var(--danger); }
+    .sg-proibido td:nth-child(3) { color: var(--danger); }
+
+    .sg-familias { display: grid; gap: var(--space-m); }
+    .sg-display { font-size: var(--step-6); font-weight: 800; font-stretch: var(--wdth-condensed); line-height: 1; }
+    .sg-mono { font-size: var(--step-4); line-height: 1.1; }
+    .sg-escala, .sg-eixo { display: grid; gap: 0.35rem; }
+    .sg-escala li, .sg-eixo li { display: grid; grid-template-columns: 7rem 1fr; align-items: baseline; gap: 1rem; border-bottom: 1px solid var(--line); }
+    .sg-escala span { line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sg-eixo span { font-size: var(--step-4); font-weight: 700; line-height: 1.1; }
+    .sg-w50 { font-stretch: 50%; } .sg-w62 { font-stretch: 62%; } .sg-w80 { font-stretch: 80%; }
+    .sg-w100 { font-stretch: 100%; } .sg-w125 { font-stretch: 125%; } .sg-w150 { font-stretch: 150%; }
+    .sg-pesos { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: var(--step-3); max-width: none; }
+    .sg-p100 { font-weight: 100; } .sg-p300 { font-weight: 300; } .sg-p400 { font-weight: 400; }
+    .sg-p600 { font-weight: 600; } .sg-p800 { font-weight: 800; } .sg-p900 { font-weight: 900; }
+    .sg-specs caption { text-align: start; padding-block-end: 0.5rem; }
+    .sg-dir { text-align: end; }
+
+    .sg-gridsec { overflow: hidden; }
+    .sg-cols {
+      position: absolute;
+      inset: 0;
+      grid-template-rows: 1fr;
+      pointer-events: none;
+    }
+    .sg-cols > span {
+      grid-row: 1;
+      grid-column: auto;
+      padding-top: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: var(--step--2);
+      color: var(--text-muted);
+      text-align: center;
+      background: color-mix(in oklch, var(--green) 5%, transparent);
+      border-inline: 1px solid color-mix(in oklch, var(--green) 14%, transparent);
+    }
+    .sg-cols > span:first-child { grid-column: 2; }
+    .sg-bloco {
+      position: relative;
+      padding: var(--space-s);
+      background: color-mix(in oklch, var(--bg-2) 85%, transparent);
+      border: 1px solid var(--line-strong);
+      font-size: var(--step--1);
+    }
+
+    /* Palco do vidro: fundo listrado + texto para evidenciar blur e refração */
+    .sg-palco {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      gap: var(--space-l);
+      padding: var(--space-xl) var(--page-pad);
+      overflow: clip;
+    }
+    .sg-palco__fundo {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      display: grid;
+      align-content: space-around;
+      overflow: hidden;
+      background:
+        repeating-linear-gradient(115deg, var(--green-deep) 0 14px, transparent 14px 46px),
+        radial-gradient(60% 50% at 30% 40%, var(--tint-green), transparent),
+        var(--bg-1);
+    }
+    .sg-palco__fundo span {
+      font-size: var(--step-6);
+      font-weight: 900;
+      font-stretch: 140%;
+      line-height: 1;
+      white-space: nowrap;
+      color: var(--green-lo);
+    }
+    .sg-palco__fundo span:nth-child(2) { color: var(--text-muted); translate: -10% 0; }
+    .sg-camadas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+      gap: var(--space-m);
+    }
+    .sg-camadas .glass__content { min-height: 8rem; }
+    .sg-camadas .glass__content p:not(.caption, .sg-refr) { font-size: var(--step--1); }
+    .sg-ly-1 > .glass__sample { background: transparent; }
+    :is(.sg-ly-1, .sg-ly-2) > .glass__edge,
+    :is(.sg-ly-1, .sg-ly-2, .sg-ly-3) > .glass__grain,
+    :is(.sg-ly-1, .sg-ly-2, .sg-ly-3)::before,
+    :is(.sg-ly-1, .sg-ly-2, .sg-ly-3, .sg-ly-4)::after { display: none; }
+    .sg-ly-4 > .glass__grain { display: none; }
+    .sg-refr { font-size: var(--step-2); font-weight: 800; font-stretch: 70%; line-height: 1.1; }
+
+    .sg-variantes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+      gap: var(--space-m);
+      align-items: start;
+    }
+    .sg-variantes .glass__content { display: grid; gap: 0.5rem; justify-items: start; }
+    .sg-v-badges { display: flex; flex-wrap: wrap; gap: 0.75rem; align-self: center; }
+    .sg-v-nav__txt { padding: 1rem var(--space-s); }
+    .sg-liquid--on { display: none; }
+    :root.liquid-ok .sg-liquid--on { display: inline; }
+    :root.liquid-ok .sg-liquid--off { display: none; }
+
+    .sg-demo { display: grid; gap: var(--space-s); }
+    .sg-precos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); align-items: end; gap: var(--space-l); }
+    .sg-precos > :first-child { grid-column: 1 / -1; }
+    .sg-campos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-m); }
+    .sg-fieldset { display: grid; align-content: start; gap: 0.15rem; padding: var(--space-xs) var(--space-s); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+    .sg-fieldset legend { padding-inline: 0.4rem; }
+    .sg-fieldset .check { display: flex; }
+    .sg-skel { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-m); }
+
+    .sg-bps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--space-l) var(--space-m); }
+    .sg-bp { display: grid; gap: var(--space-2xs); padding: var(--space-xs); border: 1px solid var(--line); }
+    .sg-bp__icones { display: flex; align-items: center; gap: var(--space-s); }
+    .sg-ic-48 { --bp-tamanho: 3rem; }
+    .sg-tok th, .sg-tok td { font-size: var(--step--1); }
+    .sg-tok th { text-transform: none; letter-spacing: 0; color: var(--text); }
+    .sg-tok__vis { width: 40%; }
+    .sg-barra { display: block; height: 0.5rem; background: var(--green-lo); }
+  }
+</style>

@@ -1,0 +1,177 @@
+[
+  {
+    "id": "kingston-fury-beast-16gb-ddr4-3200-cl16",
+    "slug": "kingston-fury-beast-16gb-ddr4-3200-cl16",
+    "categoria": "memoria-ram",
+    "marca": "Kingston",
+    "modelo": "Fury Beast 16GB DDR4 3200 CL16",
+    "codigoFabricante": "KF432C16BB1/16",
+    "specs": {
+      "categoria": "memoria-ram",
+      "tipo": "DDR4",
+      "capacidadeGB": 16,
+      "modulos": 1,
+      "velocidadeMTs": 3200,
+      "cl": 16
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 1499.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 149.99
+        },
+        "url": "https://www.kabum.com.br/produto/172366/memoria-ram-kingston-fury-beast-16gb-3200mhz-ddr4-cl16-preto-kf432c16bb1-16",
+        "verificadoEm": "2026-12-04",
+        "origem": "loja-cache",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/ram.svg",
+        "alt": "Blueprint de módulo de memória RAM: Kingston Fury Beast 16GB DDR4 3200 CL16",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/172366/memoria-ram-kingston-fury-beast-16gb-3200mhz-ddr4-cl16-preto-kf432c16bb1-16"
+    ]
+  },
+  {
+    "id": "kingston-fury-beast-expo-32gb-2x16-ddr5-6000-cl30",
+    "slug": "kingston-fury-beast-expo-32gb-2x16-ddr5-6000-cl30",
+    "categoria": "memoria-ram",
+    "marca": "Kingston",
+    "modelo": "Fury Beast EXPO 32GB (2x16) DDR5 6000 CL30",
+    "codigoFabricante": "KF560C30BBEK2-32",
+    "specs": {
+      "categoria": "memoria-ram",
+      "tipo": "DDR5",
+      "capacidadeGB": 32,
+      "modulos": 2,
+      "velocidadeMTs": 6000,
+      "cl": 30
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 6459.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 759.99
+        },
+        "url": "https://www.kabum.com.br/produto/616568/memoria-ram-kingston-fury-beast-expo-32gb-2x16gb-6000mt-s-ddr5-dimm-cl30-preto-kf560c30bbek2-32",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-cache",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://www.pichau.com.br/memoria-kingston-fury-beast-32gb-2x16gb-ddr5-6000mhz-c30-preto-kf560c30bbek2-32",
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado",
+        "observacao": "URL do produto conhecida; preço não lido"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/ram.svg",
+        "alt": "Blueprint de módulo de memória RAM: Kingston Fury Beast EXPO 32GB (2x16) DDR5 6000 CL30",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/616568/memoria-ram-kingston-fury-beast-expo-32gb-2x16gb-6000mt-s-ddr5-dimm-cl30-preto-kf560c30bbek2-32"
+    ]
+  },
+  {
+    "id": "kingston-fury-beast-32gb-2x16-ddr5-6000-cl40",
+    "slug": "kingston-fury-beast-32gb-2x16-ddr5-6000-cl40",
+    "categoria": "memoria-ram",
+    "marca": "Kingston",
+    "modelo": "Fury Beast 32GB (2x16) DDR5 6000 CL40",
+    "codigoFabricante": "KF560C40BBK2-32",
+    "specs": {
+      "categoria": "memoria-ram",
+      "tipo": "DDR5",
+      "capacidadeGB": 32,
+      "modulos": 2,
+      "velocidadeMTs": 6000,
+      "cl": 40
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://www.terabyteshop.com.br/produto/20397/memoria-ddr5-kingston-fury-beast-32gb-2x16gb-6000mhz-black-kf560c40bbk2-32",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "indisponivel"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/ram.svg",
+        "alt": "Blueprint de módulo de memória RAM: Kingston Fury Beast 32GB (2x16) DDR5 6000 CL40",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.terabyteshop.com.br/produto/20397/memoria-ddr5-kingston-fury-beast-32gb-2x16gb-6000mhz-black-kf560c40bbk2-32"
+    ]
+  }
+]

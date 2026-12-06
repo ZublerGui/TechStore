@@ -1,0 +1,232 @@
+[
+  {
+    "id": "nzxt-h5-flow-preto",
+    "slug": "nzxt-h5-flow-preto",
+    "categoria": "gabinetes",
+    "marca": "NZXT",
+    "modelo": "H5 Flow Preto",
+    "codigoFabricante": "CC-H52FB-01",
+    "specs": {
+      "categoria": "gabinetes",
+      "formato": "Mid-Tower",
+      "gpuMaxMm": 410,
+      "coolerMaxMm": null,
+      "fansInclusos": 2
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 599.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 66.66
+        },
+        "url": "https://www.kabum.com.br/produto/692553/gabinete-nzxt-h5-flow-mid-tower-atx-lateral-em-vidro-preto-cc-h52fb-01",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gabinete.svg",
+        "alt": "Blueprint de gabinete: NZXT H5 Flow Preto",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/692553/gabinete-nzxt-h5-flow-mid-tower-atx-lateral-em-vidro-preto-cc-h52fb-01"
+    ]
+  },
+  {
+    "id": "montech-air-903-base-preto",
+    "slug": "montech-air-903-base-preto",
+    "categoria": "gabinetes",
+    "marca": "Montech",
+    "modelo": "AIR 903 Base Preto",
+    "specs": {
+      "categoria": "gabinetes",
+      "formato": "Mid-Tower",
+      "gpuMaxMm": 400,
+      "coolerMaxMm": null,
+      "fansInclusos": 3
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": null,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 64.44
+        },
+        "url": "https://www.kabum.com.br/produto/905381/gabinete-gamer-montech-air-903-base-mid-tower-painel-frontal-em-mesh-preto-air903basebk",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "nao-encontrado",
+        "observacao": "PIX não lido na página (só o parcelado); reverificar"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gabinete.svg",
+        "alt": "Blueprint de gabinete: Montech AIR 903 Base Preto",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/905381/gabinete-gamer-montech-air-903-base-mid-tower-painel-frontal-em-mesh-preto-air903basebk"
+    ]
+  },
+  {
+    "id": "corsair-3500x-rs-r-argb-preto",
+    "slug": "corsair-3500x-rs-r-argb-preto",
+    "categoria": "gabinetes",
+    "marca": "Corsair",
+    "modelo": "3500X RS-R ARGB Preto",
+    "specs": {
+      "categoria": "gabinetes",
+      "formato": "Mid-Tower",
+      "gpuMaxMm": 425,
+      "coolerMaxMm": 170,
+      "fansInclusos": 3
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": null,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 63.33
+        },
+        "url": "https://www.kabum.com.br/produto/989686/gabinete-gamer-corsair-3500x-rsr-argb-mid-tower-lateral-e-frontal-em-vidro-temperado-3-ventoinhas-rsr-argb-preto-cc-9011322-ww",
+        "verificadoEm": "2026-12-04",
+        "origem": "loja-cache",
+        "disponibilidade": "nao-encontrado",
+        "observacao": "PIX não lido na página (só o parcelado); reverificar"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gabinete.svg",
+        "alt": "Blueprint de gabinete: Corsair 3500X RS-R ARGB Preto",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/989686/gabinete-gamer-corsair-3500x-rsr-argb-mid-tower-lateral-e-frontal-em-vidro-temperado-3-ventoinhas-rsr-argb-preto-cc-9011322-ww"
+    ]
+  },
+  {
+    "id": "corsair-2500d-airflow-branco",
+    "slug": "corsair-2500d-airflow-branco",
+    "categoria": "gabinetes",
+    "marca": "Corsair",
+    "modelo": "2500D Airflow Branco",
+    "specs": {
+      "categoria": "gabinetes",
+      "formato": "Mid-Tower mATX",
+      "gpuMaxMm": null,
+      "coolerMaxMm": null,
+      "fansInclusos": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 699.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 68.63
+        },
+        "url": "https://www.terabyteshop.com.br/produto/41726",
+        "verificadoEm": "2026-10-14",
+        "origem": "loja-cache",
+        "disponibilidade": "disponivel",
+        "observacao": "Cópia armazenada de 14/10; URL só com o ID do produto (sem slug); confirmar; desatualizado, reverificar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/gabinete.svg",
+        "alt": "Blueprint de gabinete: Corsair 2500D Airflow Branco",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": []
+  }
+]

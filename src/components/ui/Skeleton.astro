@@ -1,0 +1,80 @@
+---
+/**
+ * Skeleton — placeholder de carregamento (aria-hidden). Quem carrega marca o contêiner com aria-busy="true".
+ * Brilho só com transform (translate) e parado com reduced-motion. Reserve a altura final para CLS ≈ 0.
+ */
+interface Props {
+  variante?: 'linha' | 'bloco' | 'card' | 'preco';
+  /** Número de linhas (variante linha). */
+  linhas?: number;
+  class?: string;
+}
+
+const { variante = 'linha', linhas = 1, class: className } = Astro.props;
+---
+
+{
+  variante === 'card' ? (
+    <div class:list={['sk-card', className]} aria-hidden="true">
+      <div class="sk sk--bloco sk--media" />
+      <div class="sk sk--linha sk--w70" />
+      <div class="sk sk--linha sk--w40" />
+      <div class="sk sk--preco" />
+    </div>
+  ) : variante === 'linha' ? (
+    <div class:list={['sk-linhas', className]} aria-hidden="true">
+      {Array.from({ length: linhas }, (_, i) => (
+        <div class:list={['sk', 'sk--linha', { 'sk--w60': i === linhas - 1 && linhas > 1 }]} />
+      ))}
+    </div>
+  ) : (
+    <div class:list={['sk', `sk--${variante}`, className]} aria-hidden="true" />
+  )
+}
+
+<style is:global>
+  @layer components {
+    .sk {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-3);
+      border-radius: var(--radius-xs);
+    }
+    .sk::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in oklch, var(--text) 7%, transparent) 45%,
+        color-mix(in oklch, var(--green) 10%, transparent) 55%,
+        transparent
+      );
+      translate: -100% 0;
+      animation: sk-brilho 1.6s var(--ease-in-out) infinite;
+    }
+    @keyframes sk-brilho {
+      to { translate: 100% 0; }
+    }
+    .sk--linha { height: 0.9em; }
+    .sk-linhas { display: grid; gap: 0.6em; }
+    .sk--w70 { width: 70%; }
+    .sk--w60 { width: 60%; }
+    .sk--w40 { width: 40%; }
+    .sk--bloco { aspect-ratio: 4 / 3; }
+    .sk--preco { height: 2.2rem; width: 55%; }
+    .sk-card {
+      display: grid;
+      gap: 0.75rem;
+      padding: var(--space-s);
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+    }
+    .sk--media { border-radius: var(--radius-sm); }
+    @media (prefers-reduced-motion: reduce) {
+      .sk::after { animation: none; opacity: 0; }
+    }
+  }
+</style>

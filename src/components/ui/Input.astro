@@ -1,0 +1,48 @@
+---
+/**
+ * Input — rótulo visível (ou sr-only com `ocultarRotulo`), dica e erro ligados por aria-describedby.
+ * Demais atributos (type, name, value, placeholder, inputmode, autocomplete…) vão direto para o <input>.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import '../../styles/fields.css';
+import { uid } from './uid.ts';
+
+interface Props extends Omit<HTMLAttributes<'input'>, 'class'> {
+  label: string;
+  dica?: string;
+  erro?: string;
+  ocultarRotulo?: boolean;
+  /** Fonte mono + numerais tabulares (preço, mm, W). */
+  numerico?: boolean;
+  class?: string;
+}
+
+const { label, dica, erro, ocultarRotulo = false, numerico = false, id: idProp, class: className, required, ...rest } = Astro.props;
+const id = idProp ?? uid('campo');
+const idDica = dica ? `${id}-dica` : undefined;
+const idErro = erro ? `${id}-erro` : undefined;
+const describedby = [idDica, idErro].filter(Boolean).join(' ') || undefined;
+---
+
+<div class:list={['field', className]}>
+  <label class:list={['field__label', { 'sr-only': ocultarRotulo }]} for={id}>
+    {label}{required && <span class="field__req" aria-hidden="true"> *</span>}
+  </label>
+  <input
+    id={id}
+    class:list={['control', { num: numerico }]}
+    aria-describedby={describedby}
+    aria-invalid={erro ? 'true' : undefined}
+    required={required}
+    {...rest}
+  />
+  {dica && <p class="field__hint" id={idDica}>{dica}</p>}
+  {
+    erro && (
+      <p class="field__error" id={idErro}>
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M8 4.5v4.2M8 10.6v1.2" stroke="currentColor" stroke-width="1.6" /></svg>
+        {erro}
+      </p>
+    )
+  }
+</div>

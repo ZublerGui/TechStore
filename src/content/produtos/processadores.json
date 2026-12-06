@@ -1,0 +1,847 @@
+[
+  {
+    "id": "amd-ryzen-5-5500",
+    "slug": "amd-ryzen-5-5500",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 5 5500",
+    "codigoFabricante": "100-100000457BOX",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM4",
+      "nucleos": 6,
+      "threads": 12,
+      "boostGHz": 4.2,
+      "tdpW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 599.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 70.58
+        },
+        "url": "https://www.kabum.com.br/produto/320799/processador-amd-ryzen-5-5500-3-6ghz-4-2ghz-max-turbo-cache-19mb-6-nucleos-12-threads-am4-sem-video-integrado-100-100000457box",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 5 5500",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/320799/processador-amd-ryzen-5-5500-3-6ghz-4-2ghz-max-turbo-cache-19mb-6-nucleos-12-threads-am4-sem-video-integrado-100-100000457box"
+    ]
+  },
+  {
+    "id": "amd-ryzen-5-7600",
+    "slug": "amd-ryzen-5-7600",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 5 7600",
+    "codigoFabricante": "100-100001015BOX",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "nucleos": 6,
+      "threads": 12,
+      "boostGHz": 5.1,
+      "tdpW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 1299.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 152.94
+        },
+        "url": "https://www.kabum.com.br/produto/405799/processador-amd-ryzen-5-7600-3-8ghz-5-1ghz-max-turbo-cache-38mb-6-nucleos-12-threads-am5-com-video-integrado-100-100001015box",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://www.terabyteshop.com.br/produto/23415/processador-amd-ryzen-5-7600-38ghz-51ghz-turbo-6-cores-12-threads-am5-com-cooler-amd-wraith-stealth-100-100001015box",
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado",
+        "observacao": "URL do produto conhecida; preço não lido"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": 1199.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 117.65
+        },
+        "url": "https://www.pichau.com.br/processador-amd-ryzen-5-7600-6-core-12-threads-3-8ghz-5-1ghz-turbo-cache-38mb-am5-100-100001015box",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel",
+        "observacao": "Preço lido no meupc.net; URL é a página do produto na Pichau"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 5 7600",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/405799/processador-amd-ryzen-5-7600-3-8ghz-5-1ghz-max-turbo-cache-38mb-6-nucleos-12-threads-am5-com-video-integrado-100-100001015box"
+    ]
+  },
+  {
+    "id": "amd-ryzen-5-8600g",
+    "slug": "amd-ryzen-5-8600g",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 5 8600G",
+    "codigoFabricante": "100-100001237BOX",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "nucleos": 6,
+      "threads": 12,
+      "boostGHz": 5,
+      "tdpW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 1512.09,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 177.89
+        },
+        "url": "https://www.kabum.com.br/produto/520365/processador-amd-ryzen-5-8600g-4-3-ghz-5-0ghz-max-turbo-cache-22mb-6-nucleos-12-threads-am5-com-video-integrado-100-100001237box",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "Vendedor não confirmado"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 5 8600G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/520365/processador-amd-ryzen-5-8600g-4-3-ghz-5-0ghz-max-turbo-cache-22mb-6-nucleos-12-threads-am5-com-video-integrado-100-100001237box"
+    ]
+  },
+  {
+    "id": "amd-ryzen-5-9600x",
+    "slug": "amd-ryzen-5-9600x",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 5 9600X",
+    "codigoFabricante": "100-100001405WOF",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "nucleos": 6,
+      "threads": 12,
+      "boostGHz": 5.4,
+      "tdpW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 1499.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 176.46
+        },
+        "url": "https://www.kabum.com.br/produto/609956/processador-amd-ryzen-5-9600x-3-9-ghz-5-4-ghz-max-turbo-cache-38mb-6-nucleos-12-threads-am5-com-video-integrado-100-100001405wof",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 5 9600X",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/609956/processador-amd-ryzen-5-9600x-3-9-ghz-5-4-ghz-max-turbo-cache-38mb-6-nucleos-12-threads-am5-com-video-integrado-100-100001405wof"
+    ]
+  },
+  {
+    "id": "amd-ryzen-7-7800x3d",
+    "slug": "amd-ryzen-7-7800x3d",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 7 7800X3D",
+    "codigoFabricante": "100-100000910WOF",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "nucleos": 8,
+      "threads": 16,
+      "boostGHz": 5,
+      "tdpW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 1999.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 235.29
+        },
+        "url": "https://www.kabum.com.br/produto/426262/processador-amd-ryzen-7-7800x3d-4-2ghz-5-0ghz-max-turbo-cache-104mb-8-nucleos-16-threads-am5-com-video-integrado-100-100000910wof",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://www.terabyteshop.com.br/produto/24769/processador-amd-ryzen-7-7800x3d-42ghz-50ghz-turbo-8-cores-16-threads-am5-sem-cooler-100-100000910wof?p=1360309",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "indisponivel"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 7 7800X3D",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/426262/processador-amd-ryzen-7-7800x3d-4-2ghz-5-0ghz-max-turbo-cache-104mb-8-nucleos-16-threads-am5-com-video-integrado-100-100000910wof"
+    ]
+  },
+  {
+    "id": "amd-ryzen-7-9800x3d",
+    "slug": "amd-ryzen-7-9800x3d",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 7 9800X3D",
+    "codigoFabricante": "100-100001084WOF",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "nucleos": 8,
+      "threads": 16,
+      "boostGHz": 5.2,
+      "tdpW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 2289.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 254.44
+        },
+        "url": "https://www.kabum.com.br/produto/662405/processador-amd-ryzen-7-9800x3d-4-7ghz-5-2ghz-max-turbo-cache-104mb-8-nucleos-16-threads-am5-com-video-integrado-100-100001084wof",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 2999.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 294.12
+        },
+        "url": "https://www.terabyteshop.com.br/produto/32518/processador-amd-ryzen-7-9800x3d-47ghz-52ghz-turbo-8-cores-16-threads-am5-sem-cooler-100-1000001084wof",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": 2289.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 224.51
+        },
+        "url": "https://www.pichau.com.br/processador-amd-ryzen-7-9800x3d-8-core-16-threads-4-7ghz-5-2ghz-turbo-cache-104mb-am5-100-100001084wof",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel",
+        "observacao": "Preço lido no meupc.net; URL é a página do produto na Pichau"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 7 9800X3D",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/662405/processador-amd-ryzen-7-9800x3d-4-7ghz-5-2ghz-max-turbo-cache-104mb-8-nucleos-16-threads-am5-com-video-integrado-100-100001084wof"
+    ]
+  },
+  {
+    "id": "amd-ryzen-9-9900x",
+    "slug": "amd-ryzen-9-9900x",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 9 9900X",
+    "codigoFabricante": "100-100000662WOF",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "nucleos": 12,
+      "threads": 24,
+      "boostGHz": 5.6,
+      "tdpW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 2399.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 282.35
+        },
+        "url": "https://www.kabum.com.br/produto/609952/processador-amd-ryzen-9-9900x-4-4-ghz-5-6-ghz-max-turbo-cache-76mb-12-nucleos-24-threads-am5-com-video-integrado-100-100000662wof",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 9 9900X",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/609952/processador-amd-ryzen-9-9900x-4-4-ghz-5-6-ghz-max-turbo-cache-76mb-12-nucleos-24-threads-am5-com-video-integrado-100-100000662wof"
+    ]
+  },
+  {
+    "id": "amd-ryzen-9-9950x3d",
+    "slug": "amd-ryzen-9-9950x3d",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 9 9950X3D",
+    "codigoFabricante": "100-100000719WOF",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "nucleos": 16,
+      "threads": 32,
+      "boostGHz": 5.7,
+      "tdpW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 4499.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 529.41
+        },
+        "url": "https://www.kabum.com.br/produto/708039/processador-amd-ryzen-9-9950x3d-4-4-ghz-5-7-ghz-max-turbo-cache-144mb-16-nucleos-32-threads-am5-com-video-integrado-100-100000719wof",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 9 9950X3D",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/708039/processador-amd-ryzen-9-9950x3d-4-4-ghz-5-7-ghz-max-turbo-cache-144mb-16-nucleos-32-threads-am5-com-video-integrado-100-100000719wof"
+    ]
+  },
+  {
+    "id": "intel-core-i5-12400f",
+    "slug": "intel-core-i5-12400f",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i5-12400F",
+    "codigoFabricante": "BX8071512400F",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "nucleos": 6,
+      "threads": 12,
+      "boostGHz": 4.4,
+      "tdpW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 899.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 105.88
+        },
+        "url": "https://www.kabum.com.br/produto/283718/processador-intel-core-i5-12400f-2-5ghz-4-4ghz-max-turbo-cache-18mb-6-nucleos-12-threads-lga-1700-sem-video-integrado-bx8071512400f",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i5-12400F",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/283718/processador-intel-core-i5-12400f-2-5ghz-4-4ghz-max-turbo-cache-18mb-6-nucleos-12-threads-lga-1700-sem-video-integrado-bx8071512400f"
+    ]
+  },
+  {
+    "id": "intel-core-i5-14400f",
+    "slug": "intel-core-i5-14400f",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i5-14400F",
+    "codigoFabricante": "BX8071514400F",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "nucleos": 10,
+      "threads": 16,
+      "boostGHz": 4.7,
+      "tdpW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 1299.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 152.94
+        },
+        "url": "https://www.kabum.com.br/produto/904658/processador-intel-core-i5-14400f-2-5ghz-4-70-ghz-max-turbo-cache-20mb-10-nucleos-16-threads-lga-1700-sem-video-integrado-bx8071514400f",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 999.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 98.04
+        },
+        "url": "https://www.terabyteshop.com.br/produto/27612/processador-intel-core-i5-14400f-35-ghz-47ghz-turbo-14-geracao-10-cores-16-threads-lga-1700-bx8071514400f",
+        "verificadoEm": "2026-10-11",
+        "origem": "loja-cache",
+        "disponibilidade": "disponivel",
+        "observacao": "Cópia armazenada de 11/10; desatualizado, reverificar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i5-14400F",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/904658/processador-intel-core-i5-14400f-2-5ghz-4-70-ghz-max-turbo-cache-20mb-10-nucleos-16-threads-lga-1700-sem-video-integrado-bx8071514400f"
+    ]
+  },
+  {
+    "id": "intel-core-i5-14600kf",
+    "slug": "intel-core-i5-14600kf",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i5-14600KF",
+    "codigoFabricante": "BX8071514600KF",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "nucleos": 14,
+      "threads": 20,
+      "boostGHz": 5.3,
+      "tdpW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 1199.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 141.17
+        },
+        "url": "https://www.kabum.com.br/produto/497579/processador-intel-core-i5-14600kf-3-5ghz-5-3-ghz-max-turbo-cache-24mb-14-nucleos-20-threads-lga-1700-sem-video-integrado-bx8071514600kf",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "Mais barato que o 14400F: anomalia observada, reverificar"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i5-14600KF",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/497579/processador-intel-core-i5-14600kf-3-5ghz-5-3-ghz-max-turbo-cache-24mb-14-nucleos-20-threads-lga-1700-sem-video-integrado-bx8071514600kf"
+    ]
+  },
+  {
+    "id": "intel-core-ultra-5-225f",
+    "slug": "intel-core-ultra-5-225f",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core Ultra 5 225F",
+    "codigoFabricante": "BX80768225F",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1851",
+      "nucleos": 10,
+      "threads": 10,
+      "boostGHz": 4.9,
+      "tdpW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 699.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 82.35
+        },
+        "url": "https://www.kabum.com.br/produto/697000/processador-intel-core-ultra-5-225f-3-3ghz-4-9ghz-turbo-cache-20mb-10-nucleos-10-threads-lga-1851-sem-video-integrado-bx80768225f",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core Ultra 5 225F",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/697000/processador-intel-core-ultra-5-225f-3-3ghz-4-9ghz-turbo-cache-20mb-10-nucleos-10-threads-lga-1851-sem-video-integrado-bx80768225f"
+    ]
+  },
+  {
+    "id": "intel-core-ultra-5-245k",
+    "slug": "intel-core-ultra-5-245k",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core Ultra 5 245K",
+    "codigoFabricante": "BX80768245K",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1851",
+      "nucleos": 14,
+      "threads": 14,
+      "boostGHz": 5.2,
+      "tdpW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 799.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 94.11
+        },
+        "url": "https://www.kabum.com.br/produto/645180/processador-intel-core-ultra-5-245k-4-2ghz-5-2ghz-turbo-cache-24mb-14-nucleos-14-threads-lga-1851-com-video-integrado-bx80768245k",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "Mais barato que o 245KF: anomalia observada, reverificar"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core Ultra 5 245K",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/645180/processador-intel-core-ultra-5-245k-4-2ghz-5-2ghz-turbo-cache-24mb-14-nucleos-14-threads-lga-1851-com-video-integrado-bx80768245k"
+    ]
+  },
+  {
+    "id": "intel-core-ultra-7-265k",
+    "slug": "intel-core-ultra-7-265k",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core Ultra 7 265K",
+    "codigoFabricante": "BX80768265K",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1851",
+      "nucleos": 20,
+      "threads": 20,
+      "boostGHz": 5.5,
+      "tdpW": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 1999.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 235.29
+        },
+        "url": "https://www.kabum.com.br/produto/645178/processador-intel-core-ultra-7-265k-3-9ghz-5-5ghz-turbo-cache-30mb-20-nucleos-20-threads-lga-1851-com-video-integrado-bx80768265k",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core Ultra 7 265K",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/645178/processador-intel-core-ultra-7-265k-3-9ghz-5-5ghz-turbo-cache-30mb-20-nucleos-20-threads-lga-1851-com-video-integrado-bx80768265k"
+    ]
+  }
+]

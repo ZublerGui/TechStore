@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+<!-- TechStore · blueprint original (SSD M.2). Desenho técnico genérico, sem marcas.
+     Uso: <svg viewBox="0 0 400 300"><use href="/art/m2.svg#bp"/></svg> (ou #icone, viewBox 0 0 48 48).
+     Cor e espessura vêm do elemento que referencia (currentColor, stroke-width herdados). pathLength="1" em todo traço. -->
+<title>SSD M.2 — desenho técnico</title>
+<symbol id="bp" viewBox="0 0 400 300" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g class="bp-cota" stroke-opacity=".38"><path pathLength="1" d="M28 102L28 77M360 102L360 77M28 80L360 80M24 84L32 76M356 84L364 76M376 108L395 108M376 202L395 202M392 108L392 202M388 112L396 104M388 206L396 198M338 155L382 155M360 133L360 177"/></g>
+<g class="bp-det" stroke-opacity=".62"><path pathLength="1" d="M65 122H125A3 3 0 0 1 128 125V185A3 3 0 0 1 125 188H65A3 3 0 0 1 62 185V125A3 3 0 0 1 65 122ZM148 128H174A2 2 0 0 1 176 130V180A2 2 0 0 1 174 182H148A2 2 0 0 1 146 180V130A2 2 0 0 1 148 128ZM199 122H263A3 3 0 0 1 266 125V185A3 3 0 0 1 263 188H199A3 3 0 0 1 196 185V125A3 3 0 0 1 199 122ZM279 122H323A3 3 0 0 1 326 125V185A3 3 0 0 1 323 188H279A3 3 0 0 1 276 185V125A3 3 0 0 1 279 122ZM30 114L42 114M30 124L42 124M30 134L42 134M30 144L42 144M30 154L42 154M30 178L42 178M30 188L42 188M89 155a6 6 0 1 0 12 0a6 6 0 1 0 -12 0ZM200 194L208 194M218 194L226 194M236 194L244 194M254 194L262 194"/></g>
+<g class="bp-main"><path pathLength="1" d="M28 108L360 108L360 142L352 142L352 168L360 168L360 202L28 202L28 174L18 174L18 168L28 168L28 168ZM360 142a13 13 0 0 1 0 26"/></g>
+</symbol>
+<symbol id="icone" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M7 18H41A2 2 0 0 1 43 20V28A2 2 0 0 1 41 30H7A2 2 0 0 1 5 28V20A2 2 0 0 1 7 18ZM12 21h8v6h-8ZM23 21h12v6h-12ZM43 22a2 2 0 0 1 0 4M5 24L2 24"/></symbol>
+<use href="#bp" stroke="currentColor" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,50 @@
+---
+/**
+ * Range — <input type="range"> com rótulo, <output> ao vivo e escala min/máx.
+ * `unidade`: 'BRL' formata como moeda; outra string vira sufixo (ex. 'W', 'mm').
+ * O preenchimento verde e o <output> são atualizados pelo ui-runtime (ilhas podem chamar
+ * window.techstoreUI.atualizarRange(input) depois de mudar o valor por script).
+ */
+import type { HTMLAttributes } from 'astro/types';
+import '../../styles/fields.css';
+import { uid } from './uid.ts';
+
+interface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'class' | 'min' | 'max' | 'value'> {
+  label: string;
+  min: number;
+  max: number;
+  value?: number;
+  unidade?: string;
+  dica?: string;
+  class?: string;
+}
+
+const { label, min, max, value = max, unidade = '', dica, id: idProp, class: className, ...rest } = Astro.props;
+const id = idProp ?? uid('rng');
+const idDica = dica ? `${id}-dica` : undefined;
+
+const fmtNum = new Intl.NumberFormat('pt-BR');
+const fmtBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+const fmt = (v: number) => (unidade === 'BRL' ? fmtBRL.format(v) : `${fmtNum.format(v)}${unidade ? ` ${unidade}` : ''}`);
+---
+
+<div class:list={['range', className]}>
+  <div class="range__top">
+    <label class="field__label" for={id}>{label}</label>
+    <output class="range__out" for={id} data-unidade={unidade}>{fmt(value)}</output>
+  </div>
+  <input
+    id={id}
+    class="range__input"
+    type="range"
+    min={min}
+    max={max}
+    value={value}
+    aria-describedby={idDica}
+    {...rest}
+  />
+  <div class="range__scale caption" aria-hidden="true">
+    <span>{fmt(min)}</span><span>{fmt(max)}</span>
+  </div>
+  {dica && <p class="field__hint" id={idDica}>{dica}</p>}
+</div>

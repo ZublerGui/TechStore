@@ -1,0 +1,222 @@
+---
+/**
+ * Header com nav de vidro sticky (amostragem estendida). As 8 categorias, na ordem da seção 1.
+ * Slot "acoes": a ilha do carrinho (loja) pode substituir os links padrão de busca/carrinho.
+ */
+import Glass from './Glass.astro';
+import { CATEGORIAS } from '../../lib/catalog/types.ts';
+import type { Categoria } from '../../lib/catalog/types.ts';
+import { ROTULO_CATEGORIA } from '../../lib/catalog/consulta.ts';
+
+interface Props {
+  categoriaAtual?: Categoria | undefined;
+}
+
+const primeiroSegmento = Astro.url.pathname.split('/').filter(Boolean)[0] ?? '';
+const daUrl = CATEGORIAS.find((c) => c === primeiroSegmento);
+const atual: Categoria | undefined = Astro.props.categoriaAtual ?? daUrl;
+const pad = (n: number) => String(n).padStart(2, '0');
+const caminho = Astro.url.pathname.replace(/\/$/, '');
+---
+
+<Glass as="header" variant="nav" class="site-header">
+  <div class="site-header__bar">
+    <a class="brand" href="/">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect x="7.5" y="7.5" width="17" height="17" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+        <rect x="12" y="12" width="8" height="8" fill="currentColor" />
+        <path
+          d="M11 7.5V3M16 7.5V3M21 7.5V3M11 29v-4.5M16 29v-4.5M21 29v-4.5M7.5 11H3M7.5 16H3M7.5 21H3M29 11h-4.5M29 16h-4.5M29 21h-4.5"
+          stroke="currentColor"
+          stroke-width="1.5"
+        />
+      </svg>
+      <span class="brand__name">Tech<span class="brand__accent">Store</span></span>
+      <span class="brand__tag" aria-hidden="true">DATASHEET / PEÇAS DE PC</span>
+    </a>
+
+    <nav class="cat-nav" aria-label="Categorias">
+      <ol class="cat-nav__list" role="list">
+        {
+          CATEGORIAS.map((c, i) => (
+            <li>
+              <a class="cat-nav__link" href={`/${c}`} aria-current={atual === c ? 'page' : undefined}>
+                <span class="cat-nav__n" aria-hidden="true">{pad(i + 1)}</span>
+                {ROTULO_CATEGORIA[c]}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div class="site-header__acoes">
+      <slot name="acoes">
+        <a class="hdr-link" href="/busca" aria-current={caminho === '/busca' ? 'page' : undefined}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.75" /><path d="m15 15 5.5 5.5" stroke="currentColor" stroke-width="1.75" /></svg>
+          <span>Buscar</span>
+        </a>
+        <a class="hdr-link" href="/carrinho" aria-current={caminho === '/carrinho' ? 'page' : undefined}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2.5l2.2 11h10.6L20.5 7H7" fill="none" stroke="currentColor" stroke-width="1.75" /><circle cx="9.5" cy="19" r="1.5" fill="currentColor" /><circle cx="17" cy="19" r="1.5" fill="currentColor" /></svg>
+          <span>Carrinho</span>
+        </a>
+      </slot>
+    </div>
+  </div>
+</Glass>
+
+<style>
+  @layer components {
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-header);
+    }
+    .site-header__bar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: 'brand nav acoes';
+      align-items: center;
+      gap: var(--space-s);
+      max-width: var(--page-max);
+      min-height: var(--header-h);
+      margin-inline: auto;
+      padding-inline: var(--page-pad);
+    }
+
+    /* Marca: só texto + chip original; nenhuma marca de fabricante */
+    .brand {
+      grid-area: brand;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-height: var(--target-min);
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand__mark { width: 1.6rem; height: 1.6rem; color: var(--green); flex: none; }
+    .brand__name {
+      font-family: var(--font-display);
+      font-size: var(--step-1);
+      font-weight: 800;
+      font-stretch: var(--wdth-wide);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+    .brand__accent { color: var(--green); font-weight: 300; }
+    .brand__tag {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: var(--step--2);
+      font-stretch: var(--wdth-mono-narrow);
+      letter-spacing: var(--tracking-caps);
+      color: var(--text-muted);
+      padding-inline-start: 0.6rem;
+      border-inline-start: 1px solid var(--line);
+      line-height: 1.2;
+      max-width: 9rem;
+    }
+    .brand:hover .brand__mark { color: var(--green-hi); }
+
+    /* Nav de categorias */
+    .cat-nav { grid-area: nav; min-width: 0; }
+    .cat-nav__list {
+      display: flex;
+      gap: 0.15rem;
+      justify-content: center;
+    }
+    .cat-nav__link {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.35em;
+      min-height: var(--target-min);
+      padding: 0.85rem 0.5rem;
+      font-size: var(--step--1);
+      font-weight: 550;
+      font-stretch: var(--wdth-semi);
+      white-space: nowrap;
+      text-decoration: none;
+      color: var(--text);
+      transition: translate var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+    }
+    .cat-nav__n {
+      font-family: var(--font-mono);
+      font-size: 0.72em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+    .cat-nav__link::after {
+      content: '';
+      position: absolute;
+      inset: auto 0.5rem 0.45rem;
+      height: 2px;
+      background: var(--green);
+      scale: 0 1;
+      transform-origin: left;
+      transition: scale var(--dur-2) var(--ease-out);
+    }
+    .cat-nav__link:hover { color: var(--green-hi); translate: 0 -1px; }
+    .cat-nav__link:hover .cat-nav__n { color: var(--green); }
+    .cat-nav__link[aria-current='page'] { color: var(--green); }
+    .cat-nav__link[aria-current='page'] .cat-nav__n { color: var(--green); }
+    .cat-nav__link[aria-current='page']::after { scale: 1 1; }
+    .cat-nav__link:focus-visible { outline-offset: -2px; }
+
+    /* Ações */
+    .site-header__acoes { grid-area: acoes; display: flex; gap: 0.25rem; align-items: center; }
+    .hdr-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: var(--target-min);
+      min-width: var(--target-min);
+      justify-content: center;
+      padding-inline: 0.6rem;
+      font-size: var(--step--1);
+      font-weight: 550;
+      text-decoration: none;
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      transition: translate var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+    }
+    .hdr-link svg { width: 1.25rem; height: 1.25rem; }
+    .hdr-link:hover { color: var(--green-hi); translate: 0 -1px; }
+    .hdr-link[aria-current='page'] { color: var(--green); }
+
+    /* < 80em: nav vira uma faixa rolável em segunda linha */
+    @media (max-width: 79.99em) {
+      .site-header__bar {
+        grid-template-columns: auto 1fr;
+        grid-template-areas: 'brand acoes' 'nav nav';
+        row-gap: 0;
+      }
+      .site-header__acoes { justify-self: end; }
+      .cat-nav {
+        margin-inline: calc(-1 * var(--page-pad));
+        border-top: 1px solid var(--line);
+      }
+      .cat-nav__list {
+        justify-content: flex-start;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        scroll-padding-inline: var(--page-pad);
+        padding-inline: calc(var(--page-pad) - 0.5rem);
+        scrollbar-width: thin;
+        scrollbar-color: var(--line-strong) transparent;
+      }
+      .cat-nav__list > li { scroll-snap-align: start; }
+      .cat-nav__link { padding-block: 0.6rem; }
+      .cat-nav__link::after { inset-block-end: 0.3rem; }
+    }
+    @media (min-width: 100em), (min-width: 48em) and (max-width: 79.99em) {
+      .brand__tag { display: block; }
+    }
+    @media (max-width: 30em) {
+      .hdr-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cat-nav__link:hover, .hdr-link:hover { translate: none; }
+    }
+  }
+</style>

@@ -1,0 +1,389 @@
+[
+  {
+    "id": "corsair-icue-link-titan-360-rx-lcd",
+    "slug": "corsair-icue-link-titan-360-rx-lcd",
+    "categoria": "coolers",
+    "marca": "Corsair",
+    "modelo": "iCUE LINK TITAN 360 RX LCD",
+    "specs": {
+      "categoria": "coolers",
+      "tipo": "aio",
+      "radiadorMm": 360,
+      "alturaMm": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 1129.99,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 132.94
+        },
+        "url": "https://www.kabum.com.br/produto/688189/water-cooler-corsair-icue-link-titan-360-rx-lcd-aio-360mm-amd-e-intel-preto-cw-9061023-ww",
+        "verificadoEm": "2026-12-04",
+        "origem": "loja-cache",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/fan.svg",
+        "alt": "Blueprint de cooler: Corsair iCUE LINK TITAN 360 RX LCD",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/688189/water-cooler-corsair-icue-link-titan-360-rx-lcd-aio-360mm-amd-e-intel-preto-cw-9061023-ww"
+    ]
+  },
+  {
+    "id": "deepcool-ls720-se-360-argb",
+    "slug": "deepcool-ls720-se-360-argb",
+    "categoria": "coolers",
+    "marca": "DeepCool",
+    "modelo": "LS720 SE 360 ARGB",
+    "specs": {
+      "categoria": "coolers",
+      "tipo": "aio",
+      "radiadorMm": 360,
+      "alturaMm": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 457.2,
+        "parcelado": {
+          "parcelas": 10,
+          "valorParcela": 50.8
+        },
+        "url": "https://www.kabum.com.br/produto/1078433/water-cooler-deepcool-ls720-se-360mm-argb-preto",
+        "verificadoEm": "2026-11-02",
+        "origem": "loja-cache",
+        "disponibilidade": "disponivel",
+        "vendedor": "marketplace KaBuM",
+        "observacao": "Cópia armazenada de 02/11; desatualizado, reverificar"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/fan.svg",
+        "alt": "Blueprint de cooler: DeepCool LS720 SE 360 ARGB",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/1078433/water-cooler-deepcool-ls720-se-360mm-argb-preto"
+    ]
+  },
+  {
+    "id": "thermalright-peerless-assassin-120",
+    "slug": "thermalright-peerless-assassin-120",
+    "categoria": "coolers",
+    "marca": "Thermalright",
+    "modelo": "Peerless Assassin 120",
+    "specs": {
+      "categoria": "coolers",
+      "tipo": "air",
+      "radiadorMm": null,
+      "alturaMm": 157
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://www.kabum.com.br/produto/636077/air-cooler-thermalright-peerless-assassin-120-black-amd-intel-120mm-preto",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "esgotado"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://www.terabyteshop.com.br/produto/31511/cooler-para-processador-thermalright-peerless-assassin-120mm-preto",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "indisponivel"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/fan.svg",
+        "alt": "Blueprint de cooler: Thermalright Peerless Assassin 120",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.kabum.com.br/produto/636077/air-cooler-thermalright-peerless-assassin-120-black-amd-intel-120mm-preto"
+    ]
+  },
+  {
+    "id": "noctua-nh-u12-se",
+    "slug": "noctua-nh-u12-se",
+    "categoria": "coolers",
+    "marca": "Noctua",
+    "modelo": "NH-U12 SE",
+    "specs": {
+      "categoria": "coolers",
+      "tipo": "air",
+      "radiadorMm": null,
+      "alturaMm": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 569.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 55.88
+        },
+        "url": "https://www.terabyteshop.com.br/produto/34975",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/fan.svg",
+        "alt": "Blueprint de cooler: Noctua NH-U12 SE",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": []
+  },
+  {
+    "id": "deepcool-ag400-g2-argb",
+    "slug": "deepcool-ag400-g2-argb",
+    "categoria": "coolers",
+    "marca": "DeepCool",
+    "modelo": "AG400 G2 ARGB",
+    "specs": {
+      "categoria": "coolers",
+      "tipo": "air",
+      "radiadorMm": null,
+      "alturaMm": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 139.99,
+        "parcelado": {
+          "parcelas": 8,
+          "valorParcela": 20.59
+        },
+        "url": "https://www.terabyteshop.com.br/produto/42937",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/fan.svg",
+        "alt": "Blueprint de cooler: DeepCool AG400 G2 ARGB",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": []
+  },
+  {
+    "id": "be-quiet-pure-rock-3-lx",
+    "slug": "be-quiet-pure-rock-3-lx",
+    "categoria": "coolers",
+    "marca": "be quiet!",
+    "modelo": "Pure Rock 3 LX",
+    "specs": {
+      "categoria": "coolers",
+      "tipo": "air",
+      "radiadorMm": null,
+      "alturaMm": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 209.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 20.59
+        },
+        "url": "https://www.terabyteshop.com.br/produto/38352",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "URL só com o ID do produto (sem slug); confirmar. Parcela do seed incompatível com o preço: reverificar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/fan.svg",
+        "alt": "Blueprint de cooler: be quiet! Pure Rock 3 LX",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": []
+  },
+  {
+    "id": "noctua-nh-d15-g2-hbc",
+    "slug": "noctua-nh-d15-g2-hbc",
+    "categoria": "coolers",
+    "marca": "Noctua",
+    "modelo": "NH-D15 G2 HBC",
+    "specs": {
+      "categoria": "coolers",
+      "tipo": "air",
+      "radiadorMm": null,
+      "alturaMm": null
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 1259.99,
+        "parcelado": {
+          "parcelas": 12,
+          "valorParcela": 123.53
+        },
+        "url": "https://www.terabyteshop.com.br/produto/39862",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel",
+        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": null,
+        "verificadoEm": null,
+        "origem": null,
+        "disponibilidade": "nao-encontrado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/fan.svg",
+        "alt": "Blueprint de cooler: Noctua NH-D15 G2 HBC",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": []
+  }
+]

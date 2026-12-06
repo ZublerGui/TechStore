@@ -1,0 +1,28 @@
+[
+ {
+  "rota": "/",
+  "id": "meta-description",
+  "titulo": "Document does not have a meta description",
+  "itens": []
+ },
+ {
+  "rota": "/styleguide",
+  "id": "color-contrast",
+  "titulo": "Background and foreground colors do not have a sufficient contrast ratio.",
+  "itens": [
+   "<span class=\"sg-amostra\" data-fg=\"--green-lo\" data-bg=\"--bg-3\" style=\"color: var(--green-lo); background-color: var(--bg-3);\">",
+   "<span class=\"sg-amostra\" data-fg=\"--green-lo\" data-bg=\"--bg-4\" style=\"color: var(--green-lo); background-color: var(--bg-4);\">",
+   "<span class=\"sg-amostra\" data-fg=\"--purple\" data-bg=\"--bg-2\" style=\"color: var(--purple); background-color: var(--bg-2);\">",
+   "<span class=\"sg-amostra\" data-fg=\"--purple\" data-bg=\"--bg-3\" style=\"color: var(--purple); background-color: var(--bg-3);\">",
+   "<span class=\"sg-amostra\" data-fg=\"--purple\" data-bg=\"--bg-4\" style=\"color: var(--purple); background-color: var(--bg-4);\">"
+  ]
+ },
+ {
+  "rota": "/styleguide",
+  "id": "is-crawlable",
+  "titulo": "Page is blocked from indexing",
+  "itens": [
+   "{\"source\":{\"type\":\"node\",\"lhId\":\"1-92-META\",\"path\":\"1,HTML,0,HEAD,5,META\",\"selector\":\"head > meta\",\"boundingRect\":{\"top\""
+  ]
+ }
+]

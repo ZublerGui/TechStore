@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+<!-- TechStore · blueprint original (Fonte). Desenho técnico genérico, sem marcas.
+     Uso: <svg viewBox="0 0 400 300"><use href="/art/fonte.svg#bp"/></svg> (ou #icone, viewBox 0 0 48 48).
+     Cor e espessura vêm do elemento que referencia (currentColor, stroke-width herdados). pathLength="1" em todo traço. -->
+<title>Fonte — desenho técnico</title>
+<symbol id="bp" viewBox="0 0 400 300" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g class="bp-cota" stroke-opacity=".38"><path pathLength="1" d="M40 40L40 23M360 40L360 23M40 26L360 26M36 30L44 22M356 30L364 22M364 48L387 48M364 252L387 252M384 48L384 252M380 52L388 44M380 256L388 248M90 150L290 150M190 50L190 250"/></g>
+<g class="bp-det" stroke-opacity=".62"><path pathLength="1" d="M120 150a70 70 0 1 0 140 0a70 70 0 1 0 -140 0ZM136 150a54 54 0 1 0 108 0a54 54 0 1 0 -108 0ZM152 150a38 38 0 1 0 76 0a38 38 0 1 0 -76 0ZM170 150a20 20 0 1 0 40 0a20 20 0 1 0 -40 0ZM210 150L276 150M204.14 164.14L250.81 210.81M190 170L190 236M175.86 164.14L129.19 210.81M170 150L104 150M175.86 135.86L129.19 89.19M190 130L190 64M204.14 135.86L250.81 89.19M255.3 219.3a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM116.7 219.3a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM116.7 80.7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM255.3 80.7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM296 70L312 70M296 102L312 102M296 134L312 134M296 166L312 166M296 198L312 198M296 230L312 230M331 70H345A1 1 0 0 1 346 71V91A1 1 0 0 1 345 92H331A1 1 0 0 1 330 91V71A1 1 0 0 1 331 70ZM54 228H110A2 2 0 0 1 112 230V238A2 2 0 0 1 110 240H54A2 2 0 0 1 52 238V230A2 2 0 0 1 54 228ZM58 230L58 238M67 230L67 238M76 230L76 238M85 230L85 238M94 230L94 238M103 230L103 238"/></g>
+<g class="bp-main"><path pathLength="1" d="M46 48H354A6 6 0 0 1 360 54V246A6 6 0 0 1 354 252H46A6 6 0 0 1 40 246V54A6 6 0 0 1 46 48ZM104 150a86 86 0 1 0 172 0a86 86 0 1 0 -172 0ZM328 66H348A2 2 0 0 1 350 68V94A2 2 0 0 1 348 96H328A2 2 0 0 1 326 94V68A2 2 0 0 1 328 66ZM328 108H348A2 2 0 0 1 350 110V120A2 2 0 0 1 348 122H328A2 2 0 0 1 326 120V110A2 2 0 0 1 328 108Z"/></g>
+</symbol>
+<symbol id="icone" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M7 10H41A3 3 0 0 1 44 13V35A3 3 0 0 1 41 38H7A3 3 0 0 1 4 35V13A3 3 0 0 1 7 10ZM10 24a10 10 0 1 0 20 0a10 10 0 1 0 -20 0ZM15 24a5 5 0 1 0 10 0a5 5 0 1 0 -10 0ZM20 14L20 34M10 24L30 24M36 15H40A1 1 0 0 1 41 16V21A1 1 0 0 1 40 22H36A1 1 0 0 1 35 21V16A1 1 0 0 1 36 15ZM35 28L41 28M35 32L41 32"/></symbol>
+<use href="#bp" stroke="currentColor" stroke-width="1.5"/>
+</svg>
