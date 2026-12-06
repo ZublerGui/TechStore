@@ -30,3 +30,5 @@ blob-report/
 .lighthouseci/
 # estado local do Claude Code (pessoal)
 .claude/settings.local.json
+tests/.report/
+tests/.results/
