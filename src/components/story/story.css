@@ -1,6 +1,4 @@
 /* Base dos capítulos da scroll story (home). Dono: motion. Só tokens (var(--…)). */
-/* Ordem das camadas repetida (igual a tokens.css): no build esta folha pode vir antes do global.css. */
-@layer reset, tokens, base, layout, components, utilities;
 @layer components {
   .cap {
     position: relative;
@@ -12,8 +10,11 @@
   .cap__num {
     grid-column: 1 / -1;
     margin-inline-start: calc(-0.06em);
-    margin-block-end: calc(-0.28em);
+    /* Só um leve encaixe: a eyebrow verde nunca pode ficar sobre a tinta do número (contraste, revisão final do design). */
+    margin-block-end: calc(-0.1em);
     pointer-events: none;
+
+    @media (min-width: 64em) { margin-block-end: 0.05em; }
   }
   .cap__cabeca { display: grid; gap: var(--space-xs); align-content: start; }
   .cap__cabeca h2 { max-width: 18ch; }

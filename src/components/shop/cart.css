@@ -128,7 +128,8 @@
   .cp-sec { display: grid; gap: var(--space-s); }
   .cp-h2 { font-family: var(--font-display); font-size: var(--step-2); font-weight: 700; }
   .cp-nota { font-size: var(--step--1); color: var(--text-muted); max-width: var(--measure); }
-  .cp-vazio { display: grid; gap: var(--space-xs); justify-items: start; padding: var(--space-xl) var(--space-s); border: var(--hairline) dashed var(--line-strong); border-radius: var(--radius-md); }
+  .cp-vazio { display: grid; gap: var(--space-xs); justify-items: start; padding: var(--space-xl) var(--space-s); border: var(--hairline) solid var(--line); }
+  .cp-vazio__fig { color: var(--green); }
   .cp-vazio__titulo { font-family: var(--font-display); font-stretch: var(--wdth-condensed); font-size: var(--step-2); font-weight: 700; }
   .cp-vazio__dica { color: var(--text-muted); }
   .cp-scroll { overflow-x: auto; }
@@ -171,4 +172,12 @@
   cart-add { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
   .cart-add__ver { display: inline-flex; align-items: center; min-height: var(--target-small); color: var(--green-hi); font-size: var(--step--1); text-underline-offset: 0.2em; }
   .cart-add__ver:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+}
+
+/* ícones de categoria (blueprint) em itens do carrinho e resultados da busca */
+@layer components {
+  .cart-ico { flex: none; width: 2.5rem; height: 2.5rem; color: var(--green); stroke: currentColor; stroke-width: 2; fill: none; overflow: visible; }
+  .cart-item--ico, .bsc__item--ico { grid-template-columns: auto minmax(0, 1fr); align-items: start; column-gap: var(--space-s); }
+  .cart-item__corpo, .bsc__corpo { display: grid; gap: var(--space-2xs); min-width: 0; }
+  .bsc__item--ico { display: grid; }
 }

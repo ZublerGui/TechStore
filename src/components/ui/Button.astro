@@ -170,6 +170,8 @@ const classes = ['btn', `btn--${variant}`, `btn--${tamanho}`, { 'btn--bloco': bl
       min-height: 2rem;
       padding: 0.35em 0.9em;
       font-size: var(--step--1);
+      /* rótulos curtos ("Ver na Terabyte"): não quebrar em 2 linhas em colunas de tabela estreitas */
+      white-space: nowrap;
     }
     .btn--bloco { display: flex; width: 100%; }
 

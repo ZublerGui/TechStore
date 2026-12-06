@@ -19,7 +19,10 @@
   p, h1, h2, h3, h4, h5, h6, li, dd, dt, figcaption { overflow-wrap: break-word; }
   :where(ul, ol)[role='list'] { list-style: none; padding: 0; }
   table { border-collapse: collapse; }
-  [hidden] { display: none !important; }
+  [hidden]:not([data-verificado-em]) { display: none !important; }
+  /* Selo "pode estar desatualizado" (ver src/components/ui/selo-desatualizado.ts): escondido
+     ocupa o lugar (sem CLS quando o runtime revela) e sai da árvore de acessibilidade. */
+  [data-verificado-em][hidden] { visibility: hidden !important; }
 }
 
 /* ═══ base ════════════════════════════════════════════════════════════ */
@@ -119,7 +122,10 @@
   }
   .grid-14 > * { grid-column: 2 / 16; min-width: 0; }
 
-  /* Conteúdo alterna entre 2–11 e 4–14; colapsa no mobile */
+  /* Conteúdo alterna entre 2–11 e 4–14; colapsa no mobile.
+     Pares na MESMA linha (sem colidir, ≥ 64em): .col-margin + .col-4-14 | .col-1-9 + .col-margin-r
+     | .col-2-11 + .col-margin-r. Atenção: .col-margin (2/4) e .col-2-11 (3/13) dividem uma trilha,
+     então o auto-placement joga o segundo para a linha de baixo. */
   @media (min-width: 64em) {
     .grid-14 > .col-2-11 { grid-column: 3 / 13; }
     .grid-14 > .col-4-14 { grid-column: 5 / 16; }

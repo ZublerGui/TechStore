@@ -7,7 +7,7 @@ import { formatBRL } from '../lib/catalog/preco.ts';
 import { LOJAS } from '../lib/catalog/types.ts';
 import type { Produto } from '../lib/catalog/types.ts';
 import { checarSelecao, rotuloStatus, selecaoDeProdutos, statusGeral, TEXTO_NAO_VERIFICAVEL } from '../lib/compat/index.ts';
-import { h } from './dom.ts';
+import { h, icone } from './dom.ts';
 import { botaoRemover, fontePreco, precoDaLinha, semPreco, stepper } from './cart-render.ts';
 
 /** O rótulo já diz "não foi possível checar"; a explicação começa depois dos dois-pontos. */
@@ -31,7 +31,8 @@ class CartPage extends HTMLElement {
     const itens = carregar();
     this.setAttribute('aria-busy', String(!this.mapa && !this.erro && itens.length > 0));
     if (itens.length === 0) {
-      this.replaceChildren(h('div', { class: 'cp-vazio' },
+      this.replaceChildren(h('div', { class: 'cp-vazio crop-marks' },
+        h('p', { class: 'caption cp-vazio__fig' }, 'FIG. 00.00 — 0 ITENS'),
         h('p', { class: 'cp-vazio__titulo' }, 'Seu carrinho está vazio.'),
         h('p', { class: 'cp-vazio__dica' }, 'Adicione peças nas listagens para comparar o total nas três lojas e checar a compatibilidade.'),
         h('a', { class: 'btn btn--primario btn--md', href: '/processadores' }, h('span', { class: 'btn__label' }, 'Ver processadores')),
@@ -52,10 +53,13 @@ class CartPage extends HTMLElement {
     // 1. itens
     const lista = h('ul', { class: 'cart-lista', role: 'list' });
     for (const l of mt.linhas) {
-      lista.append(h('li', { class: 'cart-item cp-item' },
-        h('a', { class: 'cart-item__nome', href: `/produto/${l.produto.slug}` }, l.produto.nome),
-        precoDaLinha(l),
-        h('div', { class: 'cart-item__acoes' }, stepper(l, acoes), botaoRemover(l, acoes)),
+      lista.append(h('li', { class: 'cart-item cart-item--ico cp-item' },
+        icone(l.produto.categoria),
+        h('div', { class: 'cart-item__corpo' },
+          h('a', { class: 'cart-item__nome', href: `/produto/${l.produto.slug}` }, l.produto.nome),
+          precoDaLinha(l),
+          h('div', { class: 'cart-item__acoes' }, stepper(l, acoes), botaoRemover(l, acoes)),
+        ),
       ));
     }
 

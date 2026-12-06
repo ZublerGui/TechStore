@@ -26,7 +26,7 @@ import { CATEGORIAS, ROTULO_CATEGORIA } from '../lib/catalog/index.ts';
 <style>
   @layer components {
     .nf { position: relative; isolation: isolate; padding-block: var(--space-2xl); }
-    .nf__num { position: absolute; inset-block-start: 0; inset-inline-end: 0; color: var(--green-deep); pointer-events: none; z-index: -1; }
+    .nf__num { position: absolute; inset-block-start: var(--space-s); inset-inline-end: 0; color: var(--green-deep); pointer-events: none; z-index: -1; }
     .nf__titulo { font-family: var(--font-display); font-size: var(--step-5); font-weight: 800; font-stretch: var(--wdth-condensed); line-height: var(--leading-tight); }
     .nf__txt { color: var(--text-muted); max-width: var(--measure); }
     .nf__cats { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-s); padding: 0; list-style: none; }

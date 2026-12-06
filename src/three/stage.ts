@@ -14,7 +14,7 @@ import { criarVidro } from './glass.ts';
 import { montarRig } from './gpu-explosao.ts';
 import type { ParteRig, RigExplosao } from './gpu-explosao.ts';
 import { iluminar } from './luzes.ts';
-import { aplicarPaleta } from './paleta.ts';
+import { aplicarPaleta, colorDoToken } from './paleta.ts';
 
 export interface OpcoesStage {
   canvas: HTMLCanvasElement;
@@ -33,6 +33,8 @@ export interface OpcoesStage {
   urlModelo: string;
   /** Chamado com o FPS medido (M6). */
   aoMedirFPS?: (fps: number, dpr: number) => void;
+  /** Contexto WebGL perdido em runtime (driver, aba em segundo plano, memória): o chamador volta ao poster. */
+  aoPerderContexto?: () => void;
 }
 
 export interface Stage {
@@ -44,6 +46,14 @@ export interface Stage {
 }
 
 const FPS_VIDRO = 30;
+
+/** Devolve a thread principal entre etapas pesadas da inicialização (INP: nada de tarefa longa de 1 s). */
+const ceder = () =>
+  new Promise<void>((r) => {
+    const s = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+    if (s?.yield) void s.yield().then(r);
+    else setTimeout(r, 0);
+  });
 const QUADRO_MS = 1000 / FPS_VIDRO;
 
 export async function criarStage(o: OpcoesStage): Promise<Stage> {
@@ -66,11 +76,17 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
   // ── cena da GPU ────────────────────────────────────────────────────────────────────────
   const cena = new Scene();
   const camera = new PerspectiveCamera(28, innerWidth / innerHeight, 1, 500);
-  const limparLuz = iluminar(cena, renderer);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const gltf = await loader.loadAsync(o.urlModelo);
+  await ceder();
+  const limparLuz = iluminar(cena, renderer);
+  await ceder();
   const mats = aplicarPaleta(gltf.scene);
   const anel: MeshStandardMaterial | null = mats.get('luz-roxa') ?? null;
+  // Uma coisa roxa por viewport (revisão do design): no cap. 01 o roxo é o glow de fundo (.story-brilho, a luz
+  // do clímax). Na stage, os aros dos hubs acendem em --green-hi. Os posters offline mantêm o aro roxo: lá
+  // não há glow, então continua sendo o único roxo da tela.
+  anel?.emissive.copy(colorDoToken('--green-hi'));
   const rig: RigExplosao = montarRig(gltf.scene);
   cena.add(rig.pivo);
 
@@ -109,6 +125,27 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
   // ── vidro ──────────────────────────────────────────────────────────────────────────────
   const vidro = criarVidro();
   vidro.definirTaps(o.mobile ? 4 : 8);
+
+  // Compila os shaders antes do 1º quadro (KHR_parallel_shader_compile quando houver), cedendo entre as cenas:
+  // sem isso a compilação cai no primeiro quadro do scroll e vira um quadro de 250–1000 ms.
+  rig.aplicar(0, anel);
+  await renderer.compileAsync(cena, camera);
+  await ceder();
+  await renderer.compileAsync(vidro.cena, vidro.camera);
+  await ceder();
+  // Aquecimento: um render de cada cena com o canvas ainda invisível (opacity 0). O ANGLE/D3D11 só cria
+  // pipelines e sobe buffers/ambiente no 1º draw; sem isto, a entrada no capítulo 01 custava ~250 ms.
+  // (a câmera precisa enquadrar o modelo: com frustum culling, uma câmera na origem não desenharia nada)
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.position.set(0, 4, 66);
+  camera.lookAt(0, 0, 0);
+  rig.pivo.updateMatrixWorld(true);
+  renderer.render(cena, camera);
+  await ceder();
+  vidro.atualizar({ x: 0, y: 0, w: 64, h: 64 }, innerWidth, innerHeight, 0, new Vector2());
+  renderer.render(vidro.cena, vidro.camera);
+  renderer.clear();
+  await ceder();
   const inclina = new Vector2();
   const alvoInclina = new Vector2();
   const aoPonteiro = (e: PointerEvent) => {
@@ -140,7 +177,7 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     const fps = 1000 / (ord.reduce((a, b) => a + b, 0) / ord.length);
     intervalos.length = 0;
     o.aoMedirFPS?.(fps, renderer.getPixelRatio());
-    // alvo do vidro: 30 fps → p90 acima de ~42 ms (< 24 fps) rebaixa DPR × 0,8 (no máx. 3 vezes) e taps
+    // p90 acima de ~42 ms (< 24 fps; o vidro mira 30) rebaixa DPR × 0,8 (no máx. 3 vezes) e os taps do vidro
     if (p90 > 42 && quedas < 3) {
       quedas++;
       fator *= 0.8;
@@ -149,19 +186,18 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     }
   };
 
-  const desenharGPU = (w: number, h: number) => {
-    const topo = o.palco.getBoundingClientRect().top;
+  const desenharGPU = (w: number, h: number, topo: number) => {
     if (topo > h || topo < -h) {
       if (o.brilho) o.brilho.style.opacity = '0';
       return false;
     }
-    if (geometriaSuja) medirEtiquetas();
     // a imagem acompanha o palco (sobe/desce com ele) e fica um pouco abaixo/à direita do título
     const dx = o.mobile ? 0 : w * 0.04;
-    const dy = h * 0.12;
+    // abaixo do bloco de título/apoio (que ocupa ~1/3 do palco), com respiro
+    const dy = h * 0.19;
     camera.setViewOffset(w, h, -dx, -(topo + dy), w, h);
     const pose = rig.aplicar(progresso, anel);
-    camera.position.set(0, 4 - 2 * pose.explosao, 60 + 14 * pose.explosao);
+    camera.position.set(0, 4 - 2 * pose.explosao, 66 + 14 * pose.explosao);
     camera.lookAt(0, 0, 0);
     rig.pivo.updateMatrixWorld(true);
     renderer.render(cena, camera);
@@ -192,8 +228,7 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     return true;
   };
 
-  const desenharVidro = (w: number, h: number, agora: number) => {
-    const r = o.ancoraVidro.getBoundingClientRect();
+  const desenharVidro = (w: number, h: number, agora: number, r: DOMRect) => {
     if (r.bottom < 0 || r.top > h) return false;
     inclina.lerp(alvoInclina, 0.08);
     vidro.atualizar({ x: r.left, y: r.top, w: r.width, h: r.height }, w, h, (agora - t0) / 1000, inclina);
@@ -209,11 +244,16 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     pendente = false;
     const w = innerWidth;
     const h = innerHeight;
+    // Todas as leituras de layout primeiro (o layout está limpo no início do quadro), depois só escritas
+    // (transform/opacity das etiquetas): nada de layout forçado leitura→escrita→leitura dentro do quadro.
+    if (gpuAtivo && geometriaSuja) medirEtiquetas();
+    const topo = gpuAtivo ? o.palco.getBoundingClientRect().top : 0;
+    const rVidro = vidroAtivo ? o.ancoraVidro.getBoundingClientRect() : null;
     renderer.clear();
-    if (gpuAtivo) desenharGPU(w, h);
-    if (vidroAtivo) desenharVidro(w, h, agora);
-    if (vidroAtivo) medir(agora);
-    else ultimoDesenho = 0;
+    if (gpuAtivo) desenharGPU(w, h, topo);
+    if (rVidro) desenharVidro(w, h, agora, rVidro);
+    // mede tanto o vidro (contínuo) quanto a GPU durante o scroll (quadros seguidos); pausas > 250 ms não contam
+    medir(agora);
     if (!vidroAtivo) parar();
   };
 
@@ -255,6 +295,17 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     },
   });
 
+  const aoContextoPerdido = (e: Event) => {
+    e.preventDefault();
+    parar();
+    o.explosao.classList.remove('is-3d');
+    o.abertura.classList.remove('is-3d');
+    o.canvas.classList.remove('is-ativo');
+    if (o.brilho) o.brilho.style.opacity = '0';
+    o.aoPerderContexto?.();
+  };
+  o.canvas.addEventListener('webglcontextlost', aoContextoPerdido);
+
   aplicarTamanho();
   addEventListener('scroll', aoScroll, { passive: true });
   addEventListener('resize', aoResize, { passive: true });
@@ -288,6 +339,10 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
       removeEventListener('scroll', aoScroll);
       removeEventListener('resize', aoResize);
       removeEventListener('pointermove', aoPonteiro);
+      o.canvas.removeEventListener('webglcontextlost', aoContextoPerdido);
+      o.explosao.classList.remove('is-3d');
+      o.abertura.classList.remove('is-3d');
+      o.canvas.classList.remove('is-ativo');
       vidro.descartar();
       limparLuz();
       renderer.dispose();

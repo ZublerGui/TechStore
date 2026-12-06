@@ -14,6 +14,13 @@ export function iniciarMedidor(): () => void {
   let anterior = performance.now();
   let inicioJanela = anterior;
   let id = 0;
+  let rolou = false; // já houve scroll (fim da fase de carga)
+  let rolouNaJanela = false;
+  const aoScroll = () => {
+    rolou = true;
+    rolouNaJanela = true;
+  };
+  addEventListener('scroll', aoScroll, { passive: true });
 
   const quadro = (agora: number) => {
     intervalos.push(agora - anterior);
@@ -25,7 +32,9 @@ export function iniciarMedidor(): () => void {
       const longos = intervalos.filter((i) => i > 50).length;
       rotulo.textContent = `${media.toFixed(0)} fps · p5 ${p5.toFixed(0)} · longos ${longos}`;
       // pausado (aba oculta) não conta
-      if (!document.hidden) registrarFPS('pagina', media, devicePixelRatio, { p5, longos });
+      const fase = !rolou ? 'carga' : rolouNaJanela ? 'scroll' : 'parado';
+      if (!document.hidden) registrarFPS('pagina', media, devicePixelRatio, { p5, longos, fase });
+      rolouNaJanela = false;
       intervalos.length = 0;
       inicioJanela = agora;
     }
@@ -35,6 +44,7 @@ export function iniciarMedidor(): () => void {
 
   return () => {
     cancelAnimationFrame(id);
+    removeEventListener('scroll', aoScroll);
     rotulo.remove();
     delete document.documentElement.dataset['fps'];
   };

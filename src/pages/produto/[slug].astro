@@ -33,29 +33,32 @@ const esgotado = !menor && produto.precos.some((p) => p.disponibilidade === 'esg
       <a href="/">Início</a> / <a href={`/${produto.categoria}`}>{ROTULO_CATEGORIA[produto.categoria]}</a>
     </nav>
 
-    <header class="col-1-9 prod__cab stack">
+    <div class="col-1-9 prod__lado">
+    <header class="prod__cab stack">
       <p class="eyebrow">{produto.marca}</p>
       <h1 id="prod-titulo" class="prod__titulo">{produto.modelo}</h1>
       {produto.codigoFabricante && <p class="caption">Código do fabricante {produto.codigoFabricante}</p>}
     </header>
+
+    <section class="prod__compra stack" aria-label="Preço e carrinho">
+      <Price preco={menor} rotulo={menor ? 'Menor preço no PIX' : undefined} tamanho="lg" />
+      {esgotado && <Badge variant="perigo">esgotado</Badge>}
+      {!menor && <p class="prod__sem">Nenhuma das três lojas tem oferta disponível com preço PIX conhecido agora. A situação de cada loja está na tabela abaixo.</p>}
+      <CartAddButton produtoId={produto.id} nome={nome} desabilitado={!menor} variant="primario" bloco={false} />
+    </section>
+    </div>
 
     <figure class="prod__arte">
       <Blueprint src={img?.src} categoria={produto.categoria} titulo={img?.alt ?? nome} />
       <figcaption class="caption prod__fig">FIG. 01 — {ROTULO_CATEGORIA[produto.categoria]} / vista técnica</figcaption>
     </figure>
 
-    <section class="col-1-9 prod__compra stack" aria-label="Preço e carrinho">
-      <Price preco={menor} rotulo={menor ? 'Menor preço no PIX' : undefined} tamanho="lg" />
-      {esgotado && <Badge variant="perigo">esgotado</Badge>}
-      <CartAddButton produtoId={produto.id} nome={nome} desabilitado={!menor} variant="primario" bloco={false} />
-    </section>
-
     <section class="col-full prod__sec" aria-labelledby="precos-titulo">
       <h2 id="precos-titulo" class="prod__h2">Preços nas três lojas</h2>
       <PriceCompare produto={produto} />
     </section>
 
-    <section class="col-1-9 prod__sec" aria-labelledby="specs-titulo">
+    <section class="prod__sec prod__specs" aria-labelledby="specs-titulo">
       <h2 id="specs-titulo" class="prod__h2">Especificações</h2>
       <dl class="specs">
         {
@@ -84,7 +87,7 @@ const esgotado = !menor && produto.precos.some((p) => p.disponibilidade === 'esg
       }
     </section>
 
-    <div class="col-6-14 prod__sec">
+    <div class="prod__sec prod__compat">
       <CompatAvisos produto={produto} />
     </div>
   </article>
@@ -102,11 +105,16 @@ const esgotado = !menor && produto.precos.some((p) => p.disponibilidade === 'esg
     .prod__arte :global(.bp) { display: block; width: 100%; height: auto; max-height: 24rem; }
     .prod__fig { padding: var(--space-2xs) var(--page-pad); color: var(--text-muted); border-block-start: var(--hairline) solid var(--line); }
     .prod__compra :global(cart-add) { display: block; margin-block-start: var(--space-s); }
+    /* "preço consultado em ..." pode quebrar em 2 linhas com a mono de reserva (ex.: Android, sem Courier New) e em 1 com a Martian Mono: reserva 2 linhas em tela estreita (evita CLS no swap da fonte) */
+    @media (max-width: 30em) { .prod__compra :global(.price__meta) { min-block-size: 2lh; } }
+    .prod__lado { display: grid; gap: var(--space-m); align-content: start; }
     @media (min-width: 64em) {
-      .prod > .prod__cab { grid-row: 2; }
-      .prod > .prod__compra { grid-row: 3; }
-      .prod > .prod__arte { grid-column: 11 / 17; grid-row: 2 / span 2; align-self: stretch; border-inline-start: var(--hairline) solid var(--line-strong); }
+      .prod > .prod__lado { grid-row: 2; }
+      .prod > .prod__arte { grid-column: 11 / 17; grid-row: 2; align-self: start; border-inline-start: var(--hairline) solid var(--line-strong); }
+      .prod > .prod__specs { grid-column: 2 / 9; }
+      .prod > .prod__compat { grid-column: 10 / 16; }
     }
+    .prod__sem { max-width: var(--measure); font-size: var(--step--1); color: var(--text-muted); }
     .prod__h2 { font-family: var(--font-display); font-size: var(--step-2); font-weight: 700; margin-block-end: var(--space-s); }
     .specs { display: grid; margin: 0; }
     .specs__linha { display: flex; justify-content: space-between; gap: var(--space-s); padding-block: var(--space-xs); border-block-end: var(--hairline) solid var(--line-strong); }

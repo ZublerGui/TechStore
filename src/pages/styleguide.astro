@@ -249,16 +249,18 @@ const passos = ['-2', '-1', '0', '1', '2', '3', '4', '5', '6'];
     </ol>
 
     <p class="caption col-margin">FIG. 01.3 — EIXO WDTH</p>
-    <ol class="col-4-14 sg-eixo" role="list">
-      {
-        larguras.map((w) => (
-          <li>
-            <code class="caption">wdth {w}</code>
-            <span class={`sg-w${w}`}>Gabinete</span>
-          </li>
-        ))
-      }
-    </ol>
+    <div class="col-4-14 sg-scroll" tabindex="0" role="region" aria-label="Amostras do eixo wdth">
+      <ol class="sg-eixo" role="list">
+        {
+          larguras.map((w) => (
+            <li>
+              <code class="caption">wdth {w}</code>
+              <span class={`sg-w${w}`}>Gabinete</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
 
     <p class="caption col-margin">FIG. 01.4 — PESO</p>
     <p class="col-4-14 sg-pesos">
@@ -566,6 +568,8 @@ const passos = ['-2', '-1', '0', '1', '2', '3', '4', '5', '6'];
     .sg-escala li, .sg-eixo li { display: grid; grid-template-columns: 7rem 1fr; align-items: baseline; gap: 1rem; border-bottom: 1px solid var(--line); }
     .sg-escala span { line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sg-eixo span { font-size: var(--step-4); font-weight: 700; line-height: 1.1; }
+    /* Reflow a 320 px (WCAG 1.4.10): rótulo acima da amostra; o que ainda passar rola só dentro de .sg-scroll */
+    @media (max-width: 30em) { .sg-eixo li { grid-template-columns: 1fr; gap: 0.15rem; } }
     .sg-w50 { font-stretch: 50%; } .sg-w62 { font-stretch: 62%; } .sg-w80 { font-stretch: 80%; }
     .sg-w100 { font-stretch: 100%; } .sg-w125 { font-stretch: 125%; } .sg-w150 { font-stretch: 150%; }
     .sg-pesos { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: var(--step-3); max-width: none; }

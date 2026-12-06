@@ -19,7 +19,8 @@ import { CATEGORIAS, ROTULO_CATEGORIA } from '../lib/catalog/index.ts';
       </form>
       <p class="caption" role="status" data-status></p>
       <ul class="bsc__lista" role="list" data-resultados></ul>
-      <div class="bsc__vazio" data-vazio hidden>
+      <div class="bsc__vazio crop-marks" data-vazio hidden>
+        <p class="caption bsc__fig">FIG. 00.00 — 0 RESULTADOS</p>
         <p class="bsc__vazio-titulo">Nada encontrado.</p>
         <p>Tente outro termo (a busca ignora acentos e maiúsculas) ou navegue por categoria:</p>
         <ul class="bsc__cats" role="list">
@@ -48,9 +49,10 @@ import { CATEGORIAS, ROTULO_CATEGORIA } from '../lib/catalog/index.ts';
     .bsc__nome:hover { color: var(--green-hi); }
     .bsc__preco { font-size: var(--step--1); color: var(--text-muted); }
     .bsc__preco strong { color: var(--text); }
-    .bsc__vazio { display: grid; gap: var(--space-xs); padding: var(--space-m); border: var(--hairline) dashed var(--line-strong); border-radius: var(--radius-md); }
+    .bsc__vazio { display: grid; gap: var(--space-xs); padding: var(--space-m); border: var(--hairline) solid var(--line); }
+    .bsc__fig { color: var(--green); }
     .bsc__vazio[hidden] { display: none; }
-    .bsc__vazio-titulo { font-family: var(--font-display); font-size: var(--step-2); font-weight: 700; }
+    .bsc__vazio-titulo { font-family: var(--font-display); font-stretch: var(--wdth-condensed); font-size: var(--step-2); font-weight: 700; }
     .bsc__cats { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-s); padding: 0; list-style: none; }
     .bsc__cats a { color: var(--green-hi); }
   }

@@ -5,7 +5,7 @@
  * Slots: default (conteúdo), "head" (metatags/preloads da página), "header-acoes" (substitui busca/carrinho no header).
  */
 import { createHash } from 'node:crypto';
-import { Font } from 'astro:assets';
+import { Font, fontData } from 'astro:assets';
 import '../styles/global.css';
 import SiteHeader from '../components/ui/SiteHeader.astro';
 import SiteFooter from '../components/ui/SiteFooter.astro';
@@ -46,6 +46,25 @@ const ORDEM_CAMADAS = '@layer reset, tokens, base, layout, components, utilities
 const hashCamadas = `sha256-${createHash('sha256').update(ORDEM_CAMADAS).digest('base64')}` as const;
 Astro.csp?.insertStyleHash(hashCamadas);
 
+/*
+ * Mono sem CLS no swap. O fallback gerado pelo Astro (Courier New, size-adjust único) sai 7 % mais largo que a
+ * Martian em wdth 100 e 15 % mais largo em wdth 87,5 (--wdth-mono-narrow), e a meta do preço quebrava em 2 linhas
+ * até a fonte chegar. Aqui: a mesma woff2 da Martian (fontData, sem download extra) + reserva Courier New com
+ * size-adjust medido POR LARGURA (o descritor font-stretch escolhe a face). Métricas verticais da Martian:
+ * ascent 1,0 em, descent 0,2 em (os overrides são divididos pelo size-adjust). Medido: preload da mono piora o LCP.
+ */
+const monoWoff2 = fontData['--font-mono']?.flatMap((f) => f.src).find((s) => s.format === 'woff2' || s.url.endsWith('.woff2'))?.url;
+const reserva = (stretch: string, ajuste: number) =>
+  `@font-face{font-family:"TS Mono Reserva";src:local("Courier New"),local("CourierNewPSMT");font-style:normal;font-weight:100 800;font-stretch:${stretch};` +
+  `size-adjust:${ajuste}%;ascent-override:${(10000 / ajuste).toFixed(2)}%;descent-override:${(2000 / ajuste).toFixed(2)}%}`;
+const MONO_CSS = monoWoff2
+  ? `@font-face{font-family:"TS Mono";src:url("${monoWoff2}") format("woff2");font-style:normal;font-weight:100 800;font-stretch:75% 112.5%;font-display:swap}` +
+    reserva('95% 200%', 116.63) +
+    reserva('50% 94.99%', 108.3) +
+    ':root:root{--font-mono:"TS Mono","TS Mono Reserva",monospace}'
+  : '';
+if (MONO_CSS) Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(MONO_CSS).digest('base64')}`);
+
 const tituloCompleto = title === 'TechStore' ? title : `${title} · TechStore`;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 ---
@@ -64,6 +83,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <Font cssVariable="--font-display" preload />
     <Font cssVariable="--font-mono" />
+    {MONO_CSS && <style is:inline set:html={MONO_CSS} />}
     <slot name="head" />
   </head>
   <body>

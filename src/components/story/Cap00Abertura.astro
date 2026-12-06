@@ -40,8 +40,6 @@ import Poster from './Poster.astro';
 </section>
 
 <style>
-  /* mesma ordem de camadas do tokens.css: esta folha pode chegar antes do global.css no build */
-  @layer reset, tokens, base, layout, components, utilities;
   @layer components {
     .cap-00 {
       padding-block: var(--space-xl) var(--space-2xl);

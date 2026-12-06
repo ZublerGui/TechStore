@@ -1,8 +1,8 @@
 // <site-search>: busca no índice estático /busca-indice.json (ignora acento e caixa).
-import { formatBRL, formatData, TEXTO_SEM_PRECO } from '../lib/catalog/preco.ts';
+import { formatBRL, formatData, precoDesatualizado, TEXTO_SEM_PRECO } from '../lib/catalog/preco.ts';
 import { ROTULO_CATEGORIA, normalizar } from '../lib/catalog/consulta.ts';
 import type { Categoria } from '../lib/catalog/types.ts';
-import { h } from './dom.ts';
+import { h, icone } from './dom.ts';
 
 interface Entrada { s: string; n: string; c: Categoria; k: string; p: number | null; l: string | null; d: string | null }
 
@@ -62,12 +62,17 @@ class SiteSearch extends HTMLElement {
     this.vazio.hidden = res.length !== 0;
     for (const e of res.slice(0, 60)) {
       const preco = e.p !== null
-        ? h('p', { class: 'num bsc__preco' }, h('strong', {}, formatBRL(e.p)), ` · menor preço PIX: ${e.l} · preço consultado em ${formatData(e.d)}`)
+        ? h('p', { class: 'num bsc__preco' }, h('strong', {}, formatBRL(e.p)), ` · menor preço PIX: ${e.l} · preço consultado em ${formatData(e.d)}`,
+          // data do relógio do cliente (site estático): mais de 7 dias → selo
+          ...(precoDesatualizado(e.d) ? [' ', h('span', { class: 'cart-selo' }, 'pode estar desatualizado')] : []))
         : h('p', { class: 'num bsc__preco bsc__preco--nulo' }, TEXTO_SEM_PRECO);
-      this.lista.append(h('li', { class: 'bsc__item' },
-        h('p', { class: 'caption' }, ROTULO_CATEGORIA[e.c]),
-        h('a', { class: 'bsc__nome', href: `/produto/${e.s}` }, e.n),
-        preco,
+      this.lista.append(h('li', { class: 'bsc__item bsc__item--ico' },
+        icone(e.c),
+        h('div', { class: 'bsc__corpo' },
+          h('p', { class: 'caption' }, ROTULO_CATEGORIA[e.c]),
+          h('a', { class: 'bsc__nome', href: `/produto/${e.s}` }, e.n),
+          preco,
+        ),
       ));
     }
   }

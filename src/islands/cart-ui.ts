@@ -4,7 +4,7 @@ import { aoMudar, anunciar, carregar, carregarMapa, salvar } from '../lib/cart/b
 import { menorTotal } from '../lib/cart/totais.ts';
 import type { MapaCarrinho } from '../lib/cart/totais.ts';
 import { formatBRL } from '../lib/catalog/preco.ts';
-import { h } from './dom.ts';
+import { h, icone } from './dom.ts';
 import { botaoRemover, precoDaLinha, stepper } from './cart-render.ts';
 
 const plural = (n: number) => (n === 1 ? '1 item' : `${n} itens`);
@@ -114,10 +114,13 @@ class CartDrawer extends HTMLElement {
     };
     const lista = h('ul', { class: 'cart-lista', role: 'list' });
     for (const l of mt.linhas) {
-      lista.append(h('li', { class: 'cart-item' },
-        h('a', { class: 'cart-item__nome', href: `/produto/${l.produto.slug}` }, l.produto.nome),
-        precoDaLinha(l),
-        h('div', { class: 'cart-item__acoes' }, stepper(l, acoes), botaoRemover(l, acoes)),
+      lista.append(h('li', { class: 'cart-item cart-item--ico' },
+        icone(l.produto.categoria),
+        h('div', { class: 'cart-item__corpo' },
+          h('a', { class: 'cart-item__nome', href: `/produto/${l.produto.slug}` }, l.produto.nome),
+          precoDaLinha(l),
+          h('div', { class: 'cart-item__acoes' }, stepper(l, acoes), botaoRemover(l, acoes)),
+        ),
       ));
     }
     this.corpo.append(lista);

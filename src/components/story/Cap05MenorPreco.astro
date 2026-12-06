@@ -49,8 +49,6 @@ const menor = destaque ? menorPreco(destaque) : null;
 </section>
 
 <style>
-  /* mesma ordem de camadas do tokens.css: esta folha pode chegar antes do global.css no build */
-  @layer reset, tokens, base, layout, components, utilities;
   @layer components {
     .menor__num { grid-row: 1; justify-self: start; }
     .menor__cabeca { grid-row: 2; }

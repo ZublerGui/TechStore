@@ -7,6 +7,8 @@ export interface AmostraFPS {
   dpr?: number | undefined;
   p5?: number | undefined;
   longos?: number | undefined;
+  /** Fase da janela: 'carga' até o 1º scroll (inclui a inicialização do 3D), 'scroll' se houve scroll nela, 'parado' depois. */
+  fase?: 'carga' | 'scroll' | 'parado' | undefined;
   t: number;
 }
 

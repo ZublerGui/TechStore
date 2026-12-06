@@ -2,7 +2,7 @@
 // O three só é pedido (import dinâmico → chunk separado) depois do LCP, ou antes se o capítulo 01 chegar perto.
 import { gsap, ScrollTrigger } from './gsap.ts';
 import type { Condicoes } from './gsap.ts';
-import { depoisDoLCP } from './after-lcp.ts';
+import { depoisDoLCP, lcpPronto } from './after-lcp.ts';
 import { temWebGL2 } from './device.ts';
 import { quandoPerto } from './lifecycle.ts';
 import { registrarFPS } from './fps-registro.ts';
@@ -13,6 +13,16 @@ let carregando: Promise<Stage | null> | null = null;
 let progresso = 0;
 let habilitado = true;
 let pode3D: boolean | null = null;
+/** Desfaz o pin do capítulo 01 quando o 3D falha (carga, shader ou contexto perdido). */
+let aoFalhar: (() => void) | null = null;
+
+function falhou(motivo: unknown): void {
+  console.warn('[motion] 3D indisponível; mantendo o poster.', motivo);
+  pode3D = false;
+  stage?.destruir();
+  stage = null;
+  aoFalhar?.();
+}
 
 function carregarStage(mobile: boolean): Promise<Stage | null> {
   if (carregando) return carregando;
@@ -23,7 +33,10 @@ function carregarStage(mobile: boolean): Promise<Stage | null> {
   const ancora = document.querySelector<HTMLElement>('[data-ancora-vidro]');
   if (!secao || !abertura || !canvas || !palco || !ancora) return Promise.resolve(null);
 
-  carregando = Promise.race([depoisDoLCP(), quandoPerto(secao, '60%')])
+  // Caminho normal: depois do LCP, com a página assentada. Atalho: o usuário já entrou no cap. 01 (15% para dentro
+  // da tela; a 1440×900 o capítulo começa colado na dobra, e uma margem positiva disparava já no carregamento).
+  const entrou = lcpPronto().then(() => quandoPerto(secao, '-15%'));
+  carregando = Promise.race([depoisDoLCP(), entrou])
     .then(() => import('../../three/stage.ts'))
     .then(({ criarStage }) =>
       criarStage({
@@ -37,6 +50,7 @@ function carregarStage(mobile: boolean): Promise<Stage | null> {
         mobile,
         urlModelo: '/models/gpu.glb',
         aoMedirFPS: (fps, dpr) => registrarFPS('stage', fps, dpr),
+        aoPerderContexto: () => falhou('contexto WebGL perdido'),
       }),
     )
     .then((s) => {
@@ -47,7 +61,7 @@ function carregarStage(mobile: boolean): Promise<Stage | null> {
       return s;
     })
     .catch((e: unknown) => {
-      console.warn('[motion] 3D indisponível; mantendo o poster.', e);
+      falhou(e);
       return null;
     });
   return carregando;
@@ -66,8 +80,6 @@ export function explosao(c: Condicoes, estatico: boolean, forcado: boolean): (()
   pode3D ??= forcado || temWebGL2();
   if (!pode3D) return;
 
-  void carregarStage(c.isMobile);
-
   // scrub: 1 suaviza um proxy; a stage desenha sob demanda a cada atualização
   const proxy = { p: 0 };
   const tween = gsap.fromTo(proxy, { p: 0 }, {
@@ -80,7 +92,17 @@ export function explosao(c: Condicoes, estatico: boolean, forcado: boolean): (()
     },
   });
 
+  // Falha do 3D (carga, shader, contexto perdido): sem pin e com o poster da vista explodida (estado final)
+  const desfazer = () => {
+    tween.scrollTrigger?.kill(true);
+    tween.kill();
+    ScrollTrigger.refresh();
+  };
+  aoFalhar = desfazer;
+  void carregarStage(c.isMobile);
+
   return () => {
+    if (aoFalhar === desfazer) aoFalhar = null;
     tween.scrollTrigger?.kill();
     tween.kill();
   };

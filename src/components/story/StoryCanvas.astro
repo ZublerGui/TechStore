@@ -12,8 +12,6 @@
 <canvas class="story-canvas" aria-hidden="true" data-story-canvas></canvas>
 
 <style is:global>
-  /* mesma ordem de camadas do tokens.css: esta folha pode chegar antes do global.css no build */
-  @layer reset, tokens, base, layout, components, utilities;
   @layer components {
     /* Contexto de empilhamento no body: o canvas (z −1) fica acima do fundo do body e abaixo do conteúdo. */
     body:has(.story-canvas) { isolation: isolate; }

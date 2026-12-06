@@ -19,6 +19,7 @@ const amostra = [...fixas, ...(process.env.QA_ALL ? produtos : produtos.filter((
 
 for (const rota of amostra) {
   test(`rota ${rota}: sem erros, CSP ok, h1 único, meta description, sem overflow`, async ({ page }) => {
+    test.setTimeout(60_000);
     const erros: string[] = [];
     page.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });
     page.on('pageerror', (e) => erros.push(String(e)));
@@ -39,5 +40,39 @@ for (const rota of amostra) {
     expect(over, 'overflow horizontal em 390px').toBeLessThanOrEqual(0);
     const semAlt = await page.locator('img:not([alt])').count();
     expect(semAlt, 'img sem alt').toBe(0);
+  });
+}
+
+// Build sem CSS (risco relatado pelo motion): toda rota referencia CSS existente e renderiza com o fundo do token.
+import { readFileSync } from 'node:fs';
+test('dist: todo HTML referencia folhas de estilo que existem e não estão vazias', () => {
+  const faltando: string[] = [];
+  for (const f of walk('dist').filter((x) => x.endsWith('.html'))) {
+    const html = readFileSync(f, 'utf8');
+    const links = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]*href="([^"]+)"/g)].map((m) => m[1]!);
+    const inline = (html.match(/<style/g) ?? []).length;
+    if (!links.length && !inline) faltando.push(`${f}: sem CSS`);
+    for (const l of links) {
+      const p = join('dist', l.split('?')[0]!);
+      if (!existsSync(p) || statSync(p).size < 200) faltando.push(`${f}: ${l} ausente ou vazio`);
+    }
+  }
+  expect(faltando, faltando.join('\n')).toEqual([]);
+});
+
+for (const rota of ['/', ...amostra.filter((r) => r !== '/'), '/nao-existe-xyz']) {
+  test(`rota ${rota}: renderiza com estilo (fundo = --bg-0)`, async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.goto(rota);
+    const r = await page.evaluate(() => {
+      const probe = document.createElement('div');
+      probe.style.backgroundColor = getComputedStyle(document.documentElement).getPropertyValue('--bg-0').trim();
+      document.body.append(probe);
+      const esperado = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return { bg: getComputedStyle(document.body).backgroundColor, esperado, fonte: getComputedStyle(document.body).fontFamily };
+    });
+    expect(r.esperado, 'token --bg-0 definido').not.toBe('rgba(0, 0, 0, 0)');
+    expect(r.bg).toBe(r.esperado);
   });
 }

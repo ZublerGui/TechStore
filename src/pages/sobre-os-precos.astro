@@ -3,7 +3,7 @@
  * /sobre-os-precos — transparência sobre a origem, a data e os limites dos preços e das specs. Dono: catalogo.
  * Os números (contagens, datas) vêm do catálogo no build; nenhum preço é escrito à mão aqui.
  */
-import BaseLayout from '../layouts/BaseLayout.astro';
+import ShopLayout from '../components/shop/ShopLayout.astro';
 import { todosProdutos } from '../lib/catalog/dados.ts';
 import { formatData, LIMITE_DESATUALIZADO_DIAS } from '../lib/catalog/preco.ts';
 import { MARGEM_FONTE } from '../lib/compat/index.ts';
@@ -17,19 +17,23 @@ const maisRecente = datas[datas.length - 1];
 const porOrigem = (o: string) => comValor.filter((p) => p.origem === o).length;
 ---
 
-<BaseLayout title="Sobre os preços" descricao="De onde vêm os preços e as specs da TechStore, como a data da consulta é mostrada e o que significa 'preço não encontrado'.">
+<ShopLayout title="Sobre os preços" descricao="De onde vêm os preços e as specs da TechStore, como a data da consulta é mostrada e o que significa 'preço não encontrado'.">
   <article class="sobre">
-    <header class="sobre__topo">
-      <p class="sobre__legenda">FIG. 00 — METODOLOGIA</p>
-      <h1>Sobre os preços</h1>
+    <header class="sobre__topo grid-14">
+      <p class="sobre__legenda col-margin">FIG. 00 — METODOLOGIA</p>
+      <div class="col-4-14">
+        <h1>Sobre os preços</h1>
       <p class="sobre__lead">
         A TechStore não vende nada: ela compara o menor preço no PIX entre KaBuM, Terabyte e Pichau e leva você
         à página do produto na loja. Esta página explica de onde cada número vem e onde ele pode estar errado.
       </p>
+    </div>
     </header>
 
-    <section aria-labelledby="s-origem">
-      <h2 id="s-origem"><span class="sobre__num">01</span> De onde vêm os preços</h2>
+    <section class="grid-14 sobre__sec" aria-labelledby="s-origem">
+      <p class="col-margin sobre__num num" aria-hidden="true">01</p>
+      <div class="col-4-14">
+        <h2 id="s-origem">De onde vêm os preços</h2>
       <p>
         Os preços são dados curados, lidos por pessoas na página de cada loja e guardados no catálogo. Não há
         coleta automática em produção. Cada preço exibido tem loja, link e data da consulta.
@@ -43,48 +47,67 @@ const porOrigem = (o: string) => comValor.filter((p) => p.origem === o).length;
         Respeitamos o robots.txt e os termos de cada loja. Se uma página bloqueia a leitura, não tentamos
         contornar: o preço fica em branco.
       </p>
+      <p>
+        <strong>Limite atual:</strong> a Terabyte bloqueia a leitura automática, então os preços dela não foram
+        reverificados na última rodada e mantêm a data original (alguns têm semanas). A Pichau vem do meupc.net.
+        Os dados de consumo das peças (TDP/TGP) e o comprimento de placas de vídeo ainda não têm fonte oficial e
+        aparecem em branco.
+      </p>
+    </div>
     </section>
 
-    <section aria-labelledby="s-data">
-      <h2 id="s-data"><span class="sobre__num">02</span> Data e “pode estar desatualizado”</h2>
+    <section class="grid-14 sobre__sec" aria-labelledby="s-data">
+      <p class="col-margin sobre__num num" aria-hidden="true">02</p>
+      <div class="col-4-14">
+        <h2 id="s-data">Data e “pode estar desatualizado”</h2>
       <p>
         Ao lado de cada preço aparece “preço consultado em DD/MM/AAAA”. Preços com mais de {LIMITE_DESATUALIZADO_DIAS} dias
         ganham o selo <strong>pode estar desatualizado</strong>. Os preços atuais foram consultados entre
         {maisAntiga ? ` ${formatData(maisAntiga)} ` : ' — '}e{maisRecente ? ` ${formatData(maisRecente)}` : ' —'}.
         Preço de loja muda várias vezes por dia: confirme na página da loja antes de comprar.
       </p>
+    </div>
     </section>
 
-    <section aria-labelledby="s-menor">
-      <h2 id="s-menor"><span class="sobre__num">03</span> Como o “menor preço no PIX” é escolhido</h2>
+    <section class="grid-14 sobre__sec" aria-labelledby="s-menor">
+      <p class="col-margin sobre__num num" aria-hidden="true">03</p>
+      <div class="col-4-14">
+        <h2 id="s-menor">Como o “menor preço no PIX” é escolhido</h2>
       <p>
         Só entram ofertas <em>disponíveis</em> com preço no PIX conhecido. Produto esgotado, indisponível, em
         pré-venda ou sem preço lido não disputa o menor preço. Em caso de empate, vale a consulta mais recente.
       </p>
+    </div>
     </section>
 
-    <section aria-labelledby="s-nao">
-      <h2 id="s-nao"><span class="sobre__num">04</span> “Preço não encontrado”</h2>
+    <section class="grid-14 sobre__sec" aria-labelledby="s-nao">
+      <p class="col-margin sobre__num num" aria-hidden="true">04</p>
+      <div class="col-4-14">
+        <h2 id="s-nao">“Preço não encontrado”</h2>
       <p>
         Quando não conseguimos ler um preço, mostramos “preço não encontrado”. Nunca estimamos, calculamos a
         partir da parcela nem copiamos o valor de outra loja. Hoje {produtos.length} produtos estão no catálogo
         e {precos.length - comValor.length} de {precos.length} combinações produto × loja estão sem preço.
         Valores como “R$ 000,00” exibidos por lojas são placeholders e são ignorados.
       </p>
+    </div>
     </section>
 
-    <section aria-labelledby="s-parcela">
-      <h2 id="s-parcela">
-        <span class="sobre__num">05</span> Parcelamento
-      </h2>
+    <section class="grid-14 sobre__sec" aria-labelledby="s-parcela">
+      <p class="col-margin sobre__num num" aria-hidden="true">05</p>
+      <div class="col-4-14">
+        <h2 id="s-parcela">Parcelamento</h2>
       <p>
         O parcelado é informativo e segue o que a loja exibe na consulta (por exemplo, 10x na KaBuM e 12x na
         Terabyte e na Pichau). Juros e condições mudam; vale o que estiver na página da loja.
       </p>
+    </div>
     </section>
 
-    <section aria-labelledby="s-specs">
-      <h2 id="s-specs"><span class="sobre__num">06</span> Specs e compatibilidade</h2>
+    <section class="grid-14 sobre__sec" aria-labelledby="s-specs">
+      <p class="col-margin sobre__num num" aria-hidden="true">06</p>
+      <div class="col-4-14">
+        <h2 id="s-specs">Specs e compatibilidade</h2>
       <p>
         Consumo (TDP/TGP), comprimento de placas de vídeo e altura de coolers só são exibidos quando confirmados
         em página oficial do fabricante, cujo link fica registrado no produto. Sem fonte, o valor fica em branco.
@@ -95,25 +118,27 @@ const porOrigem = (o: string) => comValor.filter((p) => p.origem === o).length;
         comprimento da placa de vídeo no gabinete e altura do cooler a ar. Quando falta algum dado, o resultado é
         <strong>“não foi possível checar”</strong>: nunca “compatível” por omissão. É uma ajuda, não uma garantia.
       </p>
+    </div>
     </section>
 
-    <section aria-labelledby="s-marcas">
-      <h2 id="s-marcas"><span class="sobre__num">07</span> Marcas e imagens</h2>
+    <section class="grid-14 sobre__sec" aria-labelledby="s-marcas">
+      <p class="col-margin sobre__num num" aria-hidden="true">07</p>
+      <div class="col-4-14">
+        <h2 id="s-marcas">Marcas e imagens</h2>
       <p>
         TechStore é um projeto independente, sem vínculo com as lojas ou com os fabricantes citados. Nomes de lojas
         e produtos aparecem apenas em texto, como referência. As ilustrações são desenhos técnicos originais; não
         usamos fotos de lojas ou fabricantes.
       </p>
+    </div>
     </section>
   </article>
-</BaseLayout>
+</ShopLayout>
 
 <style>
   @layer components {
     .sobre {
-      max-inline-size: calc(var(--measure) + 12rem);
-      margin-inline: auto;
-      padding: var(--space-2xl) var(--space-m) var(--space-3xl);
+      padding-block: var(--space-2xl) var(--space-3xl);
       color: var(--text);
     }
     .sobre__legenda {
@@ -134,7 +159,7 @@ const porOrigem = (o: string) => comValor.filter((p) => p.origem === o).length;
     .sobre__lead { font-size: var(--step-1); color: var(--text-muted); max-inline-size: var(--measure); }
     .sobre section { margin-block-start: var(--space-xl); padding-block-start: var(--space-m); border-block-start: 1px solid var(--line); }
     .sobre h2 { font-family: var(--font-display); font-size: var(--step-2); font-stretch: 75%; margin-block-end: var(--space-s); }
-    .sobre__num { font-family: var(--font-mono); font-size: var(--step--1); color: var(--green-lo); margin-inline-end: var(--space-xs); font-variant-numeric: tabular-nums; }
+    .sobre__num { font-size: var(--step-3); color: var(--green-lo); line-height: 1; align-self: start; }
     .sobre p, .sobre li { max-inline-size: var(--measure); line-height: 1.6; }
     .sobre p + p, .sobre p + ul, .sobre ul + p { margin-block-start: var(--space-s); }
     .sobre ul { padding-inline-start: 1.25rem; }

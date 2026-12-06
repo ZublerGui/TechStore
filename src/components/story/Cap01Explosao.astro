@@ -66,8 +66,6 @@ const PECAS = [
 </section>
 
 <style>
-  /* mesma ordem de camadas do tokens.css: esta folha pode chegar antes do global.css no build */
-  @layer reset, tokens, base, layout, components, utilities;
   @layer components {
     .cap-01 { padding-block: var(--space-2xl); }
     .explosao__palco {
@@ -104,6 +102,7 @@ const PECAS = [
 
     @media (min-width: 64em) {
       .explosao__titulo { grid-column: 3 / 11; }
+      .explosao__titulo .cap__lead { max-width: 46ch; }
     }
 
     /* ── Modo 3D (classe posta pela stage quando o modelo carregou) ───────────────────── */
@@ -133,10 +132,16 @@ const PECAS = [
     }
     .cap-01.is-3d .etiqueta:nth-child(-n + 4) { left: var(--page-pad); }
     .cap-01.is-3d .etiqueta:nth-child(n + 5) { right: var(--page-pad); justify-items: end; text-align: end; }
-    .cap-01.is-3d .etiqueta:is(:nth-child(1), :nth-child(5)) { top: 42%; }
-    .cap-01.is-3d .etiqueta:is(:nth-child(2), :nth-child(6)) { top: 54%; }
-    .cap-01.is-3d .etiqueta:is(:nth-child(3), :nth-child(7)) { top: 66%; }
-    .cap-01.is-3d .etiqueta:is(:nth-child(4), :nth-child(8)) { top: 78%; }
+    .cap-01.is-3d .etiqueta:is(:nth-child(1), :nth-child(5)) { top: 46%; }
+    .cap-01.is-3d .etiqueta:is(:nth-child(2), :nth-child(6)) { top: 57%; }
+    .cap-01.is-3d .etiqueta:is(:nth-child(3), :nth-child(7)) { top: 68%; }
+    .cap-01.is-3d .etiqueta:is(:nth-child(4), :nth-child(8)) { top: 79%; }
+    /* Etiquetas em movimento: o aro cônico mascarado do Glass (mask-composite) custava ~250 ms de raster
+       na 1ª aparição (medido no M6), e o grain em 8 camadas que se movem também pesa. Aqui o aro vira uma
+       hairline simples e a tinta fica sólida (o canvas atrás já tem o grain da página). */
+    .cap-01.is-3d .etiqueta :global(.glass)::before,
+    .cap-01.is-3d .etiqueta :global(.glass__grain) { display: none; }
+    .cap-01.is-3d .etiqueta :global(.glass) { box-shadow: inset 0 0 0 1px var(--green-lo); }
     .cap-01.is-3d .etiqueta__ponto,
     .cap-01.is-3d .etiqueta__linha {
       display: block;

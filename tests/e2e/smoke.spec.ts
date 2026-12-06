@@ -34,3 +34,19 @@ for (const rota of ['/', '/processadores', '/produto/amd-ryzen-5-5500', '/styleg
     expect(r.sublinhado).toBe('none');
   });
 }
+
+for (const rota of ['/', '/produto/amd-ryzen-5-5500', '/processadores']) {
+  test(`fontes em ${rota}: --font-mono com reserva "TS Mono" e só 2 woff2 distintos`, async ({ page, browserName }) => {
+    const woff: string[] = [];
+    page.on('request', (r) => { if (/\.woff2?(\?|$)/.test(r.url())) woff.push(new URL(r.url()).pathname); });
+    await page.goto(rota);
+    await page.waitForLoadState('networkidle');
+    const mono = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim());
+    expect(mono.startsWith('"TS Mono"'), mono).toBe(true);
+    expect(mono).toContain('TS Mono Reserva');
+    expect(new Set(woff).size, woff.join(', ')).toBeLessThanOrEqual(2);
+    // sem download duplicado do mesmo arquivo (no WebKit o preload da Anybody é baixado 2x: achado aberto)
+    if (browserName !== 'webkit') expect(woff.length, woff.join(', ')).toBe(new Set(woff).size);
+    else test.info().annotations.push({ type: 'webkit-woff2', description: `${woff.length} requests para ${new Set(woff).size} arquivos` });
+  });
+}

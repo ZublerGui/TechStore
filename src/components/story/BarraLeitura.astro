@@ -9,8 +9,6 @@
 <div class="barra-leitura" aria-hidden="true"></div>
 
 <style>
-  /* mesma ordem de camadas do tokens.css: esta folha pode chegar antes do global.css no build */
-  @layer reset, tokens, base, layout, components, utilities;
   @layer components {
     .barra-leitura { display: none; }
     @supports (animation-timeline: scroll()) {

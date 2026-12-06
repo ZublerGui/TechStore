@@ -82,8 +82,17 @@ const linhas = CATEGORIAS.map((c, i) => ({ c, n: String(i + 1).padStart(2, '0'),
                         <time datetime={ponta.preco.verificadoEm ?? undefined}>{formatData(ponta.preco.verificadoEm)}</time>
                         {origemTexto(ponta.preco.origem) && <> · {origemTexto(ponta.preco.origem)}</>}
                       </span>
-                      {precoDesatualizado(ponta.preco.verificadoEm) && (
-                        <Badge variant="alerta" class="categoria__selo">pode estar desatualizado</Badge>
+                      {/* selo decidido em runtime pela data do cliente (ui-runtime → marcarSelosDesatualizados);
+                          o build só define o estado inicial, e o espaço fica reservado (sem CLS) */}
+                      {ponta.preco.verificadoEm && (
+                        <Badge
+                          variant="alerta"
+                          class="categoria__selo"
+                          data-verificado-em={ponta.preco.verificadoEm}
+                          hidden={!precoDesatualizado(ponta.preco.verificadoEm)}
+                        >
+                          pode estar desatualizado
+                        </Badge>
                       )}
                     </dd>
                   </div>
@@ -100,8 +109,6 @@ const linhas = CATEGORIAS.map((c, i) => ({ c, n: String(i + 1).padStart(2, '0'),
 </section>
 
 <style>
-  /* mesma ordem de camadas do tokens.css: esta folha pode chegar antes do global.css no build */
-  @layer reset, tokens, base, layout, components, utilities;
   @layer components {
     .categorias__num { grid-row: 1; justify-self: end; }
     .categorias__cabeca { grid-row: 2; }

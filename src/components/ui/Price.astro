@@ -4,7 +4,9 @@
  * Formatação só por `formatBRL`/`formatData` de src/lib/catalog/preco.ts (C5).
  *   - `null` → "preço não encontrado" (nunca R$ 0,00).
  *   - Com data → "preço consultado em DD/MM/AAAA" + origem ("via meupc.net" etc.).
- *   - Mais de 7 dias → selo "pode estar desatualizado".
+ *   - Mais de 7 dias → selo "pode estar desatualizado". O selo sai sempre que há preço com data,
+ *     com `data-verificado-em` e `hidden` se ainda não estava velho no build; o ui-runtime
+ *     revela pela data do cliente (selo-desatualizado.ts). O espaço fica reservado (sem CLS).
  * Passe `preco` (uma PrecoLoja) ou os campos soltos.
  */
 import type { PrecoLoja } from '../../lib/catalog/types.ts';
@@ -27,7 +29,7 @@ interface Props {
   /** Ex.: "Menor preço no PIX". A loja entra depois de dois-pontos. */
   rotulo?: string;
   tamanho?: 'sm' | 'md' | 'lg';
-  /** Data de referência 'AAAA-MM-DD' para o selo de desatualizado (padrão: hoje no build). */
+  /** Data de referência 'AAAA-MM-DD' para o selo no build (padrão: hoje no build). Em runtime vale a data do cliente. */
   hoje?: string;
   /** Esconde a linha de data/origem (só quando ela aparece em outro lugar, ex. cabeçalho da tabela). */
   semData?: boolean;
@@ -47,7 +49,8 @@ const texto = formatBRL(valor);
 const partes = temPreco ? /^(\D+?)\s*([\d.]+),(\d{2})$/u.exec(texto) : null;
 const frase = fraseConsulta(verificadoEm);
 const origemTxt = origemTexto(origem);
-const desatualizado = temPreco && precoDesatualizado(verificadoEm, p.hoje);
+const comSelo = temPreco && formatData(verificadoEm) !== '';
+const desatualizado = comSelo && precoDesatualizado(verificadoEm, p.hoje);
 ---
 
 <div class:list={['price', `price--${tamanho}`, { 'price--vazio': !temPreco }, p.class]}>
@@ -88,7 +91,13 @@ const desatualizado = temPreco && precoDesatualizado(verificadoEm, p.hoje);
       </p>
     )
   }
-  {desatualizado && <Badge variant="alerta" class="price__selo">pode estar desatualizado</Badge>}
+  {
+    comSelo && (
+      <Badge variant="alerta" class="price__selo" data-verificado-em={verificadoEm} hidden={!desatualizado}>
+        pode estar desatualizado
+      </Badge>
+    )
+  }
 </div>
 
 <style is:global>
