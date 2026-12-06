@@ -1,0 +1,23 @@
+---
+/** Drawer do carrinho: <dialog> modal nativo (foco preso, Esc fecha, foco volta ao gatilho). Ilha: cart-ui.ts. */
+import Button from '../ui/Button.astro';
+import './cart.css';
+---
+
+<div id="cart-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<cart-drawer>
+  <dialog class="cart-drawer" aria-labelledby="cart-titulo">
+    <div class="cart-drawer__cab">
+      <h2 id="cart-titulo" class="cart-drawer__titulo">Carrinho</h2>
+      <button type="button" class="cart-fechar" data-cart-close aria-label="Fechar carrinho">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 3 10 10M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.75" /></svg>
+      </button>
+    </div>
+    <div class="cart-drawer__corpo" data-cart-corpo aria-live="off"></div>
+    <div class="cart-drawer__rodape">
+      <div data-cart-rodape></div>
+      <Button href="/carrinho" variant="primario" bloco>Ver totais por loja</Button>
+    </div>
+  </dialog>
+</cart-drawer>

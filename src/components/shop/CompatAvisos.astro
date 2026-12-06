@@ -1,0 +1,97 @@
+---
+/**
+ * CompatAvisos — avisos de compatibilidade de um produto contra as peças do catálogo (regras de src/lib/compat).
+ * Dado null nunca vira "compatível": entra na contagem "não foi possível checar".
+ */
+import Badge from '../ui/Badge.astro';
+import {
+  checarCoolerGabinete, checarFonte, checarGpuGabinete, checarMemoria, checarSocket, TEXTO_NAO_VERIFICAVEL,
+} from '../../lib/compat/index.ts';
+import type { ResultadoCompat } from '../../lib/compat/index.ts';
+import { ROTULO_CATEGORIA, produtosDaCategoria } from '../../lib/catalog/index.ts';
+import type { Categoria, Produto } from '../../lib/catalog/index.ts';
+
+interface Props { produto: Produto }
+const { produto: p } = Astro.props;
+
+interface Par { contra: Categoria; regra: string; fn: (outro: Produto) => ResultadoCompat; nota?: string }
+const pares: Par[] = [];
+switch (p.categoria) {
+  case 'processadores':
+    pares.push({ contra: 'placas-mae', regra: 'Soquete', fn: (o) => checarSocket(p, o) });
+    break;
+  case 'placas-mae':
+    pares.push({ contra: 'processadores', regra: 'Soquete', fn: (o) => checarSocket(o, p) });
+    pares.push({ contra: 'memoria-ram', regra: 'Tipo de memória', fn: (o) => checarMemoria(p, o) });
+    break;
+  case 'memoria-ram':
+    pares.push({ contra: 'placas-mae', regra: 'Tipo de memória', fn: (o) => checarMemoria(o, p) });
+    break;
+  case 'placas-de-video':
+    pares.push({ contra: 'gabinetes', regra: 'Comprimento da placa no gabinete', fn: (o) => checarGpuGabinete(p, o) });
+    pares.push({ contra: 'fontes', regra: 'Potência da fonte', fn: (o) => checarFonte(p, o), nota: 'Sem o processador escolhido, vale só a fonte recomendada pelo fabricante da placa.' });
+    break;
+  case 'fontes':
+    pares.push({ contra: 'placas-de-video', regra: 'Potência da fonte', fn: (o) => checarFonte(o, p), nota: 'Sem o processador escolhido, vale só a fonte recomendada pelo fabricante da placa.' });
+    break;
+  case 'coolers':
+    pares.push({ contra: 'gabinetes', regra: 'Altura do cooler no gabinete', fn: (o) => checarCoolerGabinete(p, o) });
+    break;
+  case 'gabinetes':
+    pares.push({ contra: 'placas-de-video', regra: 'Comprimento da placa no gabinete', fn: (o) => checarGpuGabinete(o, p) });
+    pares.push({ contra: 'coolers', regra: 'Altura do cooler no gabinete', fn: (o) => checarCoolerGabinete(o, p) });
+    break;
+}
+
+const grupos = pares.map((par) => {
+  const rs = produtosDaCategoria(par.contra).map((o) => par.fn(o));
+  return {
+    ...par,
+    total: rs.length,
+    ok: rs.filter((r) => r.status === 'compativel').length,
+    nao: rs.filter((r) => r.status === 'incompativel').length,
+    nv: rs.filter((r) => r.status === 'nao-verificavel').length,
+  };
+});
+---
+
+<section class="compat" aria-labelledby="compat-titulo">
+  <h2 id="compat-titulo" class="compat__titulo">Compatibilidade</h2>
+  {
+    grupos.length === 0 ? (
+      <p class="compat__vazio">
+        Não há regra de compatibilidade para esta categoria no catálogo: {TEXTO_NAO_VERIFICAVEL}. Confira o conector (SATA ou M.2) e o espaço na placa-mãe.
+      </p>
+    ) : (
+      <ul class="compat__lista" role="list">
+        {grupos.map((g) => (
+          <li class="compat__item">
+            <p class="compat__regra">{g.regra} · {ROTULO_CATEGORIA[g.contra]}</p>
+            <p class="compat__badges">
+              <Badge variant={g.ok ? 'verde' : 'neutro'}>{`${g.ok} compatíveis`}</Badge>
+              <Badge variant={g.nao ? 'perigo' : 'neutro'}>{`${g.nao} incompatíveis`}</Badge>
+              <Badge variant={g.nv ? 'alerta' : 'neutro'}>{`${g.nv} ${TEXTO_NAO_VERIFICAVEL}`}</Badge>
+            </p>
+            <p class="compat__nota">
+              De {g.total} {ROTULO_CATEGORIA[g.contra].toLowerCase()} do catálogo. "{TEXTO_NAO_VERIFICAVEL}" significa que falta um dado oficial (specs só de página do fabricante).
+              {g.nota && <> {g.nota}</>}
+            </p>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <p class="compat__nota">Adicione peças ao carrinho para ver o checklist do conjunto.</p>
+</section>
+
+<style>
+  @layer components {
+    .compat { display: grid; gap: var(--space-s); }
+    .compat__titulo { font-family: var(--font-display); font-size: var(--step-2); font-weight: 700; }
+    .compat__lista { display: grid; gap: var(--space-s); padding: 0; list-style: none; }
+    .compat__item { display: grid; gap: var(--space-2xs); padding: var(--space-s); border: var(--hairline) solid var(--line-strong); border-radius: var(--radius-md); background: var(--bg-1); }
+    .compat__regra { font-family: var(--font-mono); font-size: var(--step--1); text-transform: uppercase; letter-spacing: var(--tracking-caps); }
+    .compat__badges { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+    .compat__nota, .compat__vazio { font-size: var(--step--1); color: var(--text-muted); max-width: var(--measure); }
+  }
+</style>

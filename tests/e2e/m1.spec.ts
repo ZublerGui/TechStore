@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { readFileSync, mkdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 
 const lum = (hex: string) => {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -103,19 +103,6 @@ test('CLS em 390 px no /styleguide com rede lenta, sem cache', async ({ browser,
   console.log('CLS 390px lento:', cls.toFixed(4));
   expect(cls).toBeLessThanOrEqual(0.1);
   await ctx.close();
-});
-
-test('screenshots 390/768/1440', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium', 'screenshots só no Chromium');
-  mkdirSync('docs/qa/m1', { recursive: true });
-  for (const [w, h] of [[390, 844], [768, 1024], [1440, 900]] as const) {
-    await page.setViewportSize({ width: w, height: h });
-    for (const [rota, nome] of [['/', 'home'], ['/styleguide', 'styleguide']] as const) {
-      await page.goto(rota);
-      await page.waitForLoadState('networkidle');
-      await page.screenshot({ path: `docs/qa/m1/${nome}-${w}.png`, fullPage: true });
-    }
-  }
 });
 
 for (const w of [390, 768, 1440]) {

@@ -1,0 +1,119 @@
+---
+/** L3 — página de produto: specs, tabela das 3 lojas, avisos de compatibilidade. */
+import ShopLayout from '../../components/shop/ShopLayout.astro';
+import PriceCompare from '../../components/shop/PriceCompare.astro';
+import CompatAvisos from '../../components/shop/CompatAvisos.astro';
+import CartAddButton from '../../components/shop/CartAddButton.astro';
+import { linhasSpecs } from '../../components/shop/specs.ts';
+import Blueprint from '../../components/ui/Blueprint.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Price from '../../components/ui/Price.astro';
+import { ROTULO_CATEGORIA, menorPreco, todosProdutos } from '../../lib/catalog/index.ts';
+import type { Produto } from '../../lib/catalog/index.ts';
+
+export function getStaticPaths() {
+  return todosProdutos().map((produto) => ({ params: { slug: produto.slug }, props: { produto } }));
+}
+
+const { produto } = Astro.props as { produto: Produto };
+const nome = `${produto.marca} ${produto.modelo}`;
+const menor = menorPreco(produto);
+const specs = linhasSpecs(produto);
+const img = produto.imagens[0];
+const esgotado = !menor && produto.precos.some((p) => p.disponibilidade === 'esgotado');
+---
+
+<ShopLayout
+  title={nome}
+  descricao={`${nome}: specs e comparação de preço no PIX entre KaBuM, Terabyte e Pichau, com loja, link e data da consulta.`}
+  categoriaAtual={produto.categoria}
+>
+  <article class="grid-14 prod" aria-labelledby="prod-titulo">
+    <nav class="col-full prod__trilha caption" aria-label="Trilha de navegação">
+      <a href="/">Início</a> / <a href={`/${produto.categoria}`}>{ROTULO_CATEGORIA[produto.categoria]}</a>
+    </nav>
+
+    <header class="col-1-9 prod__cab stack">
+      <p class="eyebrow">{produto.marca}</p>
+      <h1 id="prod-titulo" class="prod__titulo">{produto.modelo}</h1>
+      {produto.codigoFabricante && <p class="caption">Código do fabricante {produto.codigoFabricante}</p>}
+    </header>
+
+    <figure class="prod__arte">
+      <Blueprint src={img?.src} categoria={produto.categoria} titulo={img?.alt ?? nome} />
+      <figcaption class="caption prod__fig">FIG. 01 — {ROTULO_CATEGORIA[produto.categoria]} / vista técnica</figcaption>
+    </figure>
+
+    <section class="col-1-9 prod__compra stack" aria-label="Preço e carrinho">
+      <Price preco={menor} rotulo={menor ? 'Menor preço no PIX' : undefined} tamanho="lg" />
+      {esgotado && <Badge variant="perigo">esgotado</Badge>}
+      <CartAddButton produtoId={produto.id} nome={nome} desabilitado={!menor} variant="primario" bloco={false} />
+    </section>
+
+    <section class="col-full prod__sec" aria-labelledby="precos-titulo">
+      <h2 id="precos-titulo" class="prod__h2">Preços nas três lojas</h2>
+      <PriceCompare produto={produto} />
+    </section>
+
+    <section class="col-1-9 prod__sec" aria-labelledby="specs-titulo">
+      <h2 id="specs-titulo" class="prod__h2">Especificações</h2>
+      <dl class="specs">
+        {
+          specs.map((s) => (
+            <div class="specs__linha">
+              <dt class="caption">{s.rotulo}</dt>
+              <dd class:list={['num', { 'specs__nulo': s.nulo }]}>{s.valor}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      {
+        produto.fontesSpecs.length > 0 ? (
+          <p class="caption prod__fontes">
+            Fontes das specs:{' '}
+            {produto.fontesSpecs.map((u, i) => (
+              <>
+                {i > 0 && ' · '}
+                <a href={u} target="_blank" rel="noopener">{new URL(u).hostname.replace(/^www\./, '')}<span class="sr-only"> (abre em nova aba)</span></a>
+              </>
+            ))}
+          </p>
+        ) : (
+          <p class="caption prod__fontes">Sem página oficial citada para estas specs; valores ausentes aparecem como "não informado".</p>
+        )
+      }
+    </section>
+
+    <div class="col-6-14 prod__sec">
+      <CompatAvisos produto={produto} />
+    </div>
+  </article>
+</ShopLayout>
+
+<style>
+  @layer components {
+    .prod { row-gap: var(--space-l); padding-block: var(--space-m) var(--space-2xl); }
+    .prod__trilha { color: var(--text-muted); }
+    .prod__trilha a, .prod__fontes a { display: inline-flex; align-items: center; min-height: var(--target-small); }
+    .prod__trilha a { color: var(--green-hi); }
+    .prod__titulo { font-family: var(--font-display); font-size: var(--step-5); font-weight: 800; font-stretch: var(--wdth-condensed); line-height: var(--leading-tight); }
+    .prod__titulo { text-wrap: balance; }
+    .prod__arte { margin: 0; grid-column: 1 / -1; color: var(--green-lo); background: var(--bg-1); border-block: var(--hairline) solid var(--line-strong); }
+    .prod__arte :global(.bp) { display: block; width: 100%; height: auto; max-height: 24rem; }
+    .prod__fig { padding: var(--space-2xs) var(--page-pad); color: var(--text-muted); border-block-start: var(--hairline) solid var(--line); }
+    .prod__compra :global(cart-add) { display: block; margin-block-start: var(--space-s); }
+    @media (min-width: 64em) {
+      .prod > .prod__cab { grid-row: 2; }
+      .prod > .prod__compra { grid-row: 3; }
+      .prod > .prod__arte { grid-column: 11 / 17; grid-row: 2 / span 2; align-self: stretch; border-inline-start: var(--hairline) solid var(--line-strong); }
+    }
+    .prod__h2 { font-family: var(--font-display); font-size: var(--step-2); font-weight: 700; margin-block-end: var(--space-s); }
+    .specs { display: grid; margin: 0; }
+    .specs__linha { display: flex; justify-content: space-between; gap: var(--space-s); padding-block: var(--space-xs); border-block-end: var(--hairline) solid var(--line-strong); }
+    .specs__linha dt { color: var(--text-muted); }
+    .specs__linha dd { margin: 0; text-align: end; }
+    .specs__nulo { color: var(--text-muted); }
+    .prod__fontes { margin-block-start: var(--space-xs); color: var(--text-muted); }
+    .prod__fontes a { color: var(--green-hi); }
+  }
+</style>

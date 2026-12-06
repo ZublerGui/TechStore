@@ -4,6 +4,7 @@
  * Skip link (1ª parada do Tab) → header (nav de vidro sticky) → <main id="conteudo"> → footer.
  * Slots: default (conteúdo), "head" (metatags/preloads da página), "header-acoes" (substitui busca/carrinho no header).
  */
+import { createHash } from 'node:crypto';
 import { Font } from 'astro:assets';
 import '../styles/global.css';
 import SiteHeader from '../components/ui/SiteHeader.astro';
@@ -13,6 +14,12 @@ import type { Categoria } from '../lib/catalog/types.ts';
 interface Props {
   /** Título da página (sem o nome da loja; o sufixo é adicionado). */
   title: string;
+  /**
+   * Meta description (pt-BR, ~120–160 caracteres, específica da página).
+   * Sem ela vale o padrão da loja, mas toda rota deve passar a sua.
+   */
+  descricao?: string;
+  /** @deprecated use `descricao`. */
   description?: string;
   /** `true` → noindex (styleguide, carrinho, busca). */
   noindex?: boolean;
@@ -22,13 +29,22 @@ interface Props {
   mainClass?: string;
 }
 
-const {
-  title,
-  description = 'Compare o menor preço no PIX de peças de PC entre KaBuM, Terabyte e Pichau, com loja, link e data da consulta.',
-  noindex = false,
-  categoriaAtual,
-  mainClass,
-} = Astro.props;
+const DESCRICAO_PADRAO =
+  'Compare o menor preço no PIX de peças de PC entre KaBuM, Terabyte e Pichau, com loja, link e data da consulta.';
+
+const { title, noindex = false, categoriaAtual, mainClass } = Astro.props;
+// Lê o apelido obsoleto sem acionar o aviso de depreciação aqui dentro (o aviso fica para quem ainda o usa).
+const apelido: unknown = Reflect.get(Astro.props, 'description');
+const description = (Astro.props.descricao ?? (typeof apelido === 'string' ? apelido : '')).trim() || DESCRICAO_PADRAO;
+
+/*
+ * Ordem das camadas: precisa ser o PRIMEIRO CSS da página. No build, o CSS de uma página/componente pode
+ * sair antes de global.css; a primeira menção a uma @layer fixa a ordem, e ela se inverteria.
+ * Emitido inline no topo do <head>; o hash SHA-256 entra no CSP do Astro (style-src), sem 'unsafe-inline'.
+ */
+const ORDEM_CAMADAS = '@layer reset, tokens, base, layout, components, utilities;';
+const hashCamadas = `sha256-${createHash('sha256').update(ORDEM_CAMADAS).digest('base64')}` as const;
+Astro.csp?.insertStyleHash(hashCamadas);
 
 const tituloCompleto = title === 'TechStore' ? title : `${title} · TechStore`;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
@@ -38,6 +54,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
+    <style is:inline set:html={ORDEM_CAMADAS} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <title>{tituloCompleto}</title>

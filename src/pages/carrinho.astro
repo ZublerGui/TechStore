@@ -1,0 +1,29 @@
+---
+/** L4 — página do carrinho (localStorage; preços vêm de /carrinho-dados.json). Sem checkout: links levam às lojas. */
+import ShopLayout from '../components/shop/ShopLayout.astro';
+---
+
+<ShopLayout title="Carrinho" descricao="Seu carrinho: total por loja no PIX, menor total possível e checklist de compatibilidade das peças." noindex>
+  <div class="grid-14 cp">
+    <header class="col-full stack">
+      <p class="eyebrow">Sem checkout</p>
+      <h1 class="cp__titulo">Carrinho</h1>
+      <p class="caption">Os botões levam às lojas; a compra é feita lá. Confira o preço no site da loja antes de pagar.</p>
+    </header>
+    <div class="col-full">
+      <cart-page aria-live="off">
+        <noscript><p>O carrinho precisa de JavaScript para guardar seus itens neste navegador.</p></noscript>
+      </cart-page>
+    </div>
+  </div>
+  <script>
+    import '../islands/cart-page.ts';
+  </script>
+</ShopLayout>
+
+<style>
+  @layer components {
+    .cp { row-gap: var(--space-l); padding-block: var(--space-xl) var(--space-2xl); }
+    .cp__titulo { font-family: var(--font-display); font-size: var(--step-5); font-weight: 800; font-stretch: var(--wdth-condensed); line-height: var(--leading-tight); }
+  }
+</style>

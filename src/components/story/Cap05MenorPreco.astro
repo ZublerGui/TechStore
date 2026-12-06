@@ -1,0 +1,68 @@
+---
+/**
+ * Capítulo 05 — Menor preço. Dono: motion. Reaproveita <PriceCompare> de `loja` (src/components/shop).
+ * Produto em destaque: a placa de vídeo com mais lojas com preço PIX disponível (empate: menor preço).
+ * Roxo deste viewport: o selo "menor preço" do PriceCompare (nada mais roxo aqui).
+ */
+import PriceCompare from '../shop/PriceCompare.astro';
+import Price from '../ui/Price.astro';
+import Button from '../ui/Button.astro';
+import { elegivel, menorPreco, produtosDaCategoria } from '../../lib/catalog/index.ts';
+
+const candidatos = produtosDaCategoria('placas-de-video')
+  .map((p) => ({ p, n: p.precos.filter(elegivel).length, menor: menorPreco(p) }))
+  .filter((c) => c.menor !== null)
+  .sort((a, b) => b.n - a.n || a.menor!.precoPix - b.menor!.precoPix);
+const destaque = candidatos[0]?.p;
+const menor = destaque ? menorPreco(destaque) : null;
+---
+
+<section class="cap cap-05 grid-14" data-capitulo="menor-preco" id="menor-preco" aria-labelledby="t-menor-preco">
+  <p class="chapter-num cap__num menor__num" aria-hidden="true">05</p>
+  <div class="cap__cabeca menor__cabeca" data-revelar>
+    <p class="eyebrow">Capítulo 05 · Menor preço</p>
+    <h2 id="t-menor-preco">Três lojas, um produto, a data de cada preço</h2>
+    {
+      destaque && (
+        <p class="cap__lead">
+          {destaque.marca} {destaque.modelo}: o preço de cada loja no PIX, com o link de onde foi lido. Sem verificação,
+          aparece “preço não encontrado”, nunca um número inventado.
+        </p>
+      )
+    }
+  </div>
+
+  {
+    destaque ? (
+      <div class="menor__corpo" data-revelar>
+        <Price preco={menor} rotulo="Menor preço no PIX" tamanho="lg" class="menor__preco" />
+        <PriceCompare produto={destaque} titulo="Preço no PIX por loja" class="menor__tabela" />
+        <div class="cluster">
+          <Button href={`/produto/${destaque.slug}/`}>Ver ficha completa</Button>
+          <Button variant="ghost" href="/sobre-os-precos/">Como os preços são consultados</Button>
+        </div>
+      </div>
+    ) : (
+      <p class="menor__corpo caption">preço não encontrado</p>
+    )
+  }
+</section>
+
+<style>
+  /* mesma ordem de camadas do tokens.css: esta folha pode chegar antes do global.css no build */
+  @layer reset, tokens, base, layout, components, utilities;
+  @layer components {
+    .menor__num { grid-row: 1; justify-self: start; }
+    .menor__cabeca { grid-row: 2; }
+    .menor__corpo {
+      grid-row: 3;
+      display: grid;
+      gap: var(--space-m);
+      margin-block-start: var(--space-l);
+    }
+    @media (min-width: 64em) {
+      .menor__cabeca { grid-column: 5 / 14; }
+      .menor__corpo { grid-column: 5 / 16; }
+    }
+  }
+</style>

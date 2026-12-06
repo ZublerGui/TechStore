@@ -23,8 +23,8 @@
           "valorParcela": 149.99
         },
         "url": "https://www.kabum.com.br/produto/172366/memoria-ram-kingston-fury-beast-16gb-3200mhz-ddr4-cl16-preto-kf432c16bb1-16",
-        "verificadoEm": "2026-12-04",
-        "origem": "loja-cache",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
         "disponibilidade": "disponivel"
       },
       {
@@ -38,12 +38,12 @@
       },
       {
         "loja": "Pichau",
-        "precoPix": null,
+        "precoPix": 1869.99,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/9KTCp4/memoria-kingston-fury-beast-kf432c16bb116",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
@@ -83,7 +83,7 @@
         },
         "url": "https://www.kabum.com.br/produto/616568/memoria-ram-kingston-fury-beast-expo-32gb-2x16gb-6000mt-s-ddr5-dimm-cl30-preto-kf560c30bbek2-32",
         "verificadoEm": "2026-12-05",
-        "origem": "loja-cache",
+        "origem": "loja-navegador",
         "disponibilidade": "disponivel"
       },
       {
@@ -100,10 +100,9 @@
         "precoPix": null,
         "parcelado": null,
         "url": "https://www.pichau.com.br/memoria-kingston-fury-beast-32gb-2x16gb-ddr5-6000mhz-c30-preto-kf560c30bbek2-32",
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado",
-        "observacao": "URL do produto conhecida; preço não lido"
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
       }
     ],
     "imagens": [
@@ -156,10 +155,10 @@
         "loja": "Pichau",
         "precoPix": null,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/bv6R9J/memoria-kingston-fury-beast-kf560c40bbk232",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
       }
     ],
     "imagens": [

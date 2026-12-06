@@ -1,0 +1,128 @@
+---
+/**
+ * PriceCompare — tabela KaBuM × Terabyte × Pichau de um produto (autocontido; recebe o produto por props).
+ * Reutilizado pelo capítulo 05 da home (motion). Cada preço mostra loja, "preço consultado em DD/MM/AAAA",
+ * origem e link externo; badge roxo no menor preço; "preço não encontrado" quando o dado é null.
+ * Props:
+ *  - produto: Produto (as 3 lojas vêm de produto.precos)
+ *  - hoje?: 'AAAA-MM-DD' para o selo de desatualizado (padrão: hoje)
+ *  - titulo?: legenda da tabela (padrão: "Preço no PIX por loja")
+ */
+import Badge from '../ui/Badge.astro';
+import Button from '../ui/Button.astro';
+import Price from '../ui/Price.astro';
+import { LOJAS, formatBRL, menorPreco, precoDaLoja } from '../../lib/catalog/index.ts';
+import type { Disponibilidade, Produto } from '../../lib/catalog/index.ts';
+
+interface Props {
+  produto: Produto;
+  hoje?: string;
+  titulo?: string;
+  class?: string;
+}
+const { produto, hoje, titulo = 'Preço no PIX por loja', class: className } = Astro.props;
+const menor = menorPreco(produto);
+const nome = `${produto.marca} ${produto.modelo}`;
+
+const ROTULO_DISP: Record<Disponibilidade, string> = {
+  disponivel: 'disponível',
+  esgotado: 'esgotado',
+  indisponivel: 'indisponível',
+  'pre-venda': 'pré-venda',
+  'nao-encontrado': 'não encontrado nesta loja',
+};
+const linhas = LOJAS.map((loja) => ({ loja, preco: precoDaLoja(produto, loja) }));
+---
+
+<div class:list={['pcmp', className]}>
+  <table class="pcmp__tabela">
+    <caption class="pcmp__legenda caption">{titulo} · {nome}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Loja</th>
+        <th scope="col">Preço PIX</th>
+        <th scope="col">Parcelado</th>
+        <th scope="col">Situação</th>
+        <th scope="col"><span class="sr-only">Link para a loja</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        linhas.map(({ loja, preco }) => {
+          const eMenor = !!menor && menor.loja === loja;
+          const temPreco = !!preco && preco.precoPix !== null;
+          return (
+            <tr class:list={{ 'pcmp__menor': eMenor }}>
+              <th scope="row" data-rotulo="Loja">
+                <span class="pcmp__loja">{loja}</span>
+                {eMenor && <Badge variant="roxo" class="pcmp__selo">menor preço</Badge>}
+              </th>
+              <td data-rotulo="Preço PIX">
+                <Price valor={preco?.precoPix ?? null} verificadoEm={preco?.verificadoEm ?? null} origem={preco?.origem ?? null} tamanho="sm" hoje={hoje} />
+                {preco?.vendedor && <p class="pcmp__nota">Vendedor: {preco.vendedor}</p>}
+                {preco?.observacao && <p class="pcmp__nota">{preco.observacao}</p>}
+              </td>
+              <td data-rotulo="Parcelado" class="num">
+                {temPreco && preco?.parcelado ? `${preco.parcelado.parcelas}× de ${formatBRL(preco.parcelado.valorParcela)}` : '—'}
+              </td>
+              <td data-rotulo="Situação">
+                {
+                  preco && preco.disponibilidade === 'disponivel' ? (
+                    <Badge variant="verde">{ROTULO_DISP.disponivel}</Badge>
+                  ) : preco && (preco.disponibilidade === 'esgotado' || preco.disponibilidade === 'indisponivel') ? (
+                    <Badge variant="perigo">{ROTULO_DISP[preco.disponibilidade]}</Badge>
+                  ) : (
+                    <Badge variant="neutro">{ROTULO_DISP[preco?.disponibilidade ?? 'nao-encontrado']}</Badge>
+                  )
+                }
+              </td>
+              <td data-rotulo="Link">
+                {
+                  preco?.url ? (
+                    <Button href={preco.url} externo variant="ghost" tamanho="sm">
+                      Ver na {loja}<span class="sr-only"> {nome}</span>
+                    </Button>
+                  ) : (
+                    <span class="pcmp__sem-link">sem link</span>
+                  )
+                }
+              </td>
+            </tr>
+          );
+        })
+      }
+    </tbody>
+  </table>
+  <p class="pcmp__rodape caption">
+    Menor preço considera só lojas com o produto disponível e preço PIX conhecido. Preços podem mudar na loja; confira antes de comprar.
+  </p>
+</div>
+
+<style is:global>
+  @layer components {
+    .pcmp { container-type: inline-size; }
+    .pcmp__tabela { width: 100%; border-collapse: collapse; font-size: var(--step--1); }
+    .pcmp__legenda { text-align: start; padding-block-end: var(--space-xs); color: var(--text-muted); }
+    .pcmp__tabela :is(th, td) { padding: var(--space-xs) var(--space-xs); text-align: start; vertical-align: top; border-block-end: var(--hairline) solid var(--line-strong); }
+    .pcmp__tabela thead th { font-family: var(--font-mono); font-size: var(--step--2); font-weight: 500; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--text-muted); }
+    .pcmp__loja { font-family: var(--font-display); font-size: var(--step-0); font-weight: 700; margin-inline-end: var(--space-2xs); }
+    .pcmp__menor { background: var(--tint-purple); }
+    .pcmp__nota { margin-block-start: var(--space-3xs); font-size: var(--step--2); color: var(--text-muted); }
+    .pcmp__sem-link { color: var(--text-muted); font-family: var(--font-mono); font-size: var(--step--2); }
+    .pcmp__rodape { margin-block-start: var(--space-xs); color: var(--text-muted); }
+    @container (max-width: 52rem) {
+      .pcmp__legenda { display: block; }
+      .pcmp__tabela thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .pcmp__tabela, .pcmp__tabela tbody, .pcmp__tabela tr, .pcmp__tabela :is(th, td) { display: block; }
+      .pcmp__tabela tr { padding-block: var(--space-xs); border-block-end: var(--hairline) solid var(--line-strong); }
+      .pcmp__tabela :is(th, td) { border: 0; padding-block: var(--space-3xs); }
+      .pcmp__tabela td[data-rotulo]::before {
+        content: attr(data-rotulo);
+        display: block;
+        font-family: var(--font-mono); font-size: var(--step--2); text-transform: uppercase; letter-spacing: var(--tracking-caps);
+        color: var(--text-muted);
+      }
+      .pcmp__tabela th[data-rotulo] { padding-block-start: 0; }
+    }
+  }
+</style>

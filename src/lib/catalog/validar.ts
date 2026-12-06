@@ -1,5 +1,5 @@
 // Validação do catálogo inteiro (usada por scripts/validate-catalog.ts e pelos testes).
-import { produtosSchema } from './schema.ts';
+import { fonteOficial, produtosSchema, specsDependentesDeFonte } from './schema.ts';
 import type { Categoria } from './types.ts';
 
 export interface Problema { arquivo: string; caminho: string; mensagem: string }
@@ -43,4 +43,16 @@ export function duplicadosEntreArquivos(porArquivo: Record<string, { id: string;
     }
   }
   return out;
+}
+
+/**
+ * Avisos (não falham o validate): alturaMm de cooler e gpuMaxMm/coolerMaxMm de gabinete sem URL oficial em fontesSpecs.
+ * São erros no modo padrão do validate (use --permissivo para só avisar). Quando o C4 confirmar (ou anular) esses valores, tornar estrito o padrão.
+ */
+export function avisosProvisorios(dados: unknown, arquivo: string): Problema[] {
+  const r = produtosSchema.safeParse(dados);
+  if (!r.success) return [];
+  return r.data
+    .filter((p) => specsDependentesDeFonte(p.specs, true).length > 0 && !p.fontesSpecs.some(fonteOficial))
+    .map((p) => ({ arquivo, caminho: p.id, mensagem: `${specsDependentesDeFonte(p.specs, true).join(", ")} provisório: sem página oficial do fabricante em fontesSpecs` }));
 }

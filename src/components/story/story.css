@@ -1,0 +1,81 @@
+/* Base dos capítulos da scroll story (home). Dono: motion. Só tokens (var(--…)). */
+/* Ordem das camadas repetida (igual a tokens.css): no build esta folha pode vir antes do global.css. */
+@layer reset, tokens, base, layout, components, utilities;
+@layer components {
+  .cap {
+    position: relative;
+    padding-block: var(--space-3xl);
+  }
+  .cap + .cap { border-block-start: var(--hairline) solid var(--line); }
+
+  /* Número de capítulo gigante sangrando para fora da coluna */
+  .cap__num {
+    grid-column: 1 / -1;
+    margin-inline-start: calc(-0.06em);
+    margin-block-end: calc(-0.28em);
+    pointer-events: none;
+  }
+  .cap__cabeca { display: grid; gap: var(--space-xs); align-content: start; }
+  .cap__cabeca h2 { max-width: 18ch; }
+  .cap__lead { color: var(--text-muted); font-size: var(--step-1); line-height: 1.45; max-width: 52ch; }
+
+  /* Régua de capítulo: "CAP. 01 ───── 10 PARTES" */
+  .cap__regua {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  .cap__regua .ruler { flex: 1; }
+
+  /* Revelação: fades simples (fallback e mobile) só com CSS scroll-driven, sem JS.
+     No modo completo o GSAP cuida da entrada; sem suporte ou com reduced-motion: estado final. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      html:not([data-motion='completo']) [data-revelar] {
+        animation: cap-revelar linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 70%;
+      }
+    }
+  }
+  @keyframes cap-revelar {
+    from { opacity: 0; translate: 0 1.5rem; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  /* Pré-carregador (capítulo 02) */
+  .preloader {
+    display: grid;
+    gap: var(--space-3xs);
+    justify-items: start;
+    min-width: 14rem;
+  }
+  .preloader progress {
+    appearance: none;
+    width: 100%;
+    height: 3px;
+    border: 0;
+    background: var(--bg-4);
+    color: var(--green);
+    accent-color: var(--green);
+  }
+  .preloader progress::-webkit-progress-bar { background: var(--bg-4); }
+  .preloader progress::-webkit-progress-value { background: var(--green); }
+  .preloader progress::-moz-progress-bar { background: var(--green); }
+
+  /* Medidor de FPS (?fps, M6) */
+  .medidor-fps {
+    position: fixed;
+    inset: auto var(--space-2xs) var(--space-2xs) auto;
+    z-index: var(--z-toast);
+    padding: 0.3rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-variant-numeric: tabular-nums;
+    color: var(--green-hi);
+    background: var(--glass-tint-solid);
+    border: var(--hairline) solid var(--green-lo);
+    border-radius: var(--radius-xs);
+    pointer-events: none;
+  }
+}

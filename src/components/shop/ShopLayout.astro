@@ -1,0 +1,29 @@
+---
+/**
+ * ShopLayout — BaseLayout + ações do header da loja (busca e carrinho com contador) + drawer do carrinho.
+ * Todas as páginas da loja usam este wrapper.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeaderActions from './HeaderActions.astro';
+import CartDrawer from './CartDrawer.astro';
+import type { Categoria } from '../../lib/catalog/types.ts';
+
+interface Props {
+  title: string;
+  descricao?: string;
+  noindex?: boolean;
+  categoriaAtual?: Categoria;
+  mainClass?: string;
+}
+const props = Astro.props;
+---
+
+<BaseLayout {...props}>
+  <slot name="head" slot="head" />
+  <HeaderActions slot="header-acoes" />
+  <slot />
+  <CartDrawer />
+  <script>
+    import '../../islands/cart-ui.ts';
+  </script>
+</BaseLayout>

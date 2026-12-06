@@ -10,7 +10,7 @@
       "categoria": "gabinetes",
       "formato": "Mid-Tower",
       "gpuMaxMm": 410,
-      "coolerMaxMm": null,
+      "coolerMaxMm": 170,
       "fansInclusos": 2
     },
     "precos": [
@@ -37,12 +37,12 @@
       },
       {
         "loja": "Pichau",
-        "precoPix": null,
+        "precoPix": 659.99,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/uIW3h0/gabinete-nzxt-h5-flow-cc-h52fb-01",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
@@ -54,7 +54,8 @@
       }
     ],
     "fontesSpecs": [
-      "https://www.kabum.com.br/produto/692553/gabinete-nzxt-h5-flow-mid-tower-atx-lateral-em-vidro-preto-cc-h52fb-01"
+      "https://www.kabum.com.br/produto/692553/gabinete-nzxt-h5-flow-mid-tower-atx-lateral-em-vidro-preto-cc-h52fb-01",
+      "https://nzxt.com/product/h5-flow"
     ]
   },
   {
@@ -66,14 +67,14 @@
     "specs": {
       "categoria": "gabinetes",
       "formato": "Mid-Tower",
-      "gpuMaxMm": 400,
+      "gpuMaxMm": null,
       "coolerMaxMm": null,
       "fansInclusos": 3
     },
     "precos": [
       {
         "loja": "KaBuM",
-        "precoPix": null,
+        "precoPix": 579.99,
         "parcelado": {
           "parcelas": 10,
           "valorParcela": 64.44
@@ -81,8 +82,7 @@
         "url": "https://www.kabum.com.br/produto/905381/gabinete-gamer-montech-air-903-base-mid-tower-painel-frontal-em-mesh-preto-air903basebk",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "nao-encontrado",
-        "observacao": "PIX não lido na página (só o parcelado); reverificar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Terabyte",
@@ -124,23 +124,22 @@
     "specs": {
       "categoria": "gabinetes",
       "formato": "Mid-Tower",
-      "gpuMaxMm": 425,
-      "coolerMaxMm": 170,
+      "gpuMaxMm": null,
+      "coolerMaxMm": null,
       "fansInclusos": 3
     },
     "precos": [
       {
         "loja": "KaBuM",
-        "precoPix": null,
+        "precoPix": 569.99,
         "parcelado": {
           "parcelas": 10,
           "valorParcela": 63.33
         },
         "url": "https://www.kabum.com.br/produto/989686/gabinete-gamer-corsair-3500x-rsr-argb-mid-tower-lateral-e-frontal-em-vidro-temperado-3-ventoinhas-rsr-argb-preto-cc-9011322-ww",
-        "verificadoEm": "2026-12-04",
-        "origem": "loja-cache",
-        "disponibilidade": "nao-encontrado",
-        "observacao": "PIX não lido na página (só o parcelado); reverificar"
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Terabyte",
@@ -206,8 +205,7 @@
         "url": "https://www.terabyteshop.com.br/produto/41726",
         "verificadoEm": "2026-10-14",
         "origem": "loja-cache",
-        "disponibilidade": "disponivel",
-        "observacao": "Cópia armazenada de 14/10; URL só com o ID do produto (sem slug); confirmar; desatualizado, reverificar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Pichau",

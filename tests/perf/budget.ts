@@ -18,7 +18,7 @@ function walk(dir: string): string[] {
   });
 }
 const gz = (p: string) => gzipSync(readFileSync(p), { level: 9 }).length;
-const route = (f: string) => '/' + relative(DIST, dirname(f)).replaceAll(BS, '/').replace(/^\.$/, '');
+const route = (f: string) => f.endsWith('404.html') ? '/404' : '/' + relative(DIST, dirname(f)).replaceAll(BS, '/');
 
 if (!existsSync(DIST)) { console.error('dist/ não existe: rode npm run build'); process.exit(2); }
 

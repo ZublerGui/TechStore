@@ -1,0 +1,35 @@
+---
+/** 404 em pt-BR com caminhos de volta. */
+import ShopLayout from '../components/shop/ShopLayout.astro';
+import Button from '../components/ui/Button.astro';
+import { CATEGORIAS, ROTULO_CATEGORIA } from '../lib/catalog/index.ts';
+---
+
+<ShopLayout title="Página não encontrada" descricao="A página que você procurou não existe. Volte ao início, busque uma peça ou navegue pelas categorias." noindex>
+  <div class="grid-14 nf">
+    <p class="chapter-num nf__num" aria-hidden="true">404</p>
+    <div class="col-2-11 stack">
+      <p class="eyebrow">Página não encontrada</p>
+      <h1 class="nf__titulo">Essa peça não está no datasheet.</h1>
+      <p class="nf__txt">O endereço pode ter mudado ou nunca existiu. Busque uma peça ou escolha uma categoria.</p>
+      <div class="cluster">
+        <Button href="/busca" variant="primario">Buscar peças</Button>
+        <Button href="/" variant="ghost">Ir para o início</Button>
+      </div>
+      <ul class="nf__cats" role="list">
+        {CATEGORIAS.map((c) => <li><a href={`/${c}`}>{ROTULO_CATEGORIA[c]}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</ShopLayout>
+
+<style>
+  @layer components {
+    .nf { position: relative; isolation: isolate; padding-block: var(--space-2xl); }
+    .nf__num { position: absolute; inset-block-start: 0; inset-inline-end: 0; color: var(--green-deep); pointer-events: none; z-index: -1; }
+    .nf__titulo { font-family: var(--font-display); font-size: var(--step-5); font-weight: 800; font-stretch: var(--wdth-condensed); line-height: var(--leading-tight); }
+    .nf__txt { color: var(--text-muted); max-width: var(--measure); }
+    .nf__cats { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-s); padding: 0; list-style: none; }
+    .nf__cats a { color: var(--green-hi); }
+  }
+</style>

@@ -33,5 +33,11 @@ export default defineConfig({
     },
   ],
   // CSP (seção 3): testado na QA. Se GSAP/Three quebrarem, desligar com justificativa no PLAN.md.
-  security: { csp: true },
+  // 'wasm-unsafe-eval': o decoder meshopt do GLB (gltfpack) compila WebAssembly. Libera só WASM,
+  // não eval()/new Function (risco 4 do PLAN, 05/12/2026).
+  security: {
+    csp: {
+      scriptDirective: { resources: ["'self'", "'wasm-unsafe-eval'"] },
+    },
+  },
 });

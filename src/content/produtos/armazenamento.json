@@ -23,7 +23,7 @@
         },
         "url": "https://www.kabum.com.br/produto/633107/ssd-kingston-1tb-padrao-nv3-m-2-2280-nvme-4-0-gen-4x4-leitura-6000-e-gravacao-4000mbps-ultra-rapido-snv3s-1000g",
         "verificadoEm": "2026-12-05",
-        "origem": "loja-cache",
+        "origem": "loja-navegador",
         "disponibilidade": "disponivel",
         "vendedor": "TERABYTE via marketplace KaBuM"
       },
@@ -38,12 +38,12 @@
       },
       {
         "loja": "Pichau",
-        "precoPix": null,
+        "precoPix": 1149.99,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/HOeL4x/ssd-kingston-nv3-nv3-1tb",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
@@ -75,16 +75,16 @@
     "precos": [
       {
         "loja": "KaBuM",
-        "precoPix": 802.43,
+        "precoPix": 848.55,
         "parcelado": {
           "parcelas": 10,
-          "valorParcela": 94.4
+          "valorParcela": 99.82
         },
         "url": "https://www.kabum.com.br/produto/645681/ssd-500gb-kingston-nv3-m-2-2280-pcie-4-0-nvme-leitura-gravacao-5000-3000-mb-s-snv3s-500g",
-        "verificadoEm": "2026-12-01",
-        "origem": "loja-cache",
+        "verificadoEm": "2026-12-05",
+        "origem": "loja-navegador",
         "disponibilidade": "disponivel",
-        "vendedor": "Kometa"
+        "observacao": "Vendedor não confirmado"
       },
       {
         "loja": "Terabyte",
@@ -205,8 +205,7 @@
         "url": "https://www.terabyteshop.com.br/produto/19382",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "disponivel",
-        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Pichau",
@@ -261,17 +260,16 @@
         "url": "https://www.terabyteshop.com.br/produto/12221",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "disponivel",
-        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Pichau",
         "precoPix": null,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/eEL39o/ssd-adata-ultimate-ultimatesu650480gb",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
       }
     ],
     "imagens": [
@@ -317,17 +315,16 @@
         "url": "https://www.terabyteshop.com.br/produto/43837",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "disponivel",
-        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Pichau",
         "precoPix": null,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/2O2nZQ/ssd-synex-v2-v2-512gb",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
       }
     ],
     "imagens": [

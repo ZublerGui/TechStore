@@ -1,0 +1,22 @@
+---
+/**
+ * Botão "Adicionar ao carrinho". A ilha cart-add trata o clique (sem JS o botão fica inerte).
+ * Nome acessível = texto visível + nome do produto em sr-only (WCAG 2.5.3: o rótulo começa pelo texto visível).
+ */
+import Button from '../ui/Button.astro';
+
+interface Props {
+  produtoId: string;
+  nome: string;
+  desabilitado?: boolean;
+  variant?: 'primario' | 'ghost';
+  bloco?: boolean;
+}
+const { produtoId, nome, desabilitado = false, variant = 'ghost', bloco = true } = Astro.props;
+---
+
+<cart-add data-id={produtoId} data-nome={nome}>
+  <Button variant={variant} tamanho="sm" {bloco} disabled={desabilitado}>
+    {desabilitado ? 'Indisponível' : 'Adicionar ao carrinho'}<span class="sr-only"> {nome}</span>
+  </Button>
+</cart-add>

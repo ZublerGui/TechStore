@@ -64,12 +64,14 @@ export function fonteOficial(url: string): boolean {
   }
 }
 
-/** Specs sensíveis (seção 8): só com página oficial em `fontesSpecs`. */
-function especsSensiveisNaoNulas(s: z.infer<typeof specsSchema>): string[] {
+/** Specs sensíveis de peso para a compatibilidade: só com página oficial do fabricante em fontesSpecs. As dimensões de cooler/gabinete (provisórias da KaBuM até o C4) só geram aviso, ainda não erro. */
+export function specsDependentesDeFonte(s: z.infer<typeof specsSchema>, dimensoes = false): string[] {
   switch (s.categoria) {
     case 'processadores': return s.tdpW !== null ? ['tdpW'] : [];
     case 'placas-de-video':
       return (['tgpW', 'comprimentoMm', 'fonteRecomendadaW'] as const).filter((k) => s[k] !== null);
+    case 'coolers': return dimensoes && s.alturaMm !== null ? ['alturaMm'] : [];
+    case 'gabinetes': return dimensoes ? (['gpuMaxMm', 'coolerMaxMm'] as const).filter((k) => s[k] !== null) : [];
     default: return [];
   }
 }
@@ -99,7 +101,7 @@ export const produtoSchema = z.object({
   if (!ok) {
     ctx.addIssue({ code: 'custom', path: ['precos'], message: `produto deve ter exatamente as 3 lojas (${LOJAS.join(', ')}); veio: [${lojas.join(', ')}]` });
   }
-  const sensiveis = especsSensiveisNaoNulas(p.specs);
+  const sensiveis = specsDependentesDeFonte(p.specs);
   if (sensiveis.length && !p.fontesSpecs.some(fonteOficial)) {
     ctx.addIssue({ code: 'custom', path: ['fontesSpecs'], message: `${sensiveis.join(', ')} preenchido sem URL oficial (fabricante) em fontesSpecs` });
   }

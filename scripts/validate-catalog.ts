@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { duplicadosEntreArquivos, validarProdutos } from '../src/lib/catalog/validar.ts';
+import { avisosProvisorios, duplicadosEntreArquivos, validarProdutos } from '../src/lib/catalog/validar.ts';
 import type { Problema } from '../src/lib/catalog/validar.ts';
 import { CATEGORIAS } from '../src/lib/catalog/types.ts';
 import type { Categoria } from '../src/lib/catalog/types.ts';
@@ -12,12 +12,14 @@ const raiz = resolve(fileURLToPath(import.meta.url), '..', '..');
 const dirProdutos = resolve(raiz, 'src', 'content', 'produtos');
 
 const args = process.argv.slice(2);
-const explicitos = args.length > 0;
+const estrito = !args.includes('--permissivo'); // estrito é o padrão desde o C4
+const explicitos = args.filter((a) => !a.startsWith('--')).length > 0;
 const arquivos = explicitos
-  ? args.map((a) => resolve(a))
+  ? args.filter((a) => !a.startsWith('--')).map((a) => resolve(a))
   : CATEGORIAS.map((c) => resolve(dirProdutos, `${c}.json`));
 
 const problemas: Problema[] = [];
+const avisos: Problema[] = [];
 const porArquivo: Record<string, { id: string; slug: string }[]> = {};
 let total = 0;
 const contagem: string[] = [];
@@ -38,6 +40,7 @@ for (const arq of arquivos) {
   }
   const cat = nome.replace(/\.json$/, '') as Categoria;
   problemas.push(...validarProdutos(dados, nome, explicitos ? undefined : cat));
+  avisos.push(...avisosProvisorios(dados, nome));
   if (Array.isArray(dados)) {
     total += dados.length;
     contagem.push(`${nome}: ${dados.length}`);
@@ -46,9 +49,11 @@ for (const arq of arquivos) {
 }
 problemas.push(...duplicadosEntreArquivos(porArquivo));
 
+if (estrito) problemas.push(...avisos);
 if (problemas.length) {
   console.error(`validate:catalog FALHOU (${problemas.length} problema(s)):`);
   for (const p of problemas) console.error(`  - ${p.arquivo} › ${p.caminho}: ${p.mensagem}`);
   process.exit(1);
 }
+for (const a of avisos) console.warn(`  aviso: ${a.arquivo} › ${a.caminho}: ${a.mensagem}`);
 console.log(`validate:catalog OK — ${total} produtos (${contagem.join(', ')})`);

@@ -1,22 +1,49 @@
 ---
-// Placeholder da Fase 1. Dono a partir da Fase 2: motion (src/pages/index.astro).
-import { Font } from 'astro:assets';
-import '../styles/tokens.css';
+/**
+ * Home — scroll story "datasheet industrial noturno" (seção 6). Dono: motion.
+ * Base estática (HTML + CSS) = fallback completo: posters AVIF, listas e legendas, parallax CSS sem JS.
+ * O script de entrada (story.ts) decide o modo: em aparelho fraco/reduced-motion/≤ 768 px não baixa GSAP nem three.
+ */
+import ShopLayout from '../components/shop/ShopLayout.astro';
+import StoryCanvas from '../components/story/StoryCanvas.astro';
+import BarraLeitura from '../components/story/BarraLeitura.astro';
+import Cap00Abertura from '../components/story/Cap00Abertura.astro';
+import Cap01Explosao from '../components/story/Cap01Explosao.astro';
+import Cap02Montagem from '../components/story/Cap02Montagem.astro';
+import Cap03Camadas from '../components/story/Cap03Camadas.astro';
+import Cap04Categorias from '../components/story/Cap04Categorias.astro';
+import Cap05MenorPreco from '../components/story/Cap05MenorPreco.astro';
+import '../components/story/story.css';
+
+const SIZES_HERO = '(max-width: 48em) 100vw, (max-width: 64em) 80vw, 55vw';
 ---
-<html lang="pt-BR">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Em construção</title>
-    <Font cssVariable="--font-display" preload />
-    <Font cssVariable="--font-mono" />
-  </head>
-  <body>
-    <main><h1>Em construção</h1><p class="num">R$ 2.289,99</p></main>
-  </body>
-</html>
-<style>
-  body { background: var(--bg-0); color: var(--text); font-family: var(--font-display); }
-  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-</style>
+
+<ShopLayout
+  title="TechStore"
+  descricao="Peças de PC com o menor preço no PIX entre KaBuM, Terabyte e Pichau: 8 categorias, com loja, link e data de cada consulta."
+  mainClass="home"
+>
+  <Fragment slot="head">
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      imagesrcset="/posters/gpu-hero-640.avif 640w, /posters/gpu-hero-1200.avif 1200w"
+      imagesizes={SIZES_HERO}
+      fetchpriority="high"
+    />
+  </Fragment>
+
+  <BarraLeitura />
+  <Cap00Abertura />
+  <Cap01Explosao />
+  <Cap02Montagem />
+  <Cap03Camadas />
+  <Cap04Categorias />
+  <Cap05MenorPreco />
+  <StoryCanvas />
+
+  <script>
+    import '../scripts/motion/story.ts';
+  </script>
+</ShopLayout>

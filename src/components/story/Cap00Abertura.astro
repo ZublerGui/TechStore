@@ -1,0 +1,100 @@
+---
+/**
+ * Capítulo 00 — Abertura. Dono: motion.
+ * LCP = poster AVIF da GPU (preload no <head> da home, fetchpriority=high). Título com SplitText só no modo
+ * completo (desktop capaz). O vidro em shader (único elemento roxo deste viewport: o hotspot do aro) é desenhado
+ * pela stage no retângulo de [data-ancora-vidro], atrás da GPU do poster, e só entra depois do LCP.
+ */
+import Button from '../ui/Button.astro';
+import Poster from './Poster.astro';
+---
+
+<section class="cap cap-00 grid-14" data-capitulo="abertura" id="abertura" aria-labelledby="t-abertura">
+  <div class="abertura__texto">
+    <p class="eyebrow">Ficha técnica nº 00 · Peças de PC</p>
+    <h1 id="t-abertura" data-split>
+      Menor preço no PIX, <span class="keyword">peça por peça.</span>
+    </h1>
+    <p class="cap__lead">
+      Processadores, placas-mãe, memória, placas de vídeo, armazenamento, fontes, coolers e gabinetes comparados entre
+      KaBuM, Terabyte e Pichau. Todo preço vem com a loja, o link e a data da consulta.
+    </p>
+    <div class="cluster abertura__acoes">
+      <Button href="/placas-de-video/">Ver placas de vídeo</Button>
+      <Button variant="ghost" href="/sobre-os-precos/">Como consultamos os preços</Button>
+    </div>
+  </div>
+
+  <figure class="abertura__figura">
+    <div class="abertura__vidro" data-ancora-vidro aria-hidden="true"></div>
+    <Poster
+      base="gpu-hero"
+      prioridade
+      sizes="(max-width: 48em) 100vw, (max-width: 64em) 80vw, 55vw"
+      alt="Placa de vídeo genérica em vista três-quartos: tampa grafite com três ventoinhas e frisos de luz verde. Modelo ilustrativo, sem marca."
+    />
+    <figcaption class="caption">FIG. 00 — <b>PLACA DE VÍDEO</b> / MODELO ILUSTRATIVO, SEM MARCA</figcaption>
+  </figure>
+
+  <p class="chapter-num abertura__num" aria-hidden="true">00</p>
+</section>
+
+<style>
+  /* mesma ordem de camadas do tokens.css: esta folha pode chegar antes do global.css no build */
+  @layer reset, tokens, base, layout, components, utilities;
+  @layer components {
+    .cap-00 {
+      padding-block: var(--space-xl) var(--space-2xl);
+      align-items: center;
+      overflow-x: clip;
+    }
+    .abertura__texto {
+      grid-row: 1;
+      display: grid;
+      gap: var(--space-s);
+      position: relative;
+      z-index: 1;
+    }
+    .abertura__texto h1 {
+      font-size: var(--step-6);
+      max-width: 13ch;
+    }
+    .abertura__acoes { margin-block-start: var(--space-2xs); }
+    .abertura__figura {
+      grid-row: 2;
+      display: grid;
+      gap: var(--space-2xs);
+    }
+    .abertura__num {
+      grid-row: 3;
+      justify-self: end;
+    }
+    /* âncora do vidro (vazia): o retângulo que a stage usa para desenhar o shader, atrás da GPU
+       (o poster tem fundo transparente, então o vidro aparece em volta dela; o texto fica limpo) */
+    .abertura__figura { position: relative; }
+    .abertura__vidro {
+      position: absolute;
+      inset: 6% 16% 12% 6%;
+      pointer-events: none;
+    }
+
+    @media (min-width: 64em) {
+      .cap-00 { min-height: calc(100svh - var(--header-h)); }
+      .abertura__texto { grid-column: 3 / 10; }
+      .abertura__figura {
+        grid-row: 1;
+        grid-column: 8 / 17;
+        margin-inline-end: calc(-1 * var(--space-l));
+      }
+      .abertura__figura figcaption { padding-inline-start: 18%; }
+      .abertura__num {
+        grid-row: 1;
+        grid-column: 1 / -1;
+        align-self: end;
+        justify-self: start;
+        margin-block-end: calc(-0.42em);
+        opacity: 0.8;
+      }
+    }
+  }
+</style>

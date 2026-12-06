@@ -1,0 +1,186 @@
+---
+/** L1/L2 — listagem por categoria: 8 rotas estáticas, ordenação e filtros facetados (estado na URL). */
+import ShopLayout from '../../components/shop/ShopLayout.astro';
+import ProductCard from '../../components/shop/ProductCard.astro';
+import Checkbox from '../../components/ui/Checkbox.astro';
+import Select from '../../components/ui/Select.astro';
+import Range from '../../components/ui/Range.astro';
+import Button from '../../components/ui/Button.astro';
+import {
+  CATEGORIAS, ROTULO_CATEGORIA, facetas, faixaDePreco, ordenar, produtosDaCategoria, fraseConsulta, menorPreco,
+} from '../../lib/catalog/index.ts';
+import type { Categoria } from '../../lib/catalog/index.ts';
+
+export function getStaticPaths() {
+  return CATEGORIAS.map((categoria) => ({ params: { categoria } }));
+}
+
+const categoria = Astro.params.categoria as Categoria;
+const rotulo = ROTULO_CATEGORIA[categoria];
+const numero = String(CATEGORIAS.indexOf(categoria) + 1).padStart(2, '0');
+const produtos = produtosDaCategoria(categoria);
+const padrao = ordenar(produtos, 'menor-preco');
+const rankDe = (lista: typeof produtos) => new Map(lista.map((p, i) => [p.id, i]));
+const rMenor = rankDe(padrao);
+const rMaior = rankDe(ordenar(produtos, 'maior-preco'));
+const rNome = rankDe(ordenar(produtos, 'nome'));
+const grupos = facetas(produtos, categoria);
+const faixa = faixaDePreco(produtos, categoria);
+const faixaMin = faixa ? Math.floor(faixa.min) : 0;
+const faixaMax = faixa ? Math.ceil(faixa.max) : 0;
+const comPreco = produtos.filter((p) => menorPreco(p) !== null).length;
+const datas = produtos.flatMap((p) => p.precos.map((x) => x.verificadoEm).filter((d): d is string => !!d)).sort();
+const maisRecente = datas.at(-1) ?? null;
+---
+
+<ShopLayout
+  title={rotulo}
+  descricao={`${rotulo}: compare o menor preço no PIX entre KaBuM, Terabyte e Pichau, com loja, link e data da consulta.`}
+  categoriaAtual={categoria}
+>
+  <div class="grid-14 cat-cab">
+    <p class="chapter-num cat-cab__num" aria-hidden="true">{numero}</p>
+    <div class="col-2-11 stack">
+      <p class="eyebrow">Categoria {numero} de 08</p>
+      <h1 class="cat-cab__titulo">{rotulo}</h1>
+      <p class="caption">
+        {produtos.length} {produtos.length === 1 ? 'produto' : 'produtos'} · {comPreco} com preço disponível
+        {maisRecente && <> · {fraseConsulta(maisRecente).replace('preço consultado', 'consulta mais recente')}</>}
+      </p>
+    </div>
+  </div>
+
+ <div class="grid-14"><shop-filters class="col-full cat-corpo" data-faixa-max={faixaMax} data-total={produtos.length}>
+    <p class="filtros-nojs caption">Filtrar e ordenar exige JavaScript. A lista abaixo mostra todos os produtos, do menor para o maior preço.</p>
+    <details class="filtros col-full" open>
+      <summary class="filtros__resumo">Filtros</summary>
+      <form id="form-filtros" class="filtros__form" method="get" action={`/${categoria}`}>
+        {
+          grupos.map((g) => (
+            <fieldset class="faceta">
+              <legend class="faceta__titulo caption">{g.rotulo}</legend>
+              {g.valores.map((v) => (
+                <Checkbox name={g.chave} value={v.valor} label={v.rotulo} contagem={v.contagem} />
+              ))}
+            </fieldset>
+          ))
+        }
+        {
+          faixa && faixaMax > faixaMin && (
+            <fieldset class="faceta">
+              <legend class="faceta__titulo caption">Preço (menor preço PIX)</legend>
+              <Range name="ate" label="Preço até" min={faixaMin} max={faixaMax} value={faixaMax} unidade="BRL" step={1} />
+            </fieldset>
+          )
+        }
+        <fieldset class="faceta">
+          <legend class="faceta__titulo caption">Disponibilidade</legend>
+          <Checkbox name="so-preco" value="1" label="Só com preço disponível" />
+        </fieldset>
+        <div class="filtros__acoes">
+          <Button variant="ghost" type="button" tamanho="sm" data-limpar>Limpar filtros</Button>
+        </div>
+      </form>
+    </details>
+
+    <section class="resultado col-full" aria-labelledby="resultado-titulo">
+      <div class="resultado__barra">
+        <h2 id="resultado-titulo" class="sr-only">Produtos</h2>
+        <p class="resultado__resumo num" role="status" data-resumo>{produtos.length} {produtos.length === 1 ? 'produto' : 'produtos'}</p>
+        <Select
+          class="resultado__ord"
+          form="form-filtros"
+          name="ord"
+          label="Ordenar por"
+          selecionado="menor-preco"
+          opcoes={[
+            { valor: 'menor-preco', rotulo: 'Menor preço' },
+            { valor: 'maior-preco', rotulo: 'Maior preço' },
+            { valor: 'nome', rotulo: 'Nome (A–Z)' },
+          ]}
+        />
+      </div>
+      <ul class="resultado__grade" role="list" data-lista>
+        {
+          padrao.map((p) => (
+            <ProductCard
+              produto={p}
+              fig={`${numero}.${String(produtos.indexOf(p) + 1).padStart(2, '0')}`}
+              ranks={{ 'menor-preco': rMenor.get(p.id)!, 'maior-preco': rMaior.get(p.id)!, nome: rNome.get(p.id)! }}
+            />
+          ))
+        }
+      </ul>
+      <div class="vazio" data-vazio hidden>
+        <p class="vazio__titulo">Nenhum produto com esses filtros.</p>
+        <p class="vazio__dica">Remova algum filtro ou aumente o preço máximo.</p>
+        <Button variant="primario" type="button" tamanho="sm" data-limpar>Limpar filtros</Button>
+      </div>
+    </section>
+  </shop-filters></div>
+
+  <script>
+    import '../../islands/shop-filters.ts';
+  </script>
+</ShopLayout>
+
+<style>
+  @layer components {
+    .cat-cab { position: relative; isolation: isolate; padding-block: var(--space-xl) var(--space-m); }
+    .cat-cab__num {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: 0;
+      pointer-events: none;
+      z-index: -1;
+      color: var(--green-deep);
+    }
+    .cat-cab__titulo {
+      font-family: var(--font-display);
+      font-size: var(--step-5);
+      font-weight: 800;
+      font-stretch: var(--wdth-condensed);
+      line-height: var(--leading-tight);
+    }
+    .cat-corpo { display: grid; row-gap: var(--space-m); padding-block-end: var(--space-2xl); align-items: start; }
+    /* sem JS: painel e ordenação saem e o aviso entra (sem salto de layout quando há JS) */
+    .filtros-nojs { display: none; color: var(--text-muted); }
+    @media (scripting: none) {
+      .filtros, .resultado__ord { display: none; }
+      .filtros-nojs { display: block; }
+    }
+    .filtros { border: var(--hairline) solid var(--line-strong); border-radius: var(--radius-md); background: var(--bg-1); }
+    .filtros__resumo {
+      padding: var(--space-xs) var(--space-s);
+      min-height: var(--target-min);
+      display: flex; align-items: center;
+      font-family: var(--font-mono); font-size: var(--step--1); text-transform: uppercase; letter-spacing: var(--tracking-caps);
+      cursor: pointer;
+    }
+    .filtros__resumo:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+    .filtros__form { display: grid; gap: var(--space-s); padding: 0 var(--space-s) var(--space-s); }
+    .faceta { display: grid; gap: var(--space-3xs); border: 0; padding: 0; min-width: 0; }
+    .faceta__titulo { color: var(--text-muted); padding: 0 0 var(--space-3xs); }
+    .filtros__acoes { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+
+    .resultado__barra {
+      display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-s);
+      margin-block-end: var(--space-s);
+    }
+    .resultado__resumo { font-family: var(--font-mono); font-size: var(--step--1); color: var(--text-muted); }
+    .resultado__grade {
+      display: grid; gap: var(--space-s); padding: 0; list-style: none;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    }
+    .vazio { padding: var(--space-xl) var(--space-s); border: var(--hairline) dashed var(--line-strong); border-radius: var(--radius-md); display: grid; gap: var(--space-xs); justify-items: start; }
+    .vazio[hidden] { display: none; }
+    .vazio__titulo { font-family: var(--font-display); font-size: var(--step-2); font-weight: 700; }
+    .vazio__dica { color: var(--text-muted); }
+
+    @media (min-width: 64em) {
+      .cat-corpo { grid-template-columns: subgrid; }
+      .cat-corpo > .filtros { grid-column: 1 / 5; position: sticky; top: calc(var(--header-h) + var(--space-xs)); max-height: calc(100dvh - var(--header-h) - var(--space-s)); overflow-y: auto; }
+      .cat-corpo > .resultado { grid-column: 5 / 15; }
+    }
+  }
+</style>

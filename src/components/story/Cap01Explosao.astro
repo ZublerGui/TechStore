@@ -1,0 +1,171 @@
+---
+/**
+ * Capítulo 01 — Explosão. Dono: motion.
+ * Modo completo: o palco é fixado (pin + scrub 1) e a stage desenha a GPU no canvas único; as etiquetas DOM
+ * (Glass badge, SEM backdrop-filter: elas se movem a cada quadro) seguem as peças via Vector3.project().
+ * Fallback (mobile, aparelho fraco, reduced-motion, sem WebGL2): poster AVIF da vista explodida (estado final)
+ * + a mesma lista de peças como legenda numerada. A lista é a alternativa em texto do canvas (aria-hidden).
+ * Roxo deste viewport: só o brilho do clímax (story-brilho) e o anel das ventoinhas no clímax.
+ */
+import Glass from '../ui/Glass.astro';
+import Poster from './Poster.astro';
+
+const PECAS = [
+  { parte: 'fan_2', nome: 'Ventoinhas ×3', desc: '13 pás varridas, hub central' },
+  { parte: 'shroud', nome: 'Tampa (shroud)', desc: 'Direciona o ar sobre as aletas' },
+  { parte: 'heatsink', nome: 'Dissipador', desc: '56 aletas de alumínio' },
+  { parte: 'heatpipes', nome: 'Heatpipes ×5', desc: 'Levam o calor do núcleo às aletas' },
+  { parte: 'chips', nome: 'Núcleo + VRAM', desc: '1 GPU e 8 chips de memória' },
+  { parte: 'pcb', nome: 'Placa de circuito', desc: 'Conector de energia e PCIe' },
+  { parte: 'backplate', nome: 'Backplate', desc: 'Rigidez e dissipação traseira' },
+  { parte: 'bracket', nome: 'Suporte de I/O', desc: 'Saídas de vídeo e ventilação' },
+] as const;
+---
+
+<section class="cap cap-01" data-capitulo="explosao" id="explosao" aria-labelledby="t-explosao">
+  <div class="explosao__palco" data-palco>
+    <div class="explosao__cabeca grid-14">
+      <p class="chapter-num cap__num explosao__num" aria-hidden="true">01</p>
+      <div class="cap__cabeca explosao__titulo" data-revelar>
+        <p class="eyebrow">Capítulo 01 · Explosão</p>
+        <h2 id="t-explosao">O que tem dentro de uma placa de vídeo</h2>
+        <p class="cap__lead">
+          Role a página para separar as camadas: das ventoinhas ao suporte de I/O, oito grupos de peças, cada um com
+          uma função térmica ou elétrica.
+        </p>
+      </div>
+    </div>
+
+    <figure class="explosao__figura" aria-labelledby="fig-explosao">
+      <Poster
+        base="gpu-explodida"
+        class="explosao__poster"
+        sizes="(max-width: 48em) 100vw, 70vw"
+        alt="Vista explodida da placa de vídeo ilustrativa: ventoinhas, tampa, dissipador, heatpipes, núcleo e memórias, placa de circuito, backplate e suporte de I/O separados em camadas."
+      />
+      <ol class="explosao__etiquetas" aria-label="Peças da placa de vídeo, da frente para trás">
+        {
+          PECAS.map((p, i) => (
+            <li class="etiqueta" data-parte={p.parte}>
+              <span class="etiqueta__linha" aria-hidden="true" />
+              <span class="etiqueta__ponto" aria-hidden="true" />
+              <Glass variant="badge" class="etiqueta__card" data-etiqueta-card>
+                <span class="etiqueta__n num">{String(i + 1).padStart(2, '0')}</span>
+                <span class="etiqueta__nome">{p.nome}</span>
+              </Glass>
+              <span class="etiqueta__desc caption">{p.desc}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <figcaption id="fig-explosao" class="caption explosao__legenda">
+        FIG. 01 — <b>VISTA EXPLODIDA</b> / 10 PARTES NOMEADAS · MODELO PROCEDURAL, SEM MARCA
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  /* mesma ordem de camadas do tokens.css: esta folha pode chegar antes do global.css no build */
+  @layer reset, tokens, base, layout, components, utilities;
+  @layer components {
+    .cap-01 { padding-block: var(--space-2xl); }
+    .explosao__palco {
+      display: grid;
+      gap: var(--space-l);
+    }
+    .explosao__cabeca { row-gap: 0; }
+    .explosao__num { grid-row: 1; }
+    .explosao__titulo { grid-row: 2; }
+    .explosao__figura {
+      position: relative;
+      display: grid;
+      gap: var(--space-m);
+      padding-inline: var(--page-pad);
+      max-width: var(--page-max);
+      margin-inline: auto;
+      width: 100%;
+    }
+
+    /* Lista estática (fallback): legenda numerada em colunas */
+    .explosao__etiquetas {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+      gap: var(--space-xs) var(--space-m);
+      counter-reset: peca;
+    }
+    .etiqueta { display: grid; gap: 0.3rem; justify-items: start; }
+    .etiqueta__ponto { display: none; }
+    .etiqueta__n { color: var(--green); margin-inline-end: 0.6em; }
+    .etiqueta__nome { color: var(--text); }
+    .etiqueta__desc { padding-inline-start: 0.2rem; }
+
+    @media (min-width: 64em) {
+      .explosao__titulo { grid-column: 3 / 11; }
+    }
+
+    /* ── Modo 3D (classe posta pela stage quando o modelo carregou) ───────────────────── */
+    .cap-01.is-3d .explosao__palco {
+      position: relative;
+      height: 100svh;
+      overflow: clip;
+      grid-template-rows: auto 1fr;
+      padding-block-start: calc(var(--header-h) + var(--space-s));
+      align-content: start;
+    }
+    .cap-01.is-3d .explosao__num { display: none; }
+    .cap-01.is-3d .explosao__figura { position: static; }
+    .cap-01.is-3d :global(.explosao__poster) { display: none; }
+    .cap-01.is-3d .explosao__etiquetas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      pointer-events: none;
+    }
+    /* Callouts de datasheet: cards em 2 colunas fixas; ponto e linha-guia seguem a peça (transform via JS) */
+    .cap-01.is-3d .etiqueta {
+      position: absolute;
+      width: min(17rem, 24vw);
+      opacity: 0;
+      gap: 0.2rem;
+    }
+    .cap-01.is-3d .etiqueta:nth-child(-n + 4) { left: var(--page-pad); }
+    .cap-01.is-3d .etiqueta:nth-child(n + 5) { right: var(--page-pad); justify-items: end; text-align: end; }
+    .cap-01.is-3d .etiqueta:is(:nth-child(1), :nth-child(5)) { top: 42%; }
+    .cap-01.is-3d .etiqueta:is(:nth-child(2), :nth-child(6)) { top: 54%; }
+    .cap-01.is-3d .etiqueta:is(:nth-child(3), :nth-child(7)) { top: 66%; }
+    .cap-01.is-3d .etiqueta:is(:nth-child(4), :nth-child(8)) { top: 78%; }
+    .cap-01.is-3d .etiqueta__ponto,
+    .cap-01.is-3d .etiqueta__linha {
+      display: block;
+      position: absolute;
+      inset: 0 auto auto 0;
+      pointer-events: none;
+    }
+    .cap-01.is-3d .etiqueta__ponto {
+      width: 7px;
+      height: 7px;
+      margin: -3.5px 0 0 -3.5px;
+      border-radius: 50%;
+      background: var(--green-hi);
+      box-shadow: 0 0 0 3px var(--tint-green), 0 0 10px var(--glow-green);
+    }
+    .cap-01.is-3d .etiqueta__linha {
+      width: 1px;
+      height: 1px;
+      background: var(--green-lo);
+      transform-origin: 0 50%;
+    }
+    .cap-01.is-3d .etiqueta__desc {
+      background: var(--glass-tint-solid);
+      padding: 0.1rem 0.35rem;
+      border-radius: var(--radius-xs);
+    }
+    .cap-01.is-3d .explosao__legenda {
+      position: absolute;
+      inset: auto var(--page-pad) var(--space-m) auto;
+    }
+  }
+</style>

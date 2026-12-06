@@ -114,7 +114,12 @@ const pesos = [100, 300, 400, 600, 800, 900];
 const passos = ['-2', '-1', '0', '1', '2', '3', '4', '5', '6'];
 ---
 
-<BaseLayout title="Styleguide" noindex mainClass="sg">
+<BaseLayout
+  title="Styleguide"
+  descricao="Styleguide interno da TechStore: tokens de cor com contraste, tipografia, grid de 14 colunas, vidro em camadas, componentes e blueprints."
+  noindex
+  mainClass="sg"
+>
   <header class="grid-14 sg-intro">
     <p class="caption col-margin">DOC. INTERNO — REV. D1–D5</p>
     <div class="col-2-11 stack">
@@ -262,7 +267,7 @@ const passos = ['-2', '-1', '0', '1', '2', '3', '4', '5', '6'];
 
     <p class="caption col-margin">FIG. 01.5 — PAPÉIS</p>
     <div class="col-4-14 stack">
-      <h1>H1 condensado de chapa técnica</h1>
+      <p class="sg-demo-h1">H1 condensado de chapa técnica <span class="caption">(amostra; a página tem um único h1)</span></p>
       <h2>H2 · <span class="keyword">palavra-chave</span> em verde</h2>
       <h3>H3 semicondensado</h3>
       <p class="eyebrow">Eyebrow mono</p>
@@ -566,6 +571,8 @@ const passos = ['-2', '-1', '0', '1', '2', '3', '4', '5', '6'];
     .sg-pesos { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: var(--step-3); max-width: none; }
     .sg-p100 { font-weight: 100; } .sg-p300 { font-weight: 300; } .sg-p400 { font-weight: 400; }
     .sg-p600 { font-weight: 600; } .sg-p800 { font-weight: 800; } .sg-p900 { font-weight: 900; }
+    .sg-demo-h1 { max-width: none; font-family: var(--font-display); font-size: var(--step-5); font-stretch: var(--wdth-condensed); font-weight: 800; line-height: var(--leading-tight); letter-spacing: -0.01em; text-wrap: balance; }
+    .sg-demo-h1 .caption { letter-spacing: var(--tracking-caps); vertical-align: middle; }
     .sg-specs caption { text-align: start; padding-block-end: 0.5rem; }
     .sg-dir { text-align: end; }
 

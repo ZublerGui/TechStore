@@ -16,3 +16,21 @@ test('sem atributo style= no HTML (CSP)', async ({ request }) => {
   const html = await (await request.get('/')).text();
   expect(html).not.toMatch(/<[a-z][^>]*\sstyle=/i);
 });
+
+for (const rota of ['/', '/processadores', '/produto/amd-ryzen-5-5500', '/styleguide']) {
+  test(`ordem das @layer declarada primeiro em ${rota}`, async ({ page }) => {
+    await page.goto(rota);
+    const r = await page.evaluate(() => {
+      const regra = document.styleSheets[0]?.cssRules[0] as CSSLayerStatementRule | undefined;
+      const link = document.querySelector('.cat-nav__link');
+      return {
+        eLayer: typeof CSSLayerStatementRule !== 'undefined' && regra instanceof CSSLayerStatementRule,
+        ordem: regra && 'nameList' in regra ? [...regra.nameList].join(',') : '',
+        sublinhado: link ? getComputedStyle(link).textDecorationLine : 'sem-link',
+      };
+    });
+    expect(r.eLayer, 'primeira regra é @layer').toBe(true);
+    expect(r.ordem).toBe('reset,tokens,base,layout,components,utilities');
+    expect(r.sublinhado).toBe('none');
+  });
+}

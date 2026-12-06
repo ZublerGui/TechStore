@@ -1,0 +1,57 @@
+---
+/** L5 — busca com índice JSON estático (sem servidor). */
+import ShopLayout from '../components/shop/ShopLayout.astro';
+import Input from '../components/ui/Input.astro';
+import Button from '../components/ui/Button.astro';
+import { CATEGORIAS, ROTULO_CATEGORIA } from '../lib/catalog/index.ts';
+---
+
+<ShopLayout title="Buscar" descricao="Busque peças de PC por marca, modelo, chip ou soquete e veja o menor preço no PIX de cada uma." noindex>
+  <div class="grid-14 bsc">
+    <header class="col-2-11 stack">
+      <p class="eyebrow">Busca</p>
+      <h1 class="bsc__titulo">Buscar peças</h1>
+    </header>
+    <site-search class="col-2-11 stack">
+      <form method="get" action="/busca" role="search" class="bsc__form">
+        <Input type="search" name="q" label="Marca, modelo, chip ou soquete" placeholder="ex.: ryzen 7, B650, 32 GB" autocomplete="off" enterkeyhint="search" />
+        <Button type="submit" variant="primario">Buscar</Button>
+      </form>
+      <p class="caption" role="status" data-status></p>
+      <ul class="bsc__lista" role="list" data-resultados></ul>
+      <div class="bsc__vazio" data-vazio hidden>
+        <p class="bsc__vazio-titulo">Nada encontrado.</p>
+        <p>Tente outro termo (a busca ignora acentos e maiúsculas) ou navegue por categoria:</p>
+        <ul class="bsc__cats" role="list">
+          {CATEGORIAS.map((c) => <li><a href={`/${c}`}>{ROTULO_CATEGORIA[c]}</a></li>)}
+        </ul>
+      </div>
+      <noscript><p>A busca precisa de JavaScript. Navegue pelas categorias no menu.</p></noscript>
+    </site-search>
+  </div>
+  <script>
+    import '../islands/site-search.ts';
+  </script>
+</ShopLayout>
+
+<style is:global>
+  @layer components {
+    .bsc { row-gap: var(--space-l); padding-block: var(--space-xl) var(--space-2xl); }
+    .bsc__titulo { font-family: var(--font-display); font-size: var(--step-5); font-weight: 800; font-stretch: var(--wdth-condensed); line-height: var(--leading-tight); }
+    /* reserva a altura dos resultados para não deslocar o rodapé quando a lista é montada (CLS) */
+    .bsc site-search, .bsc > site-search { display: block; min-height: 75vh; }
+    .bsc__form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-xs); }
+    .bsc__form .field { flex: 1 1 16rem; }
+    .bsc__lista { display: grid; padding: 0; list-style: none; }
+    .bsc__item { display: grid; gap: var(--space-3xs); padding-block: var(--space-s); border-block-end: var(--hairline) solid var(--line-strong); }
+    .bsc__nome { font-family: var(--font-display); font-size: var(--step-1); font-weight: 600; color: var(--text); text-decoration-color: var(--green-lo); text-underline-offset: 0.2em; }
+    .bsc__nome:hover { color: var(--green-hi); }
+    .bsc__preco { font-size: var(--step--1); color: var(--text-muted); }
+    .bsc__preco strong { color: var(--text); }
+    .bsc__vazio { display: grid; gap: var(--space-xs); padding: var(--space-m); border: var(--hairline) dashed var(--line-strong); border-radius: var(--radius-md); }
+    .bsc__vazio[hidden] { display: none; }
+    .bsc__vazio-titulo { font-family: var(--font-display); font-size: var(--step-2); font-weight: 700; }
+    .bsc__cats { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-s); padding: 0; list-style: none; }
+    .bsc__cats a { color: var(--green-hi); }
+  }
+</style>

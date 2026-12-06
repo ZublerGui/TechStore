@@ -37,17 +37,16 @@
         "url": "https://www.terabyteshop.com.br/produto/43022",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "disponivel",
-        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Pichau",
-        "precoPix": null,
+        "precoPix": 2089.99,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/QRINbG/placa-video-gigabyte-radeon-rx-9050-radeon-rx-9050-8gb",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
@@ -97,8 +96,7 @@
         "url": "https://www.terabyteshop.com.br/produto/44895",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "disponivel",
-        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Pichau",
@@ -158,8 +156,7 @@
         "url": "https://www.terabyteshop.com.br/produto/36243",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "disponivel",
-        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Pichau",
@@ -221,8 +218,7 @@
         "url": "https://www.terabyteshop.com.br/produto/36248",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "disponivel",
-        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Pichau",
@@ -281,8 +277,7 @@
         "url": "https://www.terabyteshop.com.br/produto/43745",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "esgotado",
-        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+        "disponibilidade": "esgotado"
       },
       {
         "loja": "Pichau",
@@ -403,8 +398,7 @@
         "url": "https://www.terabyteshop.com.br/produto/35792",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "disponivel",
-        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Pichau",
@@ -463,8 +457,7 @@
         "url": "https://www.terabyteshop.com.br/produto/35800",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "disponivel",
-        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Pichau",
@@ -525,8 +518,7 @@
         "url": "https://www.terabyteshop.com.br/produto/35242",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "disponivel",
-        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Pichau",
@@ -535,8 +527,7 @@
         "url": "https://www.pichau.com.br/placa-de-video-palit-geforce-rtx-5070-infinity-3-12gb-gddr7-192-bit-ne75070019k9-gb2050s-nac",
         "verificadoEm": null,
         "origem": null,
-        "disponibilidade": "nao-encontrado",
-        "observacao": "URL do produto conhecida; preço não lido"
+        "disponibilidade": "nao-encontrado"
       }
     ],
     "imagens": [
@@ -645,8 +636,7 @@
         "url": "https://www.terabyteshop.com.br/produto/34884",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "disponivel",
-        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Pichau",
@@ -655,8 +645,7 @@
         "url": "https://www.pichau.com.br/placa-de-video-gigabyte-geforce-rtx-5070-gaming-oc-12gb-gddr7-192-bit-gv-n5070gaming-oc-12gd",
         "verificadoEm": null,
         "origem": null,
-        "disponibilidade": "nao-encontrado",
-        "observacao": "URL do produto conhecida; preço não lido"
+        "disponibilidade": "nao-encontrado"
       }
     ],
     "imagens": [
@@ -696,7 +685,7 @@
         },
         "url": "https://www.kabum.com.br/produto/726011/placa-de-video-rtx-5070-ti-16gb-gddr7-256bits-ventus-3x-oc-msi-912-v531-092",
         "verificadoEm": "2026-12-05",
-        "origem": "loja-cache",
+        "origem": "loja-navegador",
         "disponibilidade": "disponivel"
       },
       {
@@ -827,8 +816,7 @@
         "url": "https://www.terabyteshop.com.br/produto/41158",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "disponivel",
-        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Pichau",
@@ -890,8 +878,7 @@
         "url": "https://www.terabyteshop.com.br/produto/43103",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "disponivel",
-        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Pichau",
@@ -953,8 +940,7 @@
         "url": "https://www.terabyteshop.com.br/produto/35003",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "disponivel",
-        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Pichau",
@@ -1072,8 +1058,7 @@
         "url": "https://www.terabyteshop.com.br/produto/42587",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "disponivel",
-        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Pichau",
@@ -1136,10 +1121,10 @@
         "loja": "Pichau",
         "precoPix": null,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/r5Bn7j/placa-video-gigabyte-radeon-rx-9070-radeon-rx-9070-16gb",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
       }
     ],
     "imagens": [
@@ -1248,8 +1233,7 @@
         "url": "https://www.terabyteshop.com.br/produto/40805",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "disponivel",
-        "observacao": "URL só com o ID do produto (sem slug); confirmar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Pichau",

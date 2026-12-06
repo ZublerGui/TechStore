@@ -95,12 +95,12 @@
       },
       {
         "loja": "Pichau",
-        "precoPix": null,
+        "precoPix": 679.99,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/2ew6GE/placa-mae-asus-tuf-gaming-a620am-plus",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
@@ -327,12 +327,12 @@
       },
       {
         "loja": "Pichau",
-        "precoPix": null,
+        "precoPix": 2207.99,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/y9dFVn/placa-mae-asus-tuf-gaming-b850-plus-wifi",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
@@ -385,12 +385,12 @@
       },
       {
         "loja": "Pichau",
-        "precoPix": null,
+        "precoPix": 2279.99,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/SsRAMx/placa-mae-gigabyte-x870-aorus-elite-wifi7",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
@@ -561,10 +561,10 @@
         "loja": "Pichau",
         "precoPix": null,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/kRqE23/placa-mae-asus-tuf-gaming-b550m-plus",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
       }
     ],
     "imagens": [
@@ -617,12 +617,12 @@
       },
       {
         "loja": "Pichau",
-        "precoPix": null,
+        "precoPix": 639.99,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/VrXX40/placa-mae-msi-pro-b760m-p-ddr5",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
@@ -677,10 +677,10 @@
         "loja": "Pichau",
         "precoPix": null,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/s77WWo/placa-mae-asus-prime-b760m-a-d4",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
       }
     ],
     "imagens": [
@@ -721,7 +721,7 @@
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
         "disponibilidade": "disponivel",
-        "observacao": "URL de produto não capturada"
+        "observacao": "Preço lido na busca da loja"
       },
       {
         "loja": "Terabyte",
@@ -734,12 +734,12 @@
       },
       {
         "loja": "Pichau",
-        "precoPix": null,
+        "precoPix": 2059.99,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/bdNz53/placa-mae-asus-prime-z790-p-wifi",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
@@ -778,7 +778,7 @@
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
         "disponibilidade": "disponivel",
-        "observacao": "URL de produto não capturada"
+        "observacao": "Preço lido na busca da loja"
       },
       {
         "loja": "Terabyte",
@@ -791,12 +791,12 @@
       },
       {
         "loja": "Pichau",
-        "precoPix": null,
+        "precoPix": 1397.99,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/W77uDF/placa-mae-asus-b860m-ayw-gaming-wifi",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
@@ -907,10 +907,10 @@
         "loja": "Pichau",
         "precoPix": null,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/kwW0uK/placa-mae-asus-prime-z890-p-wifi",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
       }
     ],
     "imagens": [

@@ -1,0 +1,55 @@
+---
+/**
+ * Poster — <picture> AVIF + WebP com width/height (CLS 0) dos posters renderizados do modelo procedural.
+ * Arquivos: public/posters/<base>-<largura>.{avif,webp} (gerados por `npm run build:assets`). Dono: motion.
+ */
+interface Props {
+  base: 'gpu-hero' | 'gpu-explodida' | 'montagem-final';
+  alt: string;
+  /** Larguras geradas, da menor para a maior. */
+  larguras?: readonly number[];
+  /** Proporção intrínseca (largura × altura da maior versão). */
+  largura?: number;
+  altura?: number;
+  sizes?: string;
+  prioridade?: boolean;
+  class?: string;
+}
+
+const {
+  base,
+  alt,
+  larguras = base === 'montagem-final' ? [640, 1280] : [640, 1200],
+  largura = base === 'montagem-final' ? 1280 : 1200,
+  altura = base === 'montagem-final' ? 720 : 900,
+  sizes = '(max-width: 48em) 100vw, 60vw',
+  prioridade = false,
+  class: className,
+} = Astro.props;
+
+const srcset = (ext: string) => larguras.map((w) => `/posters/${base}-${w}.${ext} ${w}w`).join(', ');
+const maior = larguras[larguras.length - 1];
+---
+
+<picture class:list={['poster', className]}>
+  <source type="image/avif" srcset={srcset('avif')} sizes={sizes} />
+  <source type="image/webp" srcset={srcset('webp')} sizes={sizes} />
+  <img
+    src={`/posters/${base}-${maior}.webp`}
+    alt={alt}
+    width={largura}
+    height={altura}
+    loading={prioridade ? 'eager' : 'lazy'}
+    decoding={prioridade ? 'sync' : 'async'}
+    fetchpriority={prioridade ? 'high' : 'auto'}
+  />
+</picture>
+
+<style>
+  /* mesma ordem de camadas do tokens.css: esta folha pode chegar antes do global.css no build */
+  @layer reset, tokens, base, layout, components, utilities;
+  @layer components {
+    .poster { display: block; }
+    .poster img { display: block; width: 100%; height: auto; }
+  }
+</style>

@@ -38,12 +38,12 @@
       },
       {
         "loja": "Pichau",
-        "precoPix": null,
+        "precoPix": 599.99,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/dMww78/processador-amd-ryzen-5-5500-100100000457box",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
@@ -93,8 +93,7 @@
         "url": "https://www.terabyteshop.com.br/produto/23415/processador-amd-ryzen-5-7600-38ghz-51ghz-turbo-6-cores-12-threads-am5-com-cooler-amd-wraith-stealth-100-100001015box",
         "verificadoEm": null,
         "origem": null,
-        "disponibilidade": "nao-encontrado",
-        "observacao": "URL do produto conhecida; preço não lido"
+        "disponibilidade": "nao-encontrado"
       },
       {
         "loja": "Pichau",
@@ -106,8 +105,7 @@
         "url": "https://www.pichau.com.br/processador-amd-ryzen-5-7600-6-core-12-threads-3-8ghz-5-1ghz-turbo-cache-38mb-am5-100-100001015box",
         "verificadoEm": "2026-12-05",
         "origem": "agregador-meupc",
-        "disponibilidade": "disponivel",
-        "observacao": "Preço lido no meupc.net; URL é a página do produto na Pichau"
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
@@ -162,12 +160,12 @@
       },
       {
         "loja": "Pichau",
-        "precoPix": null,
+        "precoPix": 1299.99,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/mT794S/processador-amd-ryzen-5-8600g-100100001237box",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
@@ -223,10 +221,10 @@
         "loja": "Pichau",
         "precoPix": null,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/zY1gSF/cpu-amd-ryzen-5-9600x-100-100001405wof",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
       }
     ],
     "imagens": [
@@ -276,16 +274,17 @@
         "url": "https://www.terabyteshop.com.br/produto/24769/processador-amd-ryzen-7-7800x3d-42ghz-50ghz-turbo-8-cores-16-threads-am5-sem-cooler-100-100000910wof?p=1360309",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "indisponivel"
+        "disponibilidade": "indisponivel",
+        "observacao": "Não reverificado: a loja não permite leitura automática"
       },
       {
         "loja": "Pichau",
-        "precoPix": null,
+        "precoPix": 1999.99,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/xRu5B7/processador-amd-ryzen-7-7800x3d-100100000910wof",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
@@ -350,8 +349,7 @@
         "url": "https://www.pichau.com.br/processador-amd-ryzen-7-9800x3d-8-core-16-threads-4-7ghz-5-2ghz-turbo-cache-104mb-am5-100-100001084wof",
         "verificadoEm": "2026-12-05",
         "origem": "agregador-meupc",
-        "disponibilidade": "disponivel",
-        "observacao": "Preço lido no meupc.net; URL é a página do produto na Pichau"
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
@@ -405,12 +403,12 @@
       },
       {
         "loja": "Pichau",
-        "precoPix": null,
+        "precoPix": 2199.99,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/7xGy9N/cpu-amd-ryzen-9-9900x-100-100000662wof",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
@@ -464,12 +462,12 @@
       },
       {
         "loja": "Pichau",
-        "precoPix": null,
+        "precoPix": 4199.99,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/clcVe7/cpu-amd-ryzen-9-9950x3d-100-100000719wof",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
@@ -581,17 +579,16 @@
         "url": "https://www.terabyteshop.com.br/produto/27612/processador-intel-core-i5-14400f-35-ghz-47ghz-turbo-14-geracao-10-cores-16-threads-lga-1700-bx8071514400f",
         "verificadoEm": "2026-10-11",
         "origem": "loja-cache",
-        "disponibilidade": "disponivel",
-        "observacao": "Cópia armazenada de 11/10; desatualizado, reverificar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Pichau",
         "precoPix": null,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/Emvw64/processador-intel-core-i5-14400f-bx8071514400f",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
       }
     ],
     "imagens": [
@@ -632,8 +629,7 @@
         "url": "https://www.kabum.com.br/produto/497579/processador-intel-core-i5-14600kf-3-5ghz-5-3-ghz-max-turbo-cache-24mb-14-nucleos-20-threads-lga-1700-sem-video-integrado-bx8071514600kf",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "disponivel",
-        "observacao": "Mais barato que o 14400F: anomalia observada, reverificar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Terabyte",
@@ -648,10 +644,10 @@
         "loja": "Pichau",
         "precoPix": null,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/hFV94D/processador-intel-core-i5-14600kf-bx8071514600kf",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
       }
     ],
     "imagens": [
@@ -705,12 +701,12 @@
       },
       {
         "loja": "Pichau",
-        "precoPix": null,
+        "precoPix": 499.99,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/7TdJJu/cpu-intel-core-ultra-5-225f-bx80768225f",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
@@ -751,8 +747,7 @@
         "url": "https://www.kabum.com.br/produto/645180/processador-intel-core-ultra-5-245k-4-2ghz-5-2ghz-turbo-cache-24mb-14-nucleos-14-threads-lga-1851-com-video-integrado-bx80768245k",
         "verificadoEm": "2026-12-05",
         "origem": "loja-navegador",
-        "disponibilidade": "disponivel",
-        "observacao": "Mais barato que o 245KF: anomalia observada, reverificar"
+        "disponibilidade": "disponivel"
       },
       {
         "loja": "Terabyte",
@@ -765,12 +760,12 @@
       },
       {
         "loja": "Pichau",
-        "precoPix": null,
+        "precoPix": 999.99,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/w6Uqdw/cpu-intel-core-ultra-5-245k-bx80768245k",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
@@ -824,12 +819,12 @@
       },
       {
         "loja": "Pichau",
-        "precoPix": null,
+        "precoPix": 1999.99,
         "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
+        "url": "https://meupc.net/peca/exIeit/cpu-intel-core-ultra-7-265k-bx80768265k",
+        "verificadoEm": "2026-12-05",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
       }
     ],
     "imagens": [
