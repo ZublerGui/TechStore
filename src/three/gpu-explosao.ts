@@ -14,28 +14,38 @@ interface Coreografia {
   giroX?: number;
 }
 
-/** Distância (cm), atraso e giro por parte. Camadas externas saem primeiro. */
+/**
+ * Sanfona: a pilha (eixo Z do modelo; com a placa deitada, a vertical da tela) abre de uma vez, com vãos
+ * parecidos entre as camadas (~3 cm), do backplate (em cima) às ventoinhas (embaixo). Atraso pequeno e
+ * simétrico a partir do meio da pilha, para as camadas abrirem juntas como um fole. O suporte sai pela ponta.
+ */
 const COREO: Record<NomeParte, Coreografia> = {
-  fan_1: { eixo: [0, 0, 1], dist: 12, atraso: 0, giroZ: Math.PI * 1.4 },
-  fan_2: { eixo: [0, 0, 1], dist: 11, atraso: 0.04, giroZ: -Math.PI * 1.4 },
-  fan_3: { eixo: [0, 0, 1], dist: 12, atraso: 0.08, giroZ: Math.PI * 1.4 },
-  shroud: { eixo: [0, 0, 1], dist: 7.5, atraso: 0.1, giroX: -0.12 },
-  bracket: { eixo: [-1, 0, 0], dist: 5, atraso: 0.14 },
-  backplate: { eixo: [0, 0, -1], dist: 8, atraso: 0.16, giroX: 0.1 },
-  heatpipes: { eixo: [0, 0, 1], dist: 2.6, atraso: 0.3 },
-  heatsink: { eixo: [0, 0, 1], dist: 1.6, atraso: 0.26 },
-  pcb: { eixo: [0, 0, -1], dist: 4.6, atraso: 0.22 },
-  chips: { eixo: [0, 0, -1], dist: 2.4, atraso: 0.3 },
+  backplate: { eixo: [0, 0, -1], dist: 9.5, atraso: 0.06 },
+  pcb: { eixo: [0, 0, -1], dist: 6.5, atraso: 0.04 },
+  chips: { eixo: [0, 0, -1], dist: 4.2, atraso: 0.02 },
+  heatpipes: { eixo: [0, 0, -1], dist: 2, atraso: 0 },
+  heatsink: { eixo: [0, 0, 1], dist: 1, atraso: 0 },
+  shroud: { eixo: [0, 0, 1], dist: 5.5, atraso: 0.02 },
+  fan_1: { eixo: [0, 0, 1], dist: 11.5, atraso: 0.04, giroZ: Math.PI * 1.2 },
+  fan_2: { eixo: [0, 0, 1], dist: 11.5, atraso: 0.04, giroZ: -Math.PI * 1.2 },
+  fan_3: { eixo: [0, 0, 1], dist: 11.5, atraso: 0.04, giroZ: Math.PI * 1.2 },
+  bracket: { eixo: [-1, 0, 0], dist: 4, atraso: 0.06 },
 };
-const DURACAO = 0.6;
+const DURACAO = 0.8;
+
+/** Placa "deitada" como fica instalada no gabinete: horizontal, ventoinhas para baixo, borda de cima para a câmera. */
+const DEITAR = Math.PI / 2;
 
 export interface ParteRig {
   nome: NomeParte;
   obj: Object3D;
   base: Vector3;
   dir: Vector3;
-  /** Centro da geometria no espaço local da parte (âncora das etiquetas). */
+  /** Centro da geometria no espaço local da parte. */
   ancora: Vector3;
+  /** Pontas da peça (espaço local) onde chegam as setas das etiquetas da esquerda e da direita. */
+  ancoraE: Vector3;
+  ancoraD: Vector3;
   coreo: Coreografia;
 }
 
@@ -55,15 +65,25 @@ export interface RigExplosao {
 
 const v = new Vector3();
 
-export function montarRig(modelo: Object3D): RigExplosao {
-  const caixaModelo = new Box3().setFromObject(modelo);
+/**
+ * `deitada` (padrão): vista do capítulo 01, a placa na horizontal como instalada no gabinete.
+ * `deitada: false`: vista 3/4 em pé do poster da abertura (gpu-hero), mantida para regerar o mesmo poster.
+ */
+export function montarRig(modelo: Object3D, { deitada = true }: { deitada?: boolean } = {}): RigExplosao {
+  // o modelo fica dentro de um suporte (que o deita) e o suporte é centrado no pivô
+  const suporte = new Group();
+  suporte.name = 'suporte';
+  if (deitada) suporte.rotation.x = DEITAR;
+  suporte.add(modelo);
+  suporte.updateMatrixWorld(true);
+  const caixaModelo = new Box3().setFromObject(suporte);
   const centro = caixaModelo.getCenter(new Vector3());
   const raio = caixaModelo.getSize(new Vector3()).length() / 2;
 
   const pivo = new Group();
   pivo.name = 'pivo';
-  modelo.position.sub(centro);
-  pivo.add(modelo);
+  suporte.position.sub(centro);
+  pivo.add(suporte);
   pivo.updateMatrixWorld(true);
 
   const partes: ParteRig[] = [];
@@ -73,9 +93,15 @@ export function montarRig(modelo: Object3D): RigExplosao {
     const caixa = new Box3().setFromObject(obj);
     const cMundo = caixa.getCenter(new Vector3());
     const ancora = obj.worldToLocal(cMundo.clone());
-    // eixo próprio de montagem (o modelo não tem rotação dentro do pivô, então vale no espaço do pai)
+    // pontas: a 20% de cada extremo no comprimento (X do modelo = X do mundo, o suporte só gira em X),
+    // na frente da peça (a borda virada para a câmera), para as setas ficarem curtas e visíveis
+    const tam = caixa.getSize(new Vector3());
+    const ponta = (fx: number) => obj.worldToLocal(new Vector3(caixa.min.x + tam.x * fx, cMundo.y, cMundo.z + tam.z * 0.3));
+    const ancoraE = ponta(0.2);
+    const ancoraD = ponta(0.8);
+    // eixo próprio de montagem, no espaço do modelo (pai das partes): o suporte só gira o conjunto
     const dir = new Vector3(...COREO[nome].eixo);
-    partes.push({ nome, obj, base: obj.position.clone(), dir, ancora, coreo: COREO[nome] });
+    partes.push({ nome, obj, base: obj.position.clone(), dir, ancora, ancoraE, ancoraD, coreo: COREO[nome] });
   }
 
   return {
@@ -91,9 +117,15 @@ export function montarRig(modelo: Object3D): RigExplosao {
         parte.obj.rotation.z = (parte.coreo.giroZ ?? 0) * k;
         parte.obj.rotation.x = (parte.coreo.giroX ?? 0) * k;
       }
-      // vista: 3/4 frontal → lateral, para a pilha em Z aparecer
-      pivo.rotation.y = -0.42 - 0.34 * f.giro - 0.22 * f.explosao;
-      pivo.rotation.x = 0.3 - 0.12 * f.giro;
+      if (deitada) {
+        // de cima, em 3/4: as faces de cima de cada camada aparecem nos vãos da sanfona; gira pouco ao abrir
+        pivo.rotation.y = -0.5 + 0.12 * f.giro;
+        pivo.rotation.x = 0.42 - 0.1 * f.explosao;
+      } else {
+        // vista do poster da abertura: 3/4 frontal → lateral, para a pilha em Z aparecer
+        pivo.rotation.y = -0.42 - 0.34 * f.giro - 0.22 * f.explosao;
+        pivo.rotation.x = 0.3 - 0.12 * f.giro;
+      }
       if (materialAnel) materialAnel.emissiveIntensity = 5 * f.climax;
       return f;
     },

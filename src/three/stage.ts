@@ -10,7 +10,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { vigiarCapitulos } from '../scripts/motion/lifecycle.ts';
 import { aplicarBanda, MQ_PALCO_ESTREITO } from '../scripts/motion/banda.ts';
-import { distribuirEtiquetas, dprLimitado, ndcParaTela, progressoParte } from './explode.ts';
+import { dprLimitado, ndcParaTela, progressoParte, vagasPorAltura } from './explode.ts';
 import type { P2 } from './explode.ts';
 import { criarVidro } from './glass.ts';
 import { montarRig } from './gpu-explosao.ts';
@@ -29,8 +29,6 @@ export interface OpcoesStage {
   palco: HTMLElement;
   /** Etiquetas DOM com data-parte="<nome da parte>". */
   etiquetas: HTMLElement[];
-  /** Brilho roxo (DOM, atrás do canvas): o "bloom" do clímax. */
-  brilho: HTMLElement | null;
   /** Aparelho de toque: DPR ≤ 1,5 e menos taps no vidro (com mouse: DPR ≤ 2, mesmo em janela estreita). */
   mobile: boolean;
   urlModelo: string;
@@ -41,7 +39,7 @@ export interface OpcoesStage {
 }
 
 export interface Stage {
-  /** Progresso do scrub do capítulo 01 (0–1). */
+  /** Progresso da explosão do capítulo 01 (0–1; animado por tempo pelo explosao.ts). */
   definirExplosao(p: number): void;
   /** Liga/desliga tudo (reduced-motion ligado em tempo real, viewport estreito). */
   definirHabilitado(sim: boolean): void;
@@ -103,9 +101,7 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
   await ceder();
   const mats = aplicarPaleta(gltf.scene);
   const anel: MeshStandardMaterial | null = mats.get('luz-roxa') ?? null;
-  // Uma coisa roxa por viewport (revisão do design): no cap. 01 o roxo é o glow de fundo (.story-brilho, a luz
-  // do clímax). Na stage, os aros dos hubs acendem em --green-hi. Os posters offline mantêm o aro roxo: lá
-  // não há glow, então continua sendo o único roxo da tela.
+  // Cap. 01 sem brilho de fundo (pedido do usuário, 07/12/2026): na stage, os aros dos hubs acendem em --green-hi.
   anel?.emissive.copy(colorDoToken('--green-hi'));
   const rig: RigExplosao = montarRig(gltf.scene);
   cena.add(rig.pivo);
@@ -228,26 +224,23 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     const estreita = mqEstreita.matches;
     const dx = estreita ? 0 : w * 0.04;
     const dy = bandaTopo + bandaAlt / 2 - h / 2;
-    // a 66 de distância a GPU (montada ou explodida) ocupa ~52% da altura da tela
-    const recuo = Math.max(1, (estreita ? 1.75 : 1.5) / (w / h), (0.52 * h) / bandaAlt);
+    // a 66 de distância a GPU montada ocupa ~52% da altura da tela. A sanfona só cresce na vertical (~3× mais
+    // alta aberta), então o recuo pela largura vale para a placa fechada e o pela altura acompanha a abertura.
+    const recuoLargura = Math.max(1, (estreita ? 1.75 : 1.5) / (w / h));
+    const recuoAltura = Math.max(1, (0.52 * h) / bandaAlt);
+    const dist = Math.max(66 * recuoLargura, (66 + 46 * explosao) * recuoAltura);
     camera.setViewOffset(w, h, -dx, -(topo + dy), w, h);
-    camera.position.set(0, 4 - 2 * explosao, (66 + 14 * explosao) * recuo);
+    camera.position.set(0, 4 - 2 * explosao, dist);
     camera.lookAt(0, 0, 0);
   };
 
   /**
-   * Linhas-guia sem cruzamento: em ordem fixa (01–04 | 05–08) elas se cruzavam (a peça 01 fica no meio da
-   * GPU explodida, a 08 na ponta). Cada etiqueta vai para a vaga (coluna e linha) que não cruza as outras,
-   * calculada na pose de leitura (explosão completa), na criação e no resize. A ordem do DOM/leitor não muda.
+   * Setas sem cruzamento: a placa deitada abre em sanfona (camadas na vertical), então cada etiqueta vai para a
+   * vaga da sua altura (vagasPorAltura), calculada na pose de leitura (explosão completa), na criação e no
+   * resize, e a seta chega na ponta da peça do mesmo lado. A ordem do DOM/leitor não muda.
    * Janela larga: 4 linhas na faixa livre ao lado da GPU. Janela estreita: 4 linhas embaixo da GPU.
    */
-  function distribuirSemCruzar(pw: number, ph: number, estreita: boolean) {
-    const etqH = 4 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
-    const cards = etiquetas.map((e) => {
-      const c = e.card ?? e.el;
-      return { w: c.offsetWidth, h: c.offsetHeight };
-    });
-    const pad = Math.min(...etiquetas.map((e) => e.el.offsetLeft));
+  function distribuirSemCruzar(_pw: number, _ph: number, _estreita: boolean) {
     const pose = rig.aplicar(0.9, null);
     enquadrar(innerWidth, innerHeight, 0, pose.explosao);
     rig.pivo.updateMatrixWorld(true);
@@ -257,13 +250,7 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
       v.project(camera);
       return ndcParaTela(v.x, v.y, innerWidth, innerHeight);
     });
-    const vagas = distribuirEtiquetas(alvos, (i, vg) => {
-      const c = cards[i]!;
-      // mesmas fórmulas do CSS (Cap01Explosao.astro): topo da vaga + meio do card do nome
-      const topoVaga = estreita ? ph * (0.65 + 0.065 * vg.linha) : bandaTopo + ((bandaAlt - etqH) * vg.linha) / 3;
-      const y = topoVaga + c.h / 2;
-      return [vg.lado === 'e' ? pad + c.w + 6 : pw - pad - c.w - 6, y];
-    });
+    const vagas = vagasPorAltura(alvos, innerWidth);
     etiquetas.forEach((e, i) => {
       e.el.dataset['lado'] = vagas[i]!.lado;
       e.el.style.setProperty('--slot', String(vagas[i]!.linha));
@@ -271,10 +258,7 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
   }
 
   const desenharGPU = (w: number, h: number, topo: number) => {
-    if (topo > h || topo < -h) {
-      if (o.brilho) o.brilho.style.opacity = '0';
-      return false;
-    }
+    if (topo > h || topo < -h) return false;
     // a imagem acompanha o palco (sobe/desce com ele) e fica um pouco abaixo/à direita do título
     // Janela larga: GPU abaixo do bloco de título/apoio (~1/3 do palco), com respiro, um pouco à direita.
     // Janela estreita (< 800 px, com mouse): GPU no meio, entre o título e as etiquetas (que ficam embaixo).
@@ -285,11 +269,8 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     rig.pivo.updateMatrixWorld(true);
     renderer.render(cena, camera);
 
-    // brilho roxo some junto com o palco quando ele sai da tela
-    const visivel = 1 - Math.min(1, Math.abs(topo) / h);
-    if (o.brilho) o.brilho.style.opacity = (pose.climax * visivel).toFixed(3);
     for (const e of etiquetas) {
-      v.copy(e.parte.ancora);
+      v.copy(e.el.dataset['lado'] === 'd' ? e.parte.ancoraD : e.parte.ancoraE);
       e.parte.obj.localToWorld(v);
       v.project(camera);
       const [sx, sy] = ndcParaTela(v.x, v.y, w, h);
@@ -299,13 +280,14 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
       const k = progressoParte(pose.explosao, e.parte.coreo.atraso + 0.05, 0.3);
       e.el.style.opacity = k.toFixed(3);
       if (k <= 0) continue;
-      if (e.ponto) e.ponto.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+      // seta: linha do card até a peça, com a ponta (o "ponto", desenhado como triângulo) virada para ela
+      const ddx = px - e.ax;
+      const ddy = py - e.ay;
+      const len = Math.hypot(ddx, ddy);
+      const ang = Math.atan2(ddy, ddx);
+      if (e.ponto) e.ponto.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) rotate(${ang.toFixed(4)}rad)`;
       if (e.linha) {
-        const ddx = px - e.ax;
-        const ddy = py - e.ay;
-        const len = Math.hypot(ddx, ddy);
-        const ang = Math.atan2(ddy, ddx);
-        e.linha.style.transform = `translate3d(${e.ax.toFixed(1)}px, ${e.ay.toFixed(1)}px, 0) rotate(${ang.toFixed(4)}rad) scaleX(${len.toFixed(1)})`;
+        e.linha.style.transform = `translate3d(${e.ax.toFixed(1)}px, ${e.ay.toFixed(1)}px, 0) rotate(${ang.toFixed(4)}rad) scaleX(${Math.max(0, len - 8).toFixed(1)})`;
       }
     }
     return true;
@@ -387,7 +369,6 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     aoMudar: ({ visiveis, ativo }) => {
       vidroAtivo = ativo && visiveis.has('abertura');
       gpuAtivo = ativo && visiveis.has('explosao');
-      if (!gpuAtivo && o.brilho) o.brilho.style.opacity = '0';
       o.canvas.classList.toggle('is-ativo', habilitado && (vidroAtivo || gpuAtivo));
       if (vidroAtivo || gpuAtivo) pedir();
       else {
@@ -404,7 +385,6 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     o.explosao.classList.remove('is-3d');
     o.abertura.classList.remove('is-3d');
     o.canvas.classList.remove('is-ativo');
-    if (o.brilho) o.brilho.style.opacity = '0';
     o.aoPerderContexto?.();
   };
   conferirContexto();
@@ -436,7 +416,6 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
       if (!sim) for (const e of etiquetas) e.el.style.removeProperty('opacity');
       o.explosao.classList.toggle('is-3d', sim);
       o.abertura.classList.toggle('is-3d', sim);
-      if (!sim && o.brilho) o.brilho.style.opacity = '0';
       geometriaSuja = true;
       o.canvas.classList.toggle('is-ativo', sim && (vidroAtivo || gpuAtivo));
       if (sim) pedir();

@@ -1,7 +1,7 @@
 // Q3: acessibilidade das páginas de loja (teclado, foco, aria-live, drawer, reduced-motion, alvos).
 import { test, expect, type Page } from '@playwright/test';
 
-const ROTAS = ['/', '/processadores', '/produto/amd-ryzen-5-5500', '/carrinho', '/busca', '/404', '/sobre-os-precos'];
+const ROTAS = ['/', '/processadores', '/produto/amd-ryzen-5-5500', '/carrinho', '/busca', '/monte-seu-pc', '/404', '/sobre-os-precos'];
 
 async function percorrer(page: Page, max = 150) {
   const ruins: string[] = [];

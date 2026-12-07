@@ -183,12 +183,12 @@ test.describe('selo de desatualizado com relógio do navegador', () => {
   });
 
 
-  test('home, capítulo 04: relógio em 20/12 → todos os selos visíveis; em 06/12 só os de preço antigo', async ({ page }) => {
-    const selos = (pg: import('@playwright/test').Page) => pg.locator('[data-capitulo="categorias"] .categoria__selo[data-verificado-em]');
+  test('home, promoções: relógio em 20/12 → todos os selos visíveis; em 06/12 só os de preço antigo', async ({ page }) => {
+    const selos = (pg: import('@playwright/test').Page) => pg.locator('[data-capitulo="promocoes"] .price__selo[data-verificado-em]');
     await page.clock.install({ time: new Date('2026-12-20T12:00:00-03:00') });
     await page.goto('/');
     const n = await selos(page).count();
-    expect(n, 'selos no capítulo 04').toBeGreaterThan(0);
+    expect(n, 'selos nas promoções').toBeGreaterThan(0);
     const visiveis = await selos(page).evaluateAll((els) => els.filter((e) => !(e as HTMLElement).hidden && getComputedStyle(e).visibility !== 'hidden').length);
     expect(visiveis).toBe(n);
 

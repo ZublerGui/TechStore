@@ -1,6 +1,7 @@
 ---
 /**
- * Home — scroll story "datasheet industrial noturno" (seção 6). Dono: motion.
+ * Home enxuta (pedido do usuário, 07/12/2026): busca principal no topo, os dois 3D (explosão e montagem) e um
+ * único capítulo de promoções. Dono: motion.
  * Base estática (HTML + CSS) = fallback completo: posters AVIF, listas e legendas, parallax CSS sem JS.
  * O script de entrada (story.ts) decide o modo: em aparelho fraco/reduced-motion/≤ 768 px não baixa GSAP nem three.
  */
@@ -11,9 +12,7 @@ import BarraLeitura from '../components/story/BarraLeitura.astro';
 import Cap00Abertura from '../components/story/Cap00Abertura.astro';
 import Cap01Explosao from '../components/story/Cap01Explosao.astro';
 import Cap02Montagem from '../components/story/Cap02Montagem.astro';
-import Cap03Camadas from '../components/story/Cap03Camadas.astro';
-import Cap04Categorias from '../components/story/Cap04Categorias.astro';
-import Cap05MenorPreco from '../components/story/Cap05MenorPreco.astro';
+import Cap03Promocoes from '../components/story/Cap03Promocoes.astro';
 import '../components/story/story.css';
 
 const SIZES_HERO = '(max-width: 48em) 100vw, (max-width: 64em) 80vw, 55vw';
@@ -39,9 +38,7 @@ const SIZES_HERO = '(max-width: 48em) 100vw, (max-width: 64em) 80vw, 55vw';
   <Cap00Abertura />
   <Cap01Explosao />
   <Cap02Montagem />
-  <Cap03Camadas />
-  <Cap04Categorias />
-  <Cap05MenorPreco />
+  <Cap03Promocoes />
   <StoryCanvas />
 
   <script>

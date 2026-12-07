@@ -4,11 +4,9 @@
  * Fixed atrás do conteúdo (z-index −1 num <body> isolado), aria-hidden: a alternativa em texto são as
  * legendas, a lista de peças do capítulo 01 e os posters com alt. Só aparece (classe .is-ativo) quando
  * a stage está desenhando; em aparelho fraco/reduced-motion nunca é usado (e o three nem é baixado).
- * O "bloom" roxo do clímax é um brilho DOM atrás do canvas (opacity controlada pela stage).
  */
 ---
 
-<div class="story-brilho" aria-hidden="true" data-story-brilho></div>
 <canvas class="story-canvas" aria-hidden="true" data-story-canvas></canvas>
 
 <style is:global>
@@ -16,8 +14,7 @@
     /* Contexto de empilhamento no body: o canvas (z −1) fica acima do fundo do body e abaixo do conteúdo. */
     body:has(.story-canvas) { isolation: isolate; }
 
-    .story-canvas,
-    .story-brilho {
+    .story-canvas {
       position: fixed;
       inset: 0;
       z-index: -1;
@@ -28,12 +25,5 @@
     }
     .story-canvas { transition: opacity var(--dur-3) var(--ease-out); }
     .story-canvas.is-ativo { opacity: 1; }
-
-    /* Bloom do clímax: o único roxo do viewport do capítulo 01 */
-    .story-brilho {
-      background:
-        radial-gradient(38% 46% at 50% 54%, var(--glow-purple), transparent 70%),
-        radial-gradient(70% 70% at 50% 60%, color-mix(in oklch, var(--purple-deep) 70%, transparent), transparent 75%);
-    }
   }
 </style>

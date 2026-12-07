@@ -17,8 +17,10 @@ interface Props {
   produto: Produto;
   /** Posição do produto em cada ordenação (para a ilha reordenar sem lógica). */
   ranks: { 'menor-preco': number; 'maior-preco': number; nome: number };
+  /** Linha de destaque abaixo do preço (ex.: a economia nas promoções da home). */
+  nota?: string;
 }
-const { produto, ranks } = Astro.props;
+const { produto, ranks, nota } = Astro.props;
 const menor = menorPreco(produto);
 const facetas: Record<string, string> = {};
 for (const f of FACETAS[produto.categoria]) {
@@ -59,6 +61,7 @@ const esgotado = semPrecoDisponivel && produto.precos.some((p) => p.disponibilid
       </dl>
       {esgotado && <Badge variant="perigo">esgotado</Badge>}
       <Price preco={menor} rotulo={menor ? 'Menor preço no PIX' : undefined} tamanho="md" />
+      {nota && <p class="pcard__nota">{nota}</p>}
     </div>
     <div class="pcard__acoes">
       <CartAddButton produtoId={produto.id} nome={nome} desabilitado={semPrecoDisponivel} bloco={false} />
@@ -90,6 +93,7 @@ const esgotado = semPrecoDisponivel && produto.precos.some((p) => p.disponibilid
       border-color: var(--green-lo);
       box-shadow: 0 0 0 1px var(--green-lo), var(--glow-green);
     }
+    .pcard__nota { font-family: var(--font-mono); font-size: var(--step--1); font-variant-numeric: tabular-nums; color: var(--green-hi); }
     .pcard__fig { background: var(--bg-1); border-block-end: var(--hairline) solid var(--line); color: var(--green-lo); }
     .pcard__arte { display: block; aspect-ratio: 16 / 9; overflow: hidden; }
     .pcard__arte :global(.bp) { display: block; width: 100%; height: 100%; }

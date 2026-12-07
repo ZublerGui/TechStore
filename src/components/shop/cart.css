@@ -16,6 +16,17 @@
     transition: translate var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
   }
   .shop-hdr svg { width: 1.25rem; height: 1.25rem; }
+  /* CTA do header: verde saturado com texto preto (nunca branco no verde) */
+  .shop-hdr--monte {
+    background: var(--green);
+    color: var(--on-green);
+    border: 1px solid var(--green);
+    font-weight: 700;
+    white-space: nowrap;
+    transition: transform var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+  }
+  .shop-hdr--monte:hover { transform: translateY(-1px); border-color: var(--green-hi); }
+  .shop-hdr--monte:active { background: var(--green-lo); border-color: var(--green-lo); }
   .shop-hdr__n {
     min-width: 1.4rem;
     padding: 0 0.35rem;
@@ -24,6 +35,11 @@
     color: var(--green);
     border: var(--hairline) solid var(--green-lo);
     border-radius: var(--radius-xs);
+  }
+  /* janela estreita: Buscar e Carrinho viram só ícone (o texto fica para leitor de tela); "Monte seu PC" segue
+     escrito até 30em, depois também vira ícone */
+  @media (max-width: 40em) {
+    .shop-hdr:not(.shop-hdr--monte) .shop-hdr__txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
   @media (max-width: 30em) {
     .shop-hdr__txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

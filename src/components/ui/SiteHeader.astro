@@ -172,8 +172,8 @@ const caminho = semBase(Astro.url.pathname).replace(/\/$/, '');
     .hdr-link:hover { color: var(--green-hi); translate: 0 -1px; }
     .hdr-link[aria-current='page'] { color: var(--green); }
 
-    /* < 80em: nav vira uma faixa rolável em segunda linha */
-    @media (max-width: 79.99em) {
+    /* < 110em: nav vira uma faixa rolável em segunda linha (com o botão "Monte seu PC" a linha única só cabe em tela bem larga) */
+    @media (max-width: 109.99em) {
       .site-header__bar {
         grid-template-columns: auto 1fr;
         grid-template-areas: 'brand acoes' 'nav nav';

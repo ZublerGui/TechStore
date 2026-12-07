@@ -47,11 +47,11 @@ function quadro(cena: Scene, camera: PerspectiveCamera | OrthographicCamera, w: 
 }
 
 /** Cena da GPU (mesma iluminação e câmera da stage do capítulo 01). */
-function cenaGPU(p: number) {
+function cenaGPU(p: number, deitada: boolean) {
   const cena = new Scene();
   iluminar(cena, renderer);
   const gpu = criarGPU();
-  const rig = montarRig(gpu);
+  const rig = montarRig(gpu, { deitada });
   cena.add(rig.pivo);
   const anel = (() => {
     let m: import('three').MeshStandardMaterial | null = null;
@@ -64,7 +64,8 @@ function cenaGPU(p: number) {
   const pose = rig.aplicar(p, anel);
   const camera = new PerspectiveCamera(28, 4 / 3, 1, 500);
   // poster da vista explodida um pouco mais perto que a stage (sem o título ao lado, sobra margem)
-  const dist = 56 + 12 * pose.explosao;
+  // deitada e aberta em sanfona a placa fica bem mais alta: recua mais
+  const dist = deitada ? 58 + 36 * pose.explosao : 56 + 12 * pose.explosao;
   camera.position.set(0, 6, dist);
   camera.lookAt(new Vector3(0, 0, 0));
   return { cena, camera };
@@ -100,8 +101,9 @@ const api = {
     return { partes, faltando: PARTES.filter((n) => !partes.includes(n)), triangulos, instanced };
   },
 
-  posterGPU(p: number, w: number, h: number): string {
-    const { cena, camera } = cenaGPU(p);
+  /** `deitada`: vista do capítulo 01 (placa na horizontal); `false`: vista 3/4 do poster da abertura. */
+  posterGPU(p: number, w: number, h: number, deitada = true): string {
+    const { cena, camera } = cenaGPU(p, deitada);
     renderer.setClearColor(0x000000, 0);
     return quadro(cena, camera, w, h);
   },

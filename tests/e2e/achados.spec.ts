@@ -79,7 +79,8 @@ test.describe('home completa', () => {
       await page.waitForTimeout(1500);
       const y = await page.evaluate(() => { const s = document.querySelector('[data-capitulo="explosao"]') as HTMLElement; return s.getBoundingClientRect().top + scrollY + (s.classList.contains('is-palco') ? (s.offsetHeight - innerHeight) * 0.6 : 0); });
       await page.evaluate((yy) => scrollTo(0, yy), y);
-      await page.waitForTimeout(1200);
+      // a explosão é automática (2,6 s depois de entrar no capítulo)
+      await page.waitForTimeout(3500);
       const palco = await page.locator('[data-capitulo="explosao"].is-palco').count();
       const et = page.locator('[data-capitulo="explosao"] li.etiqueta');
       expect(await et.count()).toBe(8);
@@ -102,7 +103,7 @@ test.describe('home completa', () => {
     await page.waitForLoadState('networkidle');
     const y = await page.evaluate(() => { const s = document.querySelector('[data-capitulo="explosao"]') as HTMLElement; return s.getBoundingClientRect().top + scrollY + (s.offsetHeight - innerHeight) * 0.92; });
     await page.evaluate((yy) => scrollTo(0, yy), y);
-    await page.waitForTimeout(3000);
+    await page.waitForTimeout(3800);
     const is3d = await page.locator('[data-capitulo="explosao"].is-3d').count();
     test.skip(!is3d, 'sem WebGL2 de GPU neste projeto: as linhas só existem com a stage 3D (cobre-se no chromium-gpu)');
     const segs = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-capitulo="explosao"] .etiqueta__linha')].map((l) => {

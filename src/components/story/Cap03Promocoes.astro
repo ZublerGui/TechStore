@@ -1,0 +1,82 @@
+---
+/**
+ * Capítulo 03 — Melhores promoções. Dono: motion (cards da loja: ProductCard).
+ * "Promoção" aqui é só o que os dados sustentam: a diferença entre a loja mais barata e a mais cara no PIX, entre
+ * as lojas com o produto disponível e preço verificado (loja, link e data). Nenhum "de/por" inventado.
+ * Ranking: maior diferença percentual (empate: maior diferença em reais). Só produtos com 2+ lojas elegíveis.
+ */
+import { url } from '../../lib/url.ts';
+import ProductCard from '../shop/ProductCard.astro';
+import Button from '../ui/Button.astro';
+import { elegivel, formatBRL, todosProdutos } from '../../lib/catalog/index.ts';
+
+const N = 8;
+const promocoes = todosProdutos()
+  .flatMap((p) => {
+    const precos = p.precos.filter(elegivel);
+    if (precos.length < 2) return [];
+    const valores = precos.map((x) => x.precoPix);
+    const min = Math.min(...valores);
+    const max = Math.max(...valores);
+    if (max - min < 0.01) return [];
+    const caro = precos.find((x) => x.precoPix === max)!;
+    return [{ p, economia: max - min, pct: (max - min) / max, caro }];
+  })
+  .sort((a, b) => b.pct - a.pct || b.economia - a.economia)
+  .slice(0, N);
+
+const pct = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 0 });
+---
+
+<section class="cap cap-03 grid-14" data-capitulo="promocoes" id="promocoes" aria-labelledby="t-promocoes">
+  <p class="chapter-num cap__num promo__num" aria-hidden="true">03</p>
+  <div class="cap__cabeca promo__cabeca" data-revelar>
+    <h2 id="t-promocoes">Melhores promoções</h2>
+    <p class="cap__lead">
+      As maiores diferenças de preço no PIX entre KaBuM, Terabyte e Pichau: comprando na loja mais barata, você paga
+      bem menos do que na mais cara. Cada preço tem loja, link e data da consulta.
+    </p>
+  </div>
+
+  {
+    promocoes.length > 0 ? (
+      <ul class="promo__grade" role="list">
+        {promocoes.map((c, i) => (
+          <ProductCard
+            produto={c.p}
+            ranks={{ 'menor-preco': i, 'maior-preco': i, nome: i }}
+            nota={`Economia de ${formatBRL(c.economia)} (${pct.format(c.pct)}) em relação à ${c.caro.loja}`}
+          />
+        ))}
+      </ul>
+    ) : (
+      <p class="promo__vazio caption">Nenhuma diferença de preço entre as lojas na última consulta.</p>
+    )
+  }
+  <div class="cluster promo__acoes">
+    <Button variant="ghost" href={url('/sobre-os-precos/')}>Como os preços são consultados</Button>
+  </div>
+</section>
+
+<style>
+  @layer components {
+    .cap-03 { padding-block: var(--space-2xl); row-gap: var(--space-l); }
+    .promo__num { grid-row: 1; justify-self: start; }
+    .promo__cabeca { grid-row: 2; }
+    .promo__grade,
+    .promo__vazio,
+    .promo__acoes { grid-column: 2 / -2; }
+    .promo__grade {
+      grid-row: 3;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+      gap: var(--space-m);
+      padding: 0;
+      margin: 0;
+    }
+    .promo__acoes { grid-row: 4; }
+    @media (min-width: 64em) {
+      .promo__cabeca { grid-column: 3 / 12; }
+    }
+  }
+</style>

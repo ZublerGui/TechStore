@@ -1,11 +1,12 @@
 ---
 /**
  * Capítulo 01 — Explosão. Dono: motion.
- * Modo completo: o palco é fixado (pin + scrub 1) e a stage desenha a GPU no canvas único; as etiquetas DOM
- * (Glass badge, SEM backdrop-filter: elas se movem a cada quadro) seguem as peças via Vector3.project().
+ * Modo completo: o palco fica preso (sticky) num trecho curto e a explosão roda sozinha, por tempo, quando o
+ * capítulo entra na tela (sem scrub). A placa aparece deitada, como instalada no gabinete, e abre em sanfona;
+ * as etiquetas DOM (Glass badge, SEM backdrop-filter: elas se movem a cada quadro) apontam com setas para as
+ * peças via Vector3.project().
  * Fallback (mobile, aparelho fraco, reduced-motion, sem WebGL2): poster AVIF da vista explodida (estado final)
  * + a mesma lista de peças como legenda numerada. A lista é a alternativa em texto do canvas (aria-hidden).
- * Roxo deste viewport: só o brilho do clímax (story-brilho) e o anel das ventoinhas no clímax.
  */
 import Glass from '../ui/Glass.astro';
 import Poster from './Poster.astro';
@@ -30,8 +31,8 @@ const PECAS = [
         <p class="eyebrow">Capítulo 01 · Explosão</p>
         <h2 id="t-explosao">O que tem dentro de uma placa de vídeo</h2>
         <p class="cap__lead">
-          Role a página para separar as camadas: das ventoinhas ao suporte de I/O, oito grupos de peças, cada um com
-          uma função térmica ou elétrica.
+          Deitada como fica no gabinete, a placa abre em camadas como uma sanfona: do backplate às ventoinhas, oito
+          grupos de peças, cada um com uma função térmica ou elétrica.
         </p>
       </div>
     </div>
@@ -107,11 +108,11 @@ const PECAS = [
        (100svh) quando o ScrollTrigger mede. .is-3d (stage pronta) só troca o poster pelo canvas: a carga
        do three não muda nenhuma altura (antes, a troca de layout encolhia a página ~1100 px no meio do
        scroll e fazia o conteúdo "disparar"). */
-    /* "Pin" por position: sticky (compositor): o capítulo tem 100svh de palco + 240svh de percurso.
-       Sem pin-spacer nem troca static↔fixed: nada de layout shift ao entrar/sair e nada de salto. */
+    /* "Pin" por position: sticky (compositor): 100svh de palco + 60svh de percurso, só para a placa ficar
+       parada enquanto a explosão automática (2,6 s) roda. Sem pin-spacer: nada de layout shift nem salto. */
     .cap-01.is-palco {
       padding-block: 0;
-      height: calc(100svh * 3.4);
+      height: calc(100svh * 1.6);
     }
     .cap-01.is-palco .explosao__palco {
       position: sticky;
@@ -175,18 +176,19 @@ const PECAS = [
       inset: 0 auto auto 0;
       pointer-events: none;
     }
+    /* ponta da seta: triângulo com a ponta na origem do li; a stage gira na direção da peça */
     .cap-01.is-3d .etiqueta__ponto {
-      width: 7px;
-      height: 7px;
-      margin: -3.5px 0 0 -3.5px;
-      border-radius: 50%;
+      width: 10px;
+      height: 8px;
+      margin: -4px 0 0 -10px;
+      transform-origin: 10px 4px;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
       background: var(--green-hi);
-      box-shadow: 0 0 0 3px var(--tint-green), 0 0 10px var(--glow-green);
     }
     .cap-01.is-3d .etiqueta__linha {
       width: 1px;
       height: 1px;
-      background: var(--green-lo);
+      background: var(--green-hi);
       transform-origin: 0 50%;
     }
     .cap-01.is-palco .etiqueta__desc {

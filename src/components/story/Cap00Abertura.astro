@@ -1,13 +1,16 @@
 ---
 import { url } from '../../lib/url.ts';
 /**
- * Capítulo 00 — Abertura. Dono: motion.
+ * Capítulo 00 — Abertura: a busca principal da loja + a GPU em vidro. Dono: motion.
+ * A busca é um <form> GET para /busca (funciona sem JS; a página de busca lê ?q=).
  * LCP = poster AVIF da GPU (preload no <head> da home, fetchpriority=high). Título com SplitText só no modo
  * completo (desktop capaz). O vidro em shader (único elemento roxo deste viewport: o hotspot do aro) é desenhado
  * pela stage no retângulo de [data-ancora-vidro], atrás da GPU do poster, e só entra depois do LCP.
  */
 import Button from '../ui/Button.astro';
+import Input from '../ui/Input.astro';
 import Poster from './Poster.astro';
+import { CATEGORIAS, ROTULO_CATEGORIA } from '../../lib/catalog/index.ts';
 ---
 
 <section class="cap cap-00 grid-14" data-capitulo="abertura" id="abertura" aria-labelledby="t-abertura">
@@ -15,14 +18,26 @@ import Poster from './Poster.astro';
     <h1 id="t-abertura" data-split>
       Menor preço no PIX, <span class="keyword">peça por peça.</span>
     </h1>
-    <p class="cap__lead">
-      Processadores, placas-mãe, memória, placas de vídeo, armazenamento, fontes, coolers e gabinetes comparados entre
-      KaBuM, Terabyte e Pichau. Todo preço vem com a loja, o link e a data da consulta.
+    <form class="abertura__busca" method="get" action={url('/busca')} role="search" aria-label="Buscar peças">
+      <Input
+        type="search"
+        name="q"
+        label="O que você procura?"
+        placeholder="ex.: Ryzen 7, RX 9060, B650, 32 GB"
+        autocomplete="off"
+        enterkeyhint="search"
+        class="abertura__campo"
+      />
+      <Button type="submit" variant="primario">Buscar</Button>
+    </form>
+    <p class="abertura__nota">
+      KaBuM, Terabyte e Pichau comparadas. Todo preço vem com a loja, o link e a data da consulta.
     </p>
-    <div class="cluster abertura__acoes">
-      <Button href={url('/placas-de-video/')}>Ver placas de vídeo</Button>
-      <Button variant="ghost" href={url('/sobre-os-precos/')}>Como consultamos os preços</Button>
-    </div>
+    <nav aria-label="Categorias">
+      <ul class="abertura__cats" role="list">
+        {CATEGORIAS.map((c) => <li><a href={url(`/${c}`)}>{ROTULO_CATEGORIA[c]}</a></li>)}
+      </ul>
+    </nav>
   </div>
 
   <figure class="abertura__figura">
@@ -56,7 +71,44 @@ import Poster from './Poster.astro';
       font-size: var(--step-6);
       max-width: 13ch;
     }
-    .abertura__acoes { margin-block-start: var(--space-2xs); }
+    .abertura__busca {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-xs);
+      margin-block-start: var(--space-2xs);
+      max-width: 40rem;
+    }
+    .abertura__busca :global(.abertura__campo) { flex: 1 1 18rem; }
+    .abertura__busca :global(.control) {
+      min-height: 3.25rem;
+      font-size: var(--step-1);
+    }
+    .abertura__busca :global(.btn) { min-height: 3.25rem; }
+    .abertura__nota { color: var(--text-muted); max-width: 46ch; }
+    .abertura__cats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3xs) var(--space-2xs);
+      padding: 0;
+      list-style: none;
+    }
+    .abertura__cats a {
+      display: inline-block;
+      padding: 0.35rem 0.7rem;
+      border: 1px solid var(--green-lo);
+      border-radius: var(--radius-xs);
+      color: var(--text);
+      font-size: var(--step--1);
+      text-decoration: none;
+      transition: transform var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+    }
+    .abertura__cats a:hover {
+      transform: translateY(-1px);
+      border-color: var(--green-hi);
+      color: var(--green-hi);
+    }
+    .abertura__cats a:focus-visible { outline: 2px solid var(--green-hi); outline-offset: 2px; }
     .abertura__figura {
       grid-row: 2;
       display: grid;

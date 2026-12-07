@@ -108,18 +108,23 @@ async function main() {
     return pesos;
   }
 
-  if (so.has('posters')) {
+  // --so=explodida: só o poster da vista explodida (o da abertura e o da montagem ficam como estão)
+  if (so.has('posters') || so.has('explodida')) {
     mkdirSync(pub('posters'), { recursive: true });
     const W = 1200;
     const H = 900;
-    const hero = await page.evaluate(([w, h]) => (window as any).__ativos.posterGPU(0.06, w, h), [W * SS, H * SS]);
-    const explodida = await page.evaluate(([w, h]) => (window as any).__ativos.posterGPU(1, w, h), [W * SS, H * SS]);
-    const final = await page.evaluate(([w, h]) => (window as any).__ativos.quadroMontagem(1, w, h), [1280 * SS, 720 * SS]);
-    relatorio['posters'] = {
-      'gpu-hero': await salvar(hero, pub('posters', 'gpu-hero'), [640, 1200], W, H, true),
+    const todos = so.has('posters');
+    const explodida = await page.evaluate(([w, h]) => (window as any).__ativos.posterGPU(1, w, h, true), [W * SS, H * SS]);
+    const p: Record<string, unknown> = {
       'gpu-explodida': await salvar(explodida, pub('posters', 'gpu-explodida'), [640, 1200], W, H, true),
-      'montagem-final': await salvar(final, pub('posters', 'montagem-final'), [640, 1280], 1280, 720, false),
     };
+    if (todos) {
+      const hero = await page.evaluate(([w, h]) => (window as any).__ativos.posterGPU(0.06, w, h, false), [W * SS, H * SS]);
+      const final = await page.evaluate(([w, h]) => (window as any).__ativos.quadroMontagem(1, w, h), [1280 * SS, 720 * SS]);
+      p['gpu-hero'] = await salvar(hero, pub('posters', 'gpu-hero'), [640, 1200], W, H, true);
+      p['montagem-final'] = await salvar(final, pub('posters', 'montagem-final'), [640, 1280], 1280, 720, false);
+    }
+    relatorio['posters'] = p;
     console.log('posters:', JSON.stringify(relatorio['posters']));
   }
 

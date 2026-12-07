@@ -151,3 +151,44 @@ export function distribuirEtiquetas(alvos: P2[], origem: (i: number, v: Vaga) =>
   }
   return melhor;
 }
+
+/**
+ * Etiquetas da explosão em sanfona (placa deitada): as camadas ficam empilhadas na vertical, então a ordem de
+ * altura resolve os cruzamentos. Cada coluna recebe metade das peças, em ordem de altura (linha 0 = mais alta),
+ * alternando os lados de cima para baixo; uma peça bem na ponta da tela (ex.: suporte de I/O) vai para o lado
+ * dela. Como cada seta chega na ponta da peça do mesmo lado da etiqueta, as setas de uma coluna não se cruzam.
+ */
+export function vagasPorAltura(alvos: readonly P2[], largura: number): Vaga[] {
+  const n = alvos.length;
+  const cap = Math.ceil(n / 2);
+  const vagas: (Vaga | undefined)[] = new Array(n);
+  const ordem = [...alvos.keys()].sort((a, b) => alvos[a]![1] - alvos[b]![1]);
+  const conta = { e: 0, d: 0 };
+  const lado: ('e' | 'd' | undefined)[] = new Array(n);
+  for (const i of ordem) {
+    const x = alvos[i]![0];
+    const f: 'e' | 'd' | undefined = x < largura * 0.3 ? 'e' : x > largura * 0.7 ? 'd' : undefined;
+    if (f && conta[f] < cap) {
+      lado[i] = f;
+      conta[f]++;
+    }
+  }
+  let ultimo: 'e' | 'd' = 'd';
+  for (const i of ordem) {
+    if (lado[i]) {
+      ultimo = lado[i]!;
+      continue;
+    }
+    const oposto = ultimo === 'e' ? 'd' : 'e';
+    const l: 'e' | 'd' = conta[oposto] < cap && (conta[oposto] <= conta[ultimo] || conta[ultimo] >= cap) ? oposto : conta[ultimo] < cap ? ultimo : oposto;
+    lado[i] = l;
+    conta[l]++;
+    ultimo = l;
+  }
+  const linha = { e: 0, d: 0 };
+  for (const i of ordem) {
+    const l = lado[i]!;
+    vagas[i] = { lado: l, linha: linha[l]++ };
+  }
+  return vagas as Vaga[];
+}

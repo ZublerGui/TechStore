@@ -1,4 +1,6 @@
-// Capítulo 01: pin + scrub da explosão e carregamento da stage 3D (uma vez). Dono: motion.
+// Capítulo 01: explosão AUTOMÁTICA (por tempo, disparada pelo scroll) e carregamento da stage 3D (uma vez).
+// Sem scrub: no notebook o scrub ficava "picado" (pedido do usuário, 07/12/2026). O palco fica preso (sticky)
+// um trecho curto enquanto a animação roda; ao voltar para cima do capítulo, ela fecha de novo.
 // O three só é pedido (import dinâmico → chunk separado) depois do LCP, ou antes se o capítulo 01 chegar perto.
 import { gsap, ScrollTrigger } from './gsap.ts';
 import type { Condicoes } from './gsap.ts';
@@ -9,6 +11,9 @@ import { aplicarBanda, MQ_PALCO_ESTREITO } from './banda.ts';
 import { registrarFPS } from './fps-registro.ts';
 import type { Stage } from '../../three/stage.ts';
 import { url } from '../../lib/url.ts';
+
+/** Duração da explosão (s). */
+const DURACAO_S = 2.6;
 
 let stage: Stage | null = null;
 let carregando: Promise<Stage | null> | null = null;
@@ -50,7 +55,6 @@ function carregarStage(mobile: boolean): Promise<Stage | null> {
         ancoraVidro: ancora,
         palco,
         etiquetas: [...secao.querySelectorAll<HTMLElement>('.etiqueta[data-parte]')],
-        brilho: document.querySelector<HTMLElement>('[data-story-brilho]'),
         mobile,
         urlModelo: url('/models/gpu.glb'),
         aoMedirFPS: (fps, dpr, cena) => registrarFPS('stage', fps, dpr, { cena }),
@@ -121,22 +125,34 @@ export function explosao(_c: Condicoes, estatico: boolean, forcado: boolean): ((
   faixaSemStage();
   remedirSemStage = faixaSemStage;
 
-  // scrub: 1 suaviza um proxy; a stage desenha sob demanda a cada atualização
-  const proxy = { p: 0 };
-  const tween = gsap.fromTo(proxy, { p: 0 }, {
+  // Animação por tempo (a stage desenha sob demanda a cada atualização). Começa quando o palco chega perto do
+  // topo (35% da tela) e fecha ao voltar para cima dele. "pin" = position: sticky no CSS (.is-palco).
+  const proxy = { p: progresso };
+  const tween = gsap.to(proxy, {
     p: 1,
-    ease: 'none',
-    // "pin" = position: sticky no CSS (.is-palco); o gatilho é o capítulo inteiro (100svh + 240svh)
-    scrollTrigger: { trigger: secao, start: 'top top', end: 'bottom bottom', scrub: 1, onRefresh: faixaSemStage },
+    duration: DURACAO_S,
+    ease: 'power2.inOut',
+    paused: true,
     onUpdate: () => {
       progresso = proxy.p;
       stage?.definirExplosao(progresso);
     },
   });
+  const gatilho = ScrollTrigger.create({
+    trigger: secao,
+    start: 'top 35%',
+    end: 'bottom top',
+    onRefresh: faixaSemStage,
+    onEnter: () => void tween.play(),
+    onEnterBack: () => void tween.play(),
+    onLeaveBack: () => void tween.reverse(),
+  });
+  // carregou já com o capítulo passado (âncora, reload no meio da página): mostra explodida
+  if (gatilho.progress > 0 || gatilho.isActive) tween.progress(1);
 
   // Falha do 3D (carga, shader, contexto perdido): sem pin e com o poster da vista explodida (estado final)
   const desfazer = () => {
-    tween.scrollTrigger?.kill(true);
+    gatilho.kill();
     tween.kill();
     secao.classList.remove('is-palco');
     delete secao.dataset['pin'];
@@ -149,7 +165,7 @@ export function explosao(_c: Condicoes, estatico: boolean, forcado: boolean): ((
   return () => {
     if (aoFalhar === desfazer) aoFalhar = null;
     if (remedirSemStage === faixaSemStage) remedirSemStage = null;
-    tween.scrollTrigger?.kill();
+    gatilho.kill();
     tween.kill();
     secao.classList.remove('is-palco');
     delete secao.dataset['pin'];
