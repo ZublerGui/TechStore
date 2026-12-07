@@ -4,6 +4,7 @@
  * Base estática (HTML + CSS) = fallback completo: posters AVIF, listas e legendas, parallax CSS sem JS.
  * O script de entrada (story.ts) decide o modo: em aparelho fraco/reduced-motion/≤ 768 px não baixa GSAP nem three.
  */
+import { url } from '../lib/url.ts';
 import ShopLayout from '../components/shop/ShopLayout.astro';
 import StoryCanvas from '../components/story/StoryCanvas.astro';
 import BarraLeitura from '../components/story/BarraLeitura.astro';
@@ -28,7 +29,7 @@ const SIZES_HERO = '(max-width: 48em) 100vw, (max-width: 64em) 80vw, 55vw';
       rel="preload"
       as="image"
       type="image/avif"
-      imagesrcset="/posters/gpu-hero-640.avif 640w, /posters/gpu-hero-1200.avif 1200w"
+      imagesrcset={`${url('/posters/gpu-hero-640.avif')} 640w, ${url('/posters/gpu-hero-1200.avif')} 1200w`}
       imagesizes={SIZES_HERO}
       fetchpriority="high"
     />

@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url.ts';
 /** 404 em pt-BR com caminhos de volta. */
 import ShopLayout from '../components/shop/ShopLayout.astro';
 import Button from '../components/ui/Button.astro';
@@ -13,11 +14,11 @@ import { CATEGORIAS, ROTULO_CATEGORIA } from '../lib/catalog/index.ts';
       <h1 class="nf__titulo">Essa peça não está no datasheet.</h1>
       <p class="nf__txt">O endereço pode ter mudado ou nunca existiu. Busque uma peça ou escolha uma categoria.</p>
       <div class="cluster">
-        <Button href="/busca" variant="primario">Buscar peças</Button>
-        <Button href="/" variant="ghost">Ir para o início</Button>
+        <Button href={url('/busca')} variant="primario">Buscar peças</Button>
+        <Button href={url('/')} variant="ghost">Ir para o início</Button>
       </div>
       <ul class="nf__cats" role="list">
-        {CATEGORIAS.map((c) => <li><a href={`/${c}`}>{ROTULO_CATEGORIA[c]}</a></li>)}
+        {CATEGORIAS.map((c) => <li><a href={url(`/${c}`)}>{ROTULO_CATEGORIA[c]}</a></li>)}
       </ul>
     </div>
   </div>

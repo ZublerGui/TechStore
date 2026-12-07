@@ -8,6 +8,7 @@ import { quandoPerto } from './lifecycle.ts';
 import { aplicarBanda, MQ_PALCO_ESTREITO } from './banda.ts';
 import { registrarFPS } from './fps-registro.ts';
 import type { Stage } from '../../three/stage.ts';
+import { url } from '../../lib/url.ts';
 
 let stage: Stage | null = null;
 let carregando: Promise<Stage | null> | null = null;
@@ -51,7 +52,7 @@ function carregarStage(mobile: boolean): Promise<Stage | null> {
         etiquetas: [...secao.querySelectorAll<HTMLElement>('.etiqueta[data-parte]')],
         brilho: document.querySelector<HTMLElement>('[data-story-brilho]'),
         mobile,
-        urlModelo: '/models/gpu.glb',
+        urlModelo: url('/models/gpu.glb'),
         aoMedirFPS: (fps, dpr, cena) => registrarFPS('stage', fps, dpr, { cena }),
         aoPerderContexto: () => falhou('contexto WebGL perdido'),
       });

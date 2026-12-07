@@ -9,6 +9,7 @@ import type { Produto } from '../lib/catalog/types.ts';
 import { checarSelecao, rotuloStatus, selecaoDeProdutos, statusGeral, TEXTO_NAO_VERIFICAVEL } from '../lib/compat/index.ts';
 import { h, icone } from './dom.ts';
 import { botaoRemover, fontePreco, precoDaLinha, semPreco, stepper } from './cart-render.ts';
+import { url } from '../lib/url.ts';
 
 /** O rótulo já diz "não foi possível checar"; a explicação começa depois dos dois-pontos. */
 function limparMensagem(m: string): string {
@@ -35,7 +36,7 @@ class CartPage extends HTMLElement {
         h('p', { class: 'caption cp-vazio__fig' }, 'FIG. 00.00 — 0 ITENS'),
         h('p', { class: 'cp-vazio__titulo' }, 'Seu carrinho está vazio.'),
         h('p', { class: 'cp-vazio__dica' }, 'Adicione peças nas listagens para comparar o total nas três lojas e checar a compatibilidade.'),
-        h('a', { class: 'btn btn--primario btn--md', href: '/processadores' }, h('span', { class: 'btn__label' }, 'Ver processadores')),
+        h('a', { class: 'btn btn--primario btn--md', href: url('/processadores') }, h('span', { class: 'btn__label' }, 'Ver processadores')),
       ));
       return;
     }
@@ -56,7 +57,7 @@ class CartPage extends HTMLElement {
       lista.append(h('li', { class: 'cart-item cart-item--ico cp-item' },
         icone(l.produto.categoria),
         h('div', { class: 'cart-item__corpo' },
-          h('a', { class: 'cart-item__nome', href: `/produto/${l.produto.slug}` }, l.produto.nome),
+          h('a', { class: 'cart-item__nome', href: url(`/produto/${l.produto.slug}`) }, l.produto.nome),
           precoDaLinha(l),
           h('div', { class: 'cart-item__acoes' }, stepper(l, acoes), botaoRemover(l, acoes)),
         ),

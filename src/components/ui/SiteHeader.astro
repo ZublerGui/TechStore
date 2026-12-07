@@ -1,4 +1,5 @@
 ---
+import { url, semBase } from '../../lib/url.ts';
 /**
  * Header com nav de vidro sticky (amostragem estendida). As 8 categorias, na ordem da seção 1.
  * Slot "acoes": a ilha do carrinho (loja) pode substituir os links padrão de busca/carrinho.
@@ -12,16 +13,16 @@ interface Props {
   categoriaAtual?: Categoria | undefined;
 }
 
-const primeiroSegmento = Astro.url.pathname.split('/').filter(Boolean)[0] ?? '';
+const primeiroSegmento = semBase(Astro.url.pathname).split('/').filter(Boolean)[0] ?? '';
 const daUrl = CATEGORIAS.find((c) => c === primeiroSegmento);
 const atual: Categoria | undefined = Astro.props.categoriaAtual ?? daUrl;
 const pad = (n: number) => String(n).padStart(2, '0');
-const caminho = Astro.url.pathname.replace(/\/$/, '');
+const caminho = semBase(Astro.url.pathname).replace(/\/$/, '');
 ---
 
 <Glass as="header" variant="nav" class="site-header">
   <div class="site-header__bar">
-    <a class="brand" href="/">
+    <a class="brand" href={url('/')}>
       <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
         <rect x="7.5" y="7.5" width="17" height="17" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5" />
         <rect x="12" y="12" width="8" height="8" fill="currentColor" />
@@ -40,7 +41,7 @@ const caminho = Astro.url.pathname.replace(/\/$/, '');
         {
           CATEGORIAS.map((c, i) => (
             <li>
-              <a class="cat-nav__link" href={`/${c}`} aria-current={atual === c ? 'page' : undefined}>
+              <a class="cat-nav__link" href={url(`/${c}`)} aria-current={atual === c ? 'page' : undefined}>
                 <span class="cat-nav__n" aria-hidden="true">{pad(i + 1)}</span>
                 {ROTULO_CATEGORIA[c]}
               </a>
@@ -52,11 +53,11 @@ const caminho = Astro.url.pathname.replace(/\/$/, '');
 
     <div class="site-header__acoes">
       <slot name="acoes">
-        <a class="hdr-link" href="/busca" aria-current={caminho === '/busca' ? 'page' : undefined}>
+        <a class="hdr-link" href={url('/busca')} aria-current={caminho === '/busca' ? 'page' : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.75" /><path d="m15 15 5.5 5.5" stroke="currentColor" stroke-width="1.75" /></svg>
           <span>Buscar</span>
         </a>
-        <a class="hdr-link" href="/carrinho" aria-current={caminho === '/carrinho' ? 'page' : undefined}>
+        <a class="hdr-link" href={url('/carrinho')} aria-current={caminho === '/carrinho' ? 'page' : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2.5l2.2 11h10.6L20.5 7H7" fill="none" stroke="currentColor" stroke-width="1.75" /><circle cx="9.5" cy="19" r="1.5" fill="currentColor" /><circle cx="17" cy="19" r="1.5" fill="currentColor" /></svg>
           <span>Carrinho</span>
         </a>

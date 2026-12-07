@@ -3,11 +3,12 @@ import { formatBRL, formatData, precoDesatualizado, TEXTO_SEM_PRECO } from '../l
 import { ROTULO_CATEGORIA, normalizar } from '../lib/catalog/consulta.ts';
 import type { Categoria } from '../lib/catalog/types.ts';
 import { h, icone } from './dom.ts';
+import { url } from '../lib/url.ts';
 
 interface Entrada { s: string; n: string; c: Categoria; k: string; p: number | null; l: string | null; d: string | null }
 
 let indice: Promise<Entrada[]> | null = null;
-const carregar = () => (indice ??= fetch('/busca-indice.json').then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Entrada[]>; }).catch((e) => { indice = null; throw e; }));
+const carregar = () => (indice ??= fetch(url('/busca-indice.json')).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Entrada[]>; }).catch((e) => { indice = null; throw e; }));
 
 function buscar(lista: Entrada[], consulta: string): Entrada[] {
   const termos = normalizar(consulta).split(' ').filter(Boolean);
@@ -70,7 +71,7 @@ class SiteSearch extends HTMLElement {
         icone(e.c),
         h('div', { class: 'bsc__corpo' },
           h('p', { class: 'caption' }, ROTULO_CATEGORIA[e.c]),
-          h('a', { class: 'bsc__nome', href: `/produto/${e.s}` }, e.n),
+          h('a', { class: 'bsc__nome', href: url(`/produto/${e.s}`) }, e.n),
           preco,
         ),
       ));

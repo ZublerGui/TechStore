@@ -1,5 +1,6 @@
 import { BLUEPRINT_POR_CATEGORIA } from '../components/ui/blueprints.ts';
 import type { Categoria } from '../lib/catalog/types.ts';
+import { url } from '../lib/url.ts';
 
 // Mini-helper de DOM para as ilhas (sem innerHTML com dados: tudo via textContent).
 type Attrs = Record<string, string | number | boolean | null | undefined>;
@@ -23,7 +24,7 @@ export function icone(categoria: Categoria): SVGSVGElement {
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('focusable', 'false');
   const use = document.createElementNS(NS, 'use');
-  use.setAttribute('href', `/art/${BLUEPRINT_POR_CATEGORIA[categoria]}.svg#icone`);
+  use.setAttribute('href', url(`/art/${BLUEPRINT_POR_CATEGORIA[categoria]}.svg#icone`));
   svg.append(use);
   return svg;
 }

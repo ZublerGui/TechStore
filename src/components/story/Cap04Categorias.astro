@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url.ts';
 /**
  * Capítulo 04 — Categorias. Dono: motion. CSS + dados (sem JS).
  * As 8 categorias, na ordem obrigatória, como capítulos de datasheet. Faixa de preço real: o menor e o maior
@@ -50,7 +51,7 @@ const linhas = CATEGORIAS.map((c, i) => ({ c, n: String(i + 1).padStart(2, '0'),
     {
       linhas.map((l) => (
         <li class="categoria" data-revelar>
-          <a class="categoria__link" href={`/${l.c}/`}>
+          <a class="categoria__link" href={url(`/${l.c}/`)}>
             <span class="categoria__n num" aria-hidden="true">{l.n}</span>
             <Blueprint categoria={l.c} variante="icone" class="categoria__icone" />
             <span class="categoria__nome">{l.rotulo}</span>

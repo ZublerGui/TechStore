@@ -4,6 +4,17 @@ Comparador de preços de peças de PC com visual "datasheet industrial noturno".
 
 O site é estático (Astro) e não tem checkout. O carrinho fica no navegador (`localStorage`) e os botões levam o comprador às lojas. Não temos vínculo com as lojas. As imagens de produto são desenhos técnicos originais (`public/art/`), não fotos.
 
+## No ar
+- **GitHub Pages** (sempre no ar): https://zublergui.github.io/TechStore/
+- **Servidor no meu PC** (no ar enquanto o PC estiver ligado): https://desktop-f8e0jtl.tailf03bb0.ts.net/
+
+## Destaques técnicos
+- **Astro 7 estático com ilhas em TypeScript puro** (custom elements, sem framework de UI): 4,7–7,5 KB de JS gzip por rota de loja.
+- **Scroll story** com GSAP ScrollTrigger e CSS scroll-driven, um único canvas **Three.js** (WebGL2) carregado só depois do LCP, e fallback estático para celular, aparelho fraco e `prefers-reduced-motion`.
+- **Design system próprio**: tokens OKLCH com fallback hex, `@layer`, container queries e vidro em camadas (liquid glass só no Chromium).
+- **Dados honestos**: todo preço tem loja, link e data; o catálogo é validado por schema Zod (`validate:catalog`); compatibilidade com dado ausente diz "não foi possível checar".
+- **Qualidade medida**: Lighthouse mobile 99–100, CLS ≤ 0,02, CSP ligado, testes unitários (`node --test`) e e2e (Playwright) em Chromium, Firefox e WebKit.
+
 ## Requisitos
 - Node **22.23.4 ou mais** (testado com 26.13.1)
 - `npm ci`
@@ -33,6 +44,8 @@ Na home, `?motion=lite` e `?motion=completo` forçam o modo de animação e `?fp
 | `npm run check` | checagem de tipos (`astro check`) |
 | `npm run build` | build estático em `dist/` |
 | `npm run preview` | serve o `dist/` para conferir o build |
+| `npm run publicar:local` | builda e publica o site no servidor do PC (`%LOCALAPPDATA%\TechStore\site`) |
+| `npm run servir` | roda o servidor estático em primeiro plano (`PORTA`, padrão 8080) |
 | `npm run validate:catalog` | valida o catálogo: preço sem URL ou data, produto sem as 3 lojas, specs fora do schema, spec de energia ou dimensão sem fonte oficial. É estrito por padrão; `-- --permissivo` só avisa. |
 | `npm run test:unit` | testes unitários (`node --test`): preço, consultas, compatibilidade, carrinho, motion |
 | `npm run test:e2e` | Playwright no Chromium, Firefox e WebKit (rode `npm run build` antes) |
@@ -60,13 +73,23 @@ Os dados ficam em `src/content/produtos/<categoria>.json`, um arquivo por catego
 Na tela, o menor preço considera só ofertas com `disponibilidade: 'disponivel'` e `precoPix` preenchido. Preço consultado há mais de 7 dias ganha o selo "pode estar desatualizado".
 
 ## Como publicar
-O build é 100% estático: `dist/` pode ir para qualquer hospedagem de arquivos estáticos (Netlify, Cloudflare Pages, Vercel, GitHub Pages, S3 + CDN).
+O build é 100% estático. O site é publicado de duas formas.
 
-1. Em `astro.config.ts`, troque `site: 'https://example.com'` pelo domínio real.
-2. Rode `npm ci && npm run check && npm run validate:catalog && npm run test:unit && npm run build && npm run test:e2e`.
-3. Publique o conteúdo de `dist/`.
+### GitHub Pages (automático)
+Cada push na `main` roda `.github/workflows/pages.yml`: `validate:catalog`, `test:unit` e o build com `BASE_PATH=/TechStore` (o Pages serve o site numa subpasta). Os caminhos internos passam por `url()` (`src/lib/url.ts`), que aplica o `base` do Astro. Por isso, **nunca escreva `href="/..."` fixo**: use `url('/...')`.
 
-O CSP é gerado pelo Astro como `<meta>` em cada página (`security.csp` no `astro.config.ts`). O `script-src` inclui `'wasm-unsafe-eval'`, porque o decoder do modelo 3D usa WebAssembly. Se a hospedagem enviar o próprio cabeçalho `Content-Security-Policy`, ele não pode ser mais restrito que o `<meta>`, ou o 3D cai para o poster. Não há scripts nem estilos de CDN externa.
+### Servidor no PC (Tailscale Funnel)
+- `npm run publicar:local`: builda na raiz e copia o `dist/` para `%LOCALAPPDATA%\TechStore\site`, trocando de uma vez. O site no ar não quebra durante um build de desenvolvimento.
+- `scripts/servidor.ts`: servidor estático sem dependências (Brotli/gzip, cache imutável em `/_astro`, cabeçalhos de segurança, 404 próprio), em `127.0.0.1:8080`.
+- `scripts/servico-windows.ps1` (como administrador): registra a tarefa **TechStore** no Agendador do Windows. Ela sobe no boot, antes do login, sem janela, e reinicia se cair. `-Remover` desfaz. Log em `%LOCALAPPDATA%\TechStore\servidor.log`.
+- `tailscale funnel --bg 8080`: expõe a porta com HTTPS em `https://<máquina>.<tailnet>.ts.net/`. A configuração fica salva no serviço do Tailscale, que também sobe com o Windows. `tailscale funnel status` mostra o estado e `tailscale funnel --https=443 off` desliga.
+
+Para atualizar o site do PC depois de uma mudança, rode `npm run publicar:local`. A tarefa não precisa reiniciar.
+
+### Checklist antes de publicar
+`npm ci && npm run check && npm run validate:catalog && npm run test:unit && npm run build && npm run test:e2e`
+
+O CSP é gerado pelo Astro como `<meta>` em cada página (`security.csp` no `astro.config.ts`). O `script-src` inclui `'wasm-unsafe-eval'`, porque o decoder do modelo 3D usa WebAssembly. Se a hospedagem enviar o próprio cabeçalho `Content-Security-Policy`, ele não pode ser mais restrito que o `<meta>`, ou o 3D cai para o poster. O `scripts/servidor.ts` só envia `frame-ancestors 'none'`. Não há scripts nem estilos de CDN externa.
 
 ## Documentação
 - `docs/briefing.md`: briefing completo (as regras do projeto).

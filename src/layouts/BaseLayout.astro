@@ -1,4 +1,5 @@
 ---
+import { url, semBase } from '../lib/url.ts';
 /**
  * BaseLayout — dono: design (D3).
  * Skip link (1ª parada do Tab) → header (nav de vidro sticky) → <main id="conteudo"> → footer.
@@ -66,7 +67,12 @@ const MONO_CSS = monoWoff2
 if (MONO_CSS) Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(MONO_CSS).digest('base64')}`);
 
 const tituloCompleto = title === 'TechStore' ? title : `${title} · TechStore`;
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+// `site` já inclui a subpasta do Pages (astro.config.ts); o caminho entra sem o `base`, então o build do PC
+// (raiz) e o do Pages (/TechStore) apontam para o mesmo endereço canônico.
+const raizCanonica = Astro.site?.href.replace(/\/$/, '');
+const canonical = raizCanonica ? `${raizCanonica}${semBase(Astro.url.pathname)}` : undefined;
+// Prévia ao compartilhar o link (WhatsApp, LinkedIn, Discord): 1200×630, captura da própria home.
+const imagemSocial = raizCanonica ? `${raizCanonica}/og/techstore.jpg` : undefined;
 ---
 
 <!doctype html>
@@ -80,7 +86,18 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     {canonical && <link rel="canonical" href={canonical} />}
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="TechStore" />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {imagemSocial && <meta property="og:image" content={imagemSocial} />}
+    {imagemSocial && <meta property="og:image:width" content="1200" />}
+    {imagemSocial && <meta property="og:image:height" content="630" />}
+    <meta property="og:image:alt" content="Home da TechStore: placa de vídeo em blueprint verde sobre fundo grafite." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <Font cssVariable="--font-display" preload />
     <Font cssVariable="--font-mono" />
     {MONO_CSS && <style is:inline set:html={MONO_CSS} />}

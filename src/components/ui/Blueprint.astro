@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url.ts';
 /**
  * Blueprint — desenho técnico original (D6) referenciado por <use> (arquivo em cache, sem inflar o HTML).
  * Cor = currentColor (padrão --green-lo no desenho, --green no ícone); espessura = --bp-traco.
@@ -39,7 +40,7 @@ const [w, h] = icone ? [48, 48] : [400, 300];
   aria-hidden={titulo ? undefined : 'true'}
   focusable="false"
 >
-  <use href={`/art/${nome}.svg#${icone ? 'icone' : 'bp'}`}></use>
+  <use href={url(`/art/${nome}.svg#${icone ? 'icone' : 'bp'}`)}></use>
 </svg>
 
 <style is:global>

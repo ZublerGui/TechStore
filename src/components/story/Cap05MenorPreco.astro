@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url.ts';
 /**
  * Capítulo 05 — Menor preço. Dono: motion. Reaproveita <PriceCompare> de `loja` (src/components/shop).
  * Produto em destaque: a placa de vídeo com mais lojas com preço PIX disponível (empate: menor preço).
@@ -38,8 +39,8 @@ const menor = destaque ? menorPreco(destaque) : null;
         <Price preco={menor} rotulo="Menor preço no PIX" tamanho="lg" class="menor__preco" />
         <PriceCompare produto={destaque} titulo="Preço no PIX por loja" class="menor__tabela" />
         <div class="cluster">
-          <Button href={`/produto/${destaque.slug}/`}>Ver ficha completa</Button>
-          <Button variant="ghost" href="/sobre-os-precos/">Como os preços são consultados</Button>
+          <Button href={url(`/produto/${destaque.slug}/`)}>Ver ficha completa</Button>
+          <Button variant="ghost" href={url('/sobre-os-precos/')}>Como os preços são consultados</Button>
         </div>
       </div>
     ) : (

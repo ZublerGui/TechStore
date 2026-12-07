@@ -2,6 +2,7 @@
 import { CART_KEY, lerItens, serializarItens } from './store.ts';
 import type { ItemCarrinho } from './store.ts';
 import type { MapaCarrinho } from './totais.ts';
+import { url } from '../url.ts';
 
 const EVENTO = 'techstore:cart';
 
@@ -33,7 +34,7 @@ export function aoMudar(fn: () => void): () => void {
 
 let mapa: Promise<MapaCarrinho> | null = null;
 export function carregarMapa(): Promise<MapaCarrinho> {
-  mapa ??= fetch('/carrinho-dados.json')
+  mapa ??= fetch(url('/carrinho-dados.json'))
     .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<MapaCarrinho>; })
     .catch((e) => { mapa = null; throw e; });
   return mapa;

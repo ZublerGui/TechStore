@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url.ts';
 /**
  * /styleguide — interno (noindex). Dono: design.
  * Lê src/styles/tokens.css no build (?raw), lista TODOS os tokens e calcula as razões de contraste WCAG 2.x
@@ -369,7 +370,7 @@ const passos = ['-2', '-1', '0', '1', '2', '3', '4', '5', '6'];
         <Button>Ver ofertas</Button>
         <Button variant="especial">Menor total</Button>
         <Button variant="glass">Comparar</Button>
-        <Button href="/processadores" variant="glass">Link interno</Button>
+        <Button href={url('/processadores')} variant="glass">Link interno</Button>
         <Button href="https://example.com/" externo variant="primario">Ir para a loja</Button>
       </div>
       <div class="cluster">
@@ -381,7 +382,7 @@ const passos = ['-2', '-1', '0', '1', '2', '3', '4', '5', '6'];
         <Button disabled>Desabilitado</Button>
         <Button variant="especial" disabled>Desabilitado</Button>
         <Button variant="glass" disabled>Desabilitado</Button>
-        <Button href="/carrinho" disabled>Link desabilitado</Button>
+        <Button href={url('/carrinho')} disabled>Link desabilitado</Button>
       </div>
     </div>
 
@@ -404,7 +405,7 @@ const passos = ['-2', '-1', '0', '1', '2', '3', '4', '5', '6'];
             <span class="num">2</span>
             <button type="button" class="vidro-ctl sg-vidro-ico" aria-label="Aumentar">+</button>
           </span>
-          <a class="vidro-ctl sg-vidro-link" href="/busca">Buscar</a>
+          <a class="vidro-ctl sg-vidro-link" href={url('/busca')}>Buscar</a>
           <Button tamanho="sm">Primário segue sólido</Button>
         </div>
       </div>

@@ -1,9 +1,14 @@
 // Dono: lead. Teammates pedem mudanças por mensagem.
 import { defineConfig, fontProviders } from 'astro/config';
 
+// Publicação (README, "Como publicar"): o GitHub Pages builda com BASE_PATH=/TechStore; local e túnel ficam na raiz.
+// SITE_URL é o endereço canônico com a subpasta (canonical e og:url/og:image), o mesmo nos dois builds: o GitHub Pages.
+const SITE_URL = process.env.SITE_URL || 'https://zublergui.github.io/TechStore';
+const BASE_PATH = process.env.BASE_PATH || '/';
+
 export default defineConfig({
-  // Ajustar para o domínio real na publicação (usado em canonical/sitemap).
-  site: 'https://example.com',
+  site: SITE_URL,
+  base: BASE_PATH,
   trailingSlash: 'ignore',
   build: { inlineStylesheets: 'auto' },
   // Shiki usa style inline, incompatível com CSP. Não há blocos de código no site.

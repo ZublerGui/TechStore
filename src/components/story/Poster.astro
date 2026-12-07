@@ -3,6 +3,8 @@
  * Poster — <picture> AVIF + WebP com width/height (CLS 0) dos posters renderizados do modelo procedural.
  * Arquivos: public/posters/<base>-<largura>.{avif,webp} (gerados por `npm run build:assets`). Dono: motion.
  */
+import { url } from '../../lib/url.ts';
+
 interface Props {
   base: 'gpu-hero' | 'gpu-explodida' | 'montagem-final';
   alt: string;
@@ -27,7 +29,7 @@ const {
   class: className,
 } = Astro.props;
 
-const srcset = (ext: string) => larguras.map((w) => `/posters/${base}-${w}.${ext} ${w}w`).join(', ');
+const srcset = (ext: string) => larguras.map((w) => `${url(`/posters/${base}-${w}.${ext}`)} ${w}w`).join(', ');
 const maior = larguras[larguras.length - 1];
 ---
 
@@ -35,7 +37,7 @@ const maior = larguras[larguras.length - 1];
   <source type="image/avif" srcset={srcset('avif')} sizes={sizes} />
   <source type="image/webp" srcset={srcset('webp')} sizes={sizes} />
   <img
-    src={`/posters/${base}-${maior}.webp`}
+    src={url(`/posters/${base}-${maior}.webp`)}
     alt={alt}
     width={largura}
     height={altura}

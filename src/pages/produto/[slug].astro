@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url.ts';
 /** L3 — página de produto: specs, tabela das 3 lojas, avisos de compatibilidade. */
 import ShopLayout from '../../components/shop/ShopLayout.astro';
 import PriceCompare from '../../components/shop/PriceCompare.astro';
@@ -30,7 +31,7 @@ const esgotado = !menor && produto.precos.some((p) => p.disponibilidade === 'esg
 >
   <article class="grid-14 prod" aria-labelledby="prod-titulo">
     <nav class="col-full prod__trilha caption" aria-label="Trilha de navegação">
-      <a href="/">Início</a> / <a href={`/${produto.categoria}`}>{ROTULO_CATEGORIA[produto.categoria]}</a>
+      <a href={url('/')}>Início</a> / <a href={url(`/${produto.categoria}`)}>{ROTULO_CATEGORIA[produto.categoria]}</a>
     </nav>
 
     <div class="col-1-9 prod__lado">

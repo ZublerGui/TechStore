@@ -11,6 +11,8 @@
     "dev:stop": "astro dev stop",
     "build": "astro build",
     "preview": "astro preview",
+    "publicar:local": "astro build && node scripts/publicar-local.ts",
+    "servir": "node scripts/servidor.ts",
     "check": "astro check",
     "validate:catalog": "node scripts/validate-catalog.ts",
     "test:unit": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\"",

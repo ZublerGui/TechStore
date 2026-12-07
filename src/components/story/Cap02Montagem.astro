@@ -7,6 +7,7 @@
  * Fallback: poster AVIF do quadro final (estado final, sem pin). A lista de etapas é a alternativa em texto.
  */
 import ativos from '../../three/ativos.gerado.json';
+import { url } from '../../lib/url.ts';
 import Poster from './Poster.astro';
 
 const seq = ativos.sequencia;
@@ -29,7 +30,7 @@ const ETAPAS = [
   id="montagem"
   aria-labelledby="t-montagem"
   data-quadros={seq.quadros}
-  data-base="/sequences/montagem"
+  data-base={url('/sequences/montagem')}
 >
   <div class="montagem__palco" data-palco-montagem>
     <div class="montagem__cabeca grid-14">

@@ -6,6 +6,7 @@ import type { MapaCarrinho } from '../lib/cart/totais.ts';
 import { formatBRL } from '../lib/catalog/preco.ts';
 import { h, icone } from './dom.ts';
 import { botaoRemover, precoDaLinha, stepper } from './cart-render.ts';
+import { url } from '../lib/url.ts';
 
 const plural = (n: number) => (n === 1 ? '1 item' : `${n} itens`);
 
@@ -34,7 +35,7 @@ class CartAdd extends HTMLElement {
     const original = this.dataset.rotulo ??= texto.nodeValue ?? '';
     texto.nodeValue = 'Adicionado ✓';
     if (!this.ver) {
-      this.ver = h('a', { class: 'cart-add__ver', href: '/carrinho', 'data-cart-open': '' }, 'ver carrinho');
+      this.ver = h('a', { class: 'cart-add__ver', href: url('/carrinho'), 'data-cart-open': '' }, 'ver carrinho');
       this.append(this.ver);
     }
     clearTimeout(this.timer);
@@ -117,7 +118,7 @@ class CartDrawer extends HTMLElement {
       lista.append(h('li', { class: 'cart-item cart-item--ico' },
         icone(l.produto.categoria),
         h('div', { class: 'cart-item__corpo' },
-          h('a', { class: 'cart-item__nome', href: `/produto/${l.produto.slug}` }, l.produto.nome),
+          h('a', { class: 'cart-item__nome', href: url(`/produto/${l.produto.slug}`) }, l.produto.nome),
           precoDaLinha(l),
           h('div', { class: 'cart-item__acoes' }, stepper(l, acoes), botaoRemover(l, acoes)),
         ),

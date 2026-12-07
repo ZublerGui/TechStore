@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url.ts';
 /** L5 — busca com índice JSON estático (sem servidor). */
 import ShopLayout from '../components/shop/ShopLayout.astro';
 import Input from '../components/ui/Input.astro';
@@ -13,7 +14,7 @@ import { CATEGORIAS, ROTULO_CATEGORIA } from '../lib/catalog/index.ts';
       <h1 class="bsc__titulo">Buscar peças</h1>
     </header>
     <site-search class="col-2-11 stack">
-      <form method="get" action="/busca" role="search" class="bsc__form">
+      <form method="get" action={url('/busca')} role="search" class="bsc__form">
         <Input type="search" name="q" label="Marca, modelo, chip ou soquete" placeholder="ex.: ryzen 7, B650, 32 GB" autocomplete="off" enterkeyhint="search" />
         <Button type="submit" variant="primario">Buscar</Button>
       </form>
@@ -24,7 +25,7 @@ import { CATEGORIAS, ROTULO_CATEGORIA } from '../lib/catalog/index.ts';
         <p class="bsc__vazio-titulo">Nada encontrado.</p>
         <p>Tente outro termo (a busca ignora acentos e maiúsculas) ou navegue por categoria:</p>
         <ul class="bsc__cats" role="list">
-          {CATEGORIAS.map((c) => <li><a href={`/${c}`}>{ROTULO_CATEGORIA[c]}</a></li>)}
+          {CATEGORIAS.map((c) => <li><a href={url(`/${c}`)}>{ROTULO_CATEGORIA[c]}</a></li>)}
         </ul>
       </div>
       <noscript><p>A busca precisa de JavaScript. Navegue pelas categorias no menu.</p></noscript>

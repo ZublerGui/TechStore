@@ -1,0 +1,51 @@
+# Publica o site no GitHub Pages a cada push na main (https://<usuário>.github.io/<repositório>/).
+# O build usa BASE_PATH=/<repositório>; o site do PC (Tailscale Funnel) continua na raiz.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run validate:catalog
+      - run: npm run test:unit
+      - name: build (base = /<repositório>)
+        env:
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+        run: |
+          export BASE_PATH="/$REPO"
+          export SITE_URL="https://${OWNER,,}.github.io/$REPO"
+          npm run build
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

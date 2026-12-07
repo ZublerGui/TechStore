@@ -4,6 +4,7 @@
  * (loja + "preço consultado em") e ação de adicionar ao carrinho.
  * Os atributos data-* servem à ilha <shop-filters> (filtro/ordenação sem recálculo no cliente).
  */
+import { url } from '../../lib/url.ts';
 import Blueprint from '../ui/Blueprint.astro';
 import Price from '../ui/Price.astro';
 import Badge from '../ui/Badge.astro';
@@ -27,7 +28,7 @@ for (const f of FACETAS[produto.categoria]) {
   if (v !== null) facetas[f.chave] = v;
 }
 const img = produto.imagens[0];
-const href = `/produto/${produto.slug}`;
+const href = url(`/produto/${produto.slug}`);
 const nome = `${produto.marca} ${produto.modelo}`;
 const semPrecoDisponivel = menor === null;
 const esgotado = semPrecoDisponivel && produto.precos.some((p) => p.disponibilidade === 'esgotado');

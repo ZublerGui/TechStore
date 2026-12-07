@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url.ts';
 /**
  * Capítulo 00 — Abertura. Dono: motion.
  * LCP = poster AVIF da GPU (preload no <head> da home, fetchpriority=high). Título com SplitText só no modo
@@ -20,8 +21,8 @@ import Poster from './Poster.astro';
       KaBuM, Terabyte e Pichau. Todo preço vem com a loja, o link e a data da consulta.
     </p>
     <div class="cluster abertura__acoes">
-      <Button href="/placas-de-video/">Ver placas de vídeo</Button>
-      <Button variant="ghost" href="/sobre-os-precos/">Como consultamos os preços</Button>
+      <Button href={url('/placas-de-video/')}>Ver placas de vídeo</Button>
+      <Button variant="ghost" href={url('/sobre-os-precos/')}>Como consultamos os preços</Button>
     </div>
   </div>
 
