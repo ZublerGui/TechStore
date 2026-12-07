@@ -45,11 +45,8 @@ const CAMADAS = [
 
   <ol class="camadas__lista" role="list">
     {
-      CAMADAS.map((c, i) => (
+      CAMADAS.map((c) => (
         <li class="camadas__item" data-revelar>
-          <p class="caption">
-            FIG. 03.{i + 1} — <b>{c.nome.toUpperCase()}</b>
-          </p>
           <h3>{c.nome}</h3>
           <p>{c.texto}</p>
         </li>

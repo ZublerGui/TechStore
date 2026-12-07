@@ -12,7 +12,6 @@ import Poster from './Poster.astro';
 
 <section class="cap cap-00 grid-14" data-capitulo="abertura" id="abertura" aria-labelledby="t-abertura">
   <div class="abertura__texto">
-    <p class="eyebrow">Ficha técnica nº 00 · Peças de PC</p>
     <h1 id="t-abertura" data-split>
       Menor preço no PIX, <span class="keyword">peça por peça.</span>
     </h1>
@@ -32,9 +31,8 @@ import Poster from './Poster.astro';
       base="gpu-hero"
       prioridade
       sizes="(max-width: 48em) 100vw, (max-width: 64em) 80vw, 55vw"
-      alt="Placa de vídeo genérica em vista três-quartos: tampa grafite com três ventoinhas e frisos de luz verde. Modelo ilustrativo, sem marca."
+      alt="Placa de vídeo genérica em vista três-quartos: tampa grafite com três ventoinhas e frisos de luz verde."
     />
-    <figcaption class="caption">FIG. 00 — <b>PLACA DE VÍDEO</b> / MODELO ILUSTRATIVO, SEM MARCA</figcaption>
   </figure>
 
   <p class="chapter-num abertura__num" aria-hidden="true">00</p>
@@ -71,9 +69,19 @@ import Poster from './Poster.astro';
     /* âncora do vidro (vazia): o retângulo que a stage usa para desenhar o shader, atrás da GPU
        (o poster tem fundo transparente, então o vidro aparece em volta dela; o texto fica limpo) */
     .abertura__figura { position: relative; }
+    /* GPU 10% menor que a figura, centralizada */
+    .abertura__figura :global(.poster) {
+      width: 90%;
+      justify-self: center;
+    }
+    /* Moldura: a placa ocupa 12,8–91,5% × 20,9–84,3% do poster (medido no alfa de gpu-hero-1200). Com o poster a
+       90% e centralizado, na figura isso vira 16,5–87,4% × 20,9–84,3%. O painel visível deve cobrir essa área com
+       ~2,5% de folga de cada lado (3,7% na vertical = a mesma folga em px): 14–89,9% × 17,2–88%.
+       O shader (glass.ts) desenha a caixa com ~68,7% do retângulo da âncora (meia-aresta 0,40 × projeção 2/2,33;
+       a sobra é para a inclinação), então a âncora é esse painel ampliado por 1/0,687 em volta do centro. */
     .abertura__vidro {
       position: absolute;
-      inset: 6% 16% 12% 6%;
+      inset: 1.1% -7.2% -4.1% -3.3%;
       pointer-events: none;
     }
 
@@ -85,7 +93,6 @@ import Poster from './Poster.astro';
         grid-column: 8 / 17;
         margin-inline-end: calc(-1 * var(--space-l));
       }
-      .abertura__figura figcaption { padding-inline-start: 18%; }
       .abertura__num {
         grid-row: 1;
         grid-column: 1 / -1;

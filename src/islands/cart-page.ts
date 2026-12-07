@@ -33,7 +33,6 @@ class CartPage extends HTMLElement {
     this.setAttribute('aria-busy', String(!this.mapa && !this.erro && itens.length > 0));
     if (itens.length === 0) {
       this.replaceChildren(h('div', { class: 'cp-vazio crop-marks' },
-        h('p', { class: 'caption cp-vazio__fig' }, 'FIG. 00.00 — 0 ITENS'),
         h('p', { class: 'cp-vazio__titulo' }, 'Seu carrinho está vazio.'),
         h('p', { class: 'cp-vazio__dica' }, 'Adicione peças nas listagens para comparar o total nas três lojas e checar a compatibilidade.'),
         h('a', { class: 'btn btn--primario btn--md', href: url('/processadores') }, h('span', { class: 'btn__label' }, 'Ver processadores')),

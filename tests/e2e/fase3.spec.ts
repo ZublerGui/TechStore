@@ -297,16 +297,3 @@ test('pin sticky de verdade: o palco fica travado no topo durante o percurso e a
     expect(solto, `${info!.id}: a seção terminou e saiu da tela`).toBe(true);
   }
 });
-
-test('legenda FIG. 01 mantém margem das bordas de 600 a 1440 px (modo completo)', async ({ page }) => {
-  for (const w of [600, 650, 768, 1024, 1440]) {
-    await page.setViewportSize({ width: w, height: 900 });
-    await page.goto('/');
-    await page.waitForLoadState('networkidle');
-    await expect(page.locator('html')).toHaveAttribute('data-motion', 'completo');
-    const r = await page.evaluate(() => { const e = document.querySelector('.explosao__legenda'); if (!e) return null; const b = e.getBoundingClientRect(); return { l: b.left, r: innerWidth - b.right }; });
-    expect(r, `legenda existe em ${w}`).not.toBeNull();
-    expect(r!.l, `margem esquerda em ${w}`).toBeGreaterThanOrEqual(16);
-    expect(r!.r, `margem direita em ${w}`).toBeGreaterThanOrEqual(16);
-  }
-});

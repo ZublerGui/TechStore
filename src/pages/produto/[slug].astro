@@ -51,7 +51,6 @@ const esgotado = !menor && produto.precos.some((p) => p.disponibilidade === 'esg
 
     <figure class="prod__arte">
       <Blueprint src={img?.src} categoria={produto.categoria} titulo={img?.alt ?? nome} />
-      <figcaption class="caption prod__fig">FIG. 01 — {ROTULO_CATEGORIA[produto.categoria]} / vista técnica</figcaption>
     </figure>
 
     <section class="col-full prod__sec" aria-labelledby="precos-titulo">
@@ -104,7 +103,6 @@ const esgotado = !menor && produto.precos.some((p) => p.disponibilidade === 'esg
     .prod__titulo { text-wrap: balance; }
     .prod__arte { margin: 0; grid-column: 1 / -1; color: var(--green-lo); background: var(--bg-1); border-block: var(--hairline) solid var(--line-strong); }
     .prod__arte :global(.bp) { display: block; width: 100%; height: auto; max-height: 24rem; }
-    .prod__fig { padding: var(--space-2xs) var(--page-pad); color: var(--text-muted); border-block-start: var(--hairline) solid var(--line); }
     .prod__compra :global(cart-add) { display: block; margin-block-start: var(--space-s); }
     /* "preço consultado em ..." pode quebrar em 2 linhas com a mono de reserva (ex.: Android, sem Courier New) e em 1 com a Martian Mono: reserva 2 linhas em tela estreita (evita CLS no swap da fonte) */
     @media (max-width: 30em) { .prod__compra :global(.price__meta) { min-block-size: 2lh; } }

@@ -17,10 +17,8 @@ interface Props {
   produto: Produto;
   /** Posição do produto em cada ordenação (para a ilha reordenar sem lógica). */
   ranks: { 'menor-preco': number; 'maior-preco': number; nome: number };
-  /** Legenda de figura, ex. '04.07' (capítulo da categoria . posição no catálogo). */
-  fig?: string;
 }
-const { produto, ranks, fig } = Astro.props;
+const { produto, ranks } = Astro.props;
 const menor = menorPreco(produto);
 const facetas: Record<string, string> = {};
 for (const f of FACETAS[produto.categoria]) {
@@ -48,7 +46,6 @@ const esgotado = semPrecoDisponivel && produto.precos.some((p) => p.disponibilid
       <a class="pcard__arte" href={href} tabindex="-1" aria-hidden="true">
         <Blueprint src={img?.src} categoria={produto.categoria} />
       </a>
-      {fig && <p class="pcard__legenda caption" aria-hidden="true">FIG. {fig}</p>}
     </div>
     <div class="pcard__info">
       <p class="caption">{produto.marca}</p>
@@ -96,7 +93,6 @@ const esgotado = semPrecoDisponivel && produto.precos.some((p) => p.disponibilid
     .pcard__fig { background: var(--bg-1); border-block-end: var(--hairline) solid var(--line); color: var(--green-lo); }
     .pcard__arte { display: block; aspect-ratio: 16 / 9; overflow: hidden; }
     .pcard__arte :global(.bp) { display: block; width: 100%; height: 100%; }
-    .pcard__legenda { padding: var(--space-3xs) var(--space-s); color: var(--text-muted); border-block-start: var(--hairline) solid var(--line); }
     .pcard__info {
       display: grid;
       align-content: start;
@@ -120,7 +116,6 @@ const esgotado = semPrecoDisponivel && produto.precos.some((p) => p.disponibilid
       .pcard__corpo { grid-template-columns: 6.5rem 1fr; grid-template-rows: auto auto; }
       .pcard__fig { grid-row: 1 / 3; border-block-end: 0; border-inline-end: var(--hairline) solid var(--line); }
       .pcard__arte { aspect-ratio: 1; }
-      .pcard__legenda { display: none; }
       .pcard__info { padding: var(--space-xs); }
       .pcard__specs { display: none; }
       .pcard__acoes { grid-column: 2; padding: 0 var(--space-xs) var(--space-xs); }

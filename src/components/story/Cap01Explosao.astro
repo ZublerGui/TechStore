@@ -36,12 +36,12 @@ const PECAS = [
       </div>
     </div>
 
-    <figure class="explosao__figura" aria-labelledby="fig-explosao">
+    <figure class="explosao__figura" aria-label="Vista explodida da placa de vídeo">
       <Poster
         base="gpu-explodida"
         class="explosao__poster"
         sizes="(max-width: 48em) 100vw, 70vw"
-        alt="Vista explodida da placa de vídeo ilustrativa: ventoinhas, tampa, dissipador, heatpipes, núcleo e memórias, placa de circuito, backplate e suporte de I/O separados em camadas."
+        alt="Vista explodida da placa de vídeo: ventoinhas, tampa, dissipador, heatpipes, núcleo e memórias, placa de circuito, backplate e suporte de I/O separados em camadas."
       />
       <ol class="explosao__etiquetas" aria-label="Peças da placa de vídeo, da frente para trás">
         {
@@ -58,9 +58,6 @@ const PECAS = [
           ))
         }
       </ol>
-      <figcaption id="fig-explosao" class="caption explosao__legenda">
-        FIG. 01 — <b>VISTA EXPLODIDA</b> / 10 PARTES NOMEADAS · MODELO PROCEDURAL, SEM MARCA
-      </figcaption>
     </figure>
   </div>
 </section>
@@ -196,12 +193,6 @@ const PECAS = [
       background: var(--glass-tint-solid);
       padding: 0.1rem 0.35rem;
       border-radius: var(--radius-xs);
-    }
-    .cap-01.is-palco .explosao__legenda {
-      position: absolute;
-      /* margem dos dois lados: se quebrar em 2 linhas (600 px), a 2ª não encosta na borda da janela */
-      inset: auto var(--page-pad) var(--space-m) var(--page-pad);
-      text-align: end;
     }
 
     /* Janela estreita com mouse (600–799 px, modo completo): GPU no meio (a stage recua a câmera) e as

@@ -11,7 +11,6 @@ import { url } from '../../lib/url.ts';
 import Poster from './Poster.astro';
 
 const seq = ativos.sequencia;
-const pesoMB = (b: number) => (b / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 
 const ETAPAS = [
   'Gabinete vazio: o chassi se desenha em linhas.',
@@ -58,10 +57,6 @@ const ETAPAS = [
           <span class="caption" data-preloader-texto>Carregando quadros: 0%</span>
         </div>
       </div>
-      <figcaption class="caption">
-        {`FIG. 02 — `}<b>MONTAGEM</b>
-        {` / ${seq.quadros} QUADROS · ${seq.d.largura}×${seq.d.altura} (DESKTOP), ${seq.m.largura}×${seq.m.altura} (TELAS MENORES) · ATÉ ${pesoMB(seq.d.bytes.avif)} MB EM AVIF`}
-      </figcaption>
     </figure>
   </div>
 </section>

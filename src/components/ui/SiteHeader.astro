@@ -33,7 +33,6 @@ const caminho = semBase(Astro.url.pathname).replace(/\/$/, '');
         />
       </svg>
       <span class="brand__name">Tech<span class="brand__accent">Store</span></span>
-      <span class="brand__tag" aria-hidden="true">DATASHEET / PEÇAS DE PC</span>
     </a>
 
     <nav class="cat-nav" aria-label="Categorias">
@@ -105,18 +104,6 @@ const caminho = semBase(Astro.url.pathname).replace(/\/$/, '');
       line-height: 1;
     }
     .brand__accent { color: var(--green); font-weight: 300; }
-    .brand__tag {
-      display: none;
-      font-family: var(--font-mono);
-      font-size: var(--step--2);
-      font-stretch: var(--wdth-mono-narrow);
-      letter-spacing: var(--tracking-caps);
-      color: var(--text-muted);
-      padding-inline-start: 0.6rem;
-      border-inline-start: 1px solid var(--line);
-      line-height: 1.2;
-      max-width: 9rem;
-    }
     .brand:hover .brand__mark { color: var(--green-hi); }
 
     /* Nav de categorias */
@@ -209,9 +196,6 @@ const caminho = semBase(Astro.url.pathname).replace(/\/$/, '');
       .cat-nav__list > li { scroll-snap-align: start; }
       .cat-nav__link { padding-block: 0.6rem; }
       .cat-nav__link::after { inset-block-end: 0.3rem; }
-    }
-    @media (min-width: 100em), (min-width: 48em) and (max-width: 79.99em) {
-      .brand__tag { display: block; }
     }
     @media (max-width: 30em) {
       .hdr-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
