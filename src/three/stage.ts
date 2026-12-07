@@ -125,6 +125,7 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
   interface Callout {
     el: HTMLElement;
     parte: ParteRig;
+    seta: HTMLElement | null;
     ponto: HTMLElement | null;
     linha: HTMLElement | null;
     card: HTMLElement | null;
@@ -137,7 +138,7 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
   const etiquetas: Callout[] = o.etiquetas.flatMap((el) => {
     const parte = rig.partes.find((p) => p.nome === el.dataset['parte']);
     if (!parte) return [];
-    return [{ el, parte, ponto: el.querySelector<HTMLElement>('.etiqueta__ponto'), linha: el.querySelector<HTMLElement>('.etiqueta__linha'), card: el.querySelector<HTMLElement>('[data-etiqueta-card]'), lx: 0, ly: 0, ax: 0, ay: 0 }];
+    return [{ el, parte, seta: el.querySelector<HTMLElement>('.etiqueta__seta'), ponto: el.querySelector<HTMLElement>('.etiqueta__ponto'), linha: el.querySelector<HTMLElement>('.etiqueta__linha'), card: el.querySelector<HTMLElement>('[data-etiqueta-card]'), lx: 0, ly: 0, ax: 0, ay: 0 }];
   });
   let geometriaSuja = true;
   // um só critério de "estreito" para enquadrar e distribuir (o mesmo do CSS): ver MQ_PALCO_ESTREITO
@@ -319,12 +320,28 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
       const ddy = py - e.ay;
       const len = Math.hypot(ddx, ddy);
       const ang = Math.atan2(ddy, ddx);
-      if (e.ponto) e.ponto.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) rotate(${ang.toFixed(4)}rad)`;
-      if (e.linha) {
-        e.linha.style.transform = `translate3d(${e.ax.toFixed(1)}px, ${e.ay.toFixed(1)}px, 0) rotate(${ang.toFixed(4)}rad) scaleX(${Math.max(0, len - 8).toFixed(1)})`;
-      }
+      // um só elemento girado na borda do card; a linha estica até perto da peça e a ponta vai para o fim dela
+      if (e.seta) e.seta.style.transform = `translate3d(${e.ax.toFixed(1)}px, ${e.ay.toFixed(1)}px, 0) rotate(${ang.toFixed(4)}rad)`;
+      if (e.linha) e.linha.style.transform = `scaleX(${Math.max(0, len - 8).toFixed(1)})`;
+      if (e.ponto) e.ponto.style.transform = `translateX(${len.toFixed(1)}px)`;
     }
     return true;
+  };
+
+  /**
+   * A GPU da abertura (poster) inclina junto com a moldura de vidro: os mesmos ângulos do shader (glass.ts:
+   * M = rotY(a)·rotX(b), a caixa gira por M⁻¹), convertidos para o CSS (y para baixo: rotX troca de sinal),
+   * e a mesma perspectiva (câmera a 2,4 com distância focal 2,0 × a altura da âncora).
+   */
+  const posterAbertura = o.abertura.querySelector<HTMLElement>('.abertura__figura .poster');
+  const inclinarPoster = (r: DOMRect, tempo: number) => {
+    if (!posterAbertura) return;
+    const a = 0.22 * inclina.x + 0.06 * Math.sin(tempo * 0.35);
+    const b = -0.18 * inclina.y + 0.05 * Math.cos(tempo * 0.27);
+    posterAbertura.style.transform = `perspective(${(2 * r.height).toFixed(0)}px) rotateX(${b.toFixed(4)}rad) rotateY(${(-a).toFixed(4)}rad)`;
+  };
+  const soltarPoster = () => {
+    if (posterAbertura) posterAbertura.style.removeProperty('transform');
   };
 
   /** Shader do vidro (≤ 30 fps) + composição na posição atual (todo quadro em que algo mudou). */
@@ -332,7 +349,9 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     if (r.bottom < 0 || r.top > h) return false;
     if (shader) {
       inclina.lerp(alvoInclina, 0.08);
-      vidro.renderizar(renderer, r.width, r.height, renderer.getPixelRatio(), (agora - t0) / 1000, inclina);
+      const tempo = (agora - t0) / 1000;
+      vidro.renderizar(renderer, r.width, r.height, renderer.getPixelRatio(), tempo, inclina);
+      inclinarPoster(r, tempo);
     }
     vidro.compor(renderer, { x: r.left, y: r.top, w: r.width, h: r.height }, w, h);
     return true;
@@ -418,6 +437,7 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     for (const et of etiquetas) et.el.style.removeProperty('opacity');
     o.explosao.classList.remove('is-3d');
     o.abertura.classList.remove('is-3d');
+    soltarPoster();
     o.canvas.classList.remove('is-ativo');
     o.aoPerderContexto?.();
   };
@@ -456,6 +476,7 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
       else {
         parar();
         renderer.clear();
+        soltarPoster();
       }
     },
     destruir() {
@@ -469,6 +490,7 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
       for (const e of etiquetas) e.el.style.removeProperty('opacity');
       o.explosao.classList.remove('is-3d');
       o.abertura.classList.remove('is-3d');
+      soltarPoster();
       o.canvas.classList.remove('is-ativo');
       vidro.descartar();
       limparLuz();

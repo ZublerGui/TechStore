@@ -106,12 +106,14 @@ test.describe('home completa', () => {
     await page.waitForTimeout(3800);
     const is3d = await page.locator('[data-capitulo="explosao"].is-3d').count();
     test.skip(!is3d, 'sem WebGL2 de GPU neste projeto: as linhas só existem com a stage 3D (cobre-se no chromium-gpu)');
-    const segs = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-capitulo="explosao"] .etiqueta__linha')].map((l) => {
-      const t = l.style.transform; l.style.transform = 'none';
-      const r = l.getBoundingClientRect(); l.style.transform = t;
-      const m = new DOMMatrix(getComputedStyle(l).transform);
-      const x0 = r.left + m.e, y0 = r.top + r.height / 2 + m.f;
-      return { x0, y0, x1: x0 + m.a, y1: y0 + m.b, vis: parseFloat(getComputedStyle(l.closest('.etiqueta')!).opacity) };
+    // seta = elemento girado (translate + rotate) na borda do card; a linha filha estica com scaleX
+    const segs = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-capitulo="explosao"] .etiqueta__seta')].map((sEl) => {
+      const li = sEl.closest('.etiqueta') as HTMLElement;
+      const r = li.getBoundingClientRect();
+      const m = new DOMMatrix(getComputedStyle(sEl).transform);
+      const len = new DOMMatrix(getComputedStyle(sEl.querySelector('.etiqueta__linha')!).transform).a;
+      const x0 = r.left + m.e, y0 = r.top + m.f;
+      return { x0, y0, x1: x0 + m.a * len, y1: y0 + m.b * len, vis: parseFloat(getComputedStyle(li).opacity) };
     }).filter((s) => s.vis > 0.5));
     expect(segs.length, 'as 8 linhas aparecem na explosão completa').toBe(8);
     const cruza = (a: typeof segs[0], b: typeof segs[0]) => {

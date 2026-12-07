@@ -27,7 +27,7 @@ test('reduced-motion: lite, estado final, sem pin e sem 3D', async ({ browser })
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'lite');
   expect(await page.locator('html').getAttribute('data-motion-motivos')).toContain('reduzir-movimento');
   expect(pesados(u), pesados(u).join('\n')).toEqual([]);
-  expect(await page.locator('section[data-pin="sticky"]').count(), 'sem pin').toBe(0);
+  expect(await page.locator('section.is-palco').count(), 'sem pin').toBe(0);
   expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)).toBe(0);
   await ctx.close();
 });

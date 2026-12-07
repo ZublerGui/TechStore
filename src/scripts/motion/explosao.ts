@@ -13,14 +13,14 @@ import type { Stage } from '../../three/stage.ts';
 import { url } from '../../lib/url.ts';
 
 /** Duração da explosão (s). */
-const DURACAO_S = 2.6;
+const DURACAO_S = 2.2;
 
 let stage: Stage | null = null;
 let carregando: Promise<Stage | null> | null = null;
 let progresso = 0;
 let habilitado = true;
 let pode3D: boolean | null = null;
-/** Desfaz o pin do capítulo 01 quando o 3D falha (carga, shader ou contexto perdido). */
+/** Desfaz o palco do capítulo 01 quando o 3D falha (carga, shader ou contexto perdido). */
 let aoFalhar: (() => void) | null = null;
 
 function falhou(motivo: unknown): void {
@@ -83,7 +83,7 @@ function carregarStage(mobile: boolean): Promise<Stage | null> {
       stage = s;
       s.definirExplosao(progresso);
       s.definirHabilitado(habilitado);
-      // sem ScrollTrigger.refresh(): a stage não muda alturas (o layout do palco já foi aplicado com o pin)
+      // sem ScrollTrigger.refresh(): a stage não muda alturas (o layout do palco já foi aplicado antes)
       return s;
     })
     .catch((e: unknown) => {
@@ -107,15 +107,14 @@ export function explosao(_c: Condicoes, estatico: boolean, forcado: boolean): ((
 
   habilitado = !estatico;
   stage?.definirHabilitado(habilitado);
-  if (estatico) return; // estado final: poster da vista explodida + lista; sem pin
+  if (estatico) return; // estado final: poster da vista explodida + lista; sem palco
 
-  // Sem WebGL2 (ou só por software, sem ?motion=completo): fica o poster, sem pin e sem baixar o three.
+  // Sem WebGL2 (ou só por software, sem ?motion=completo): fica o poster, sem palco e sem baixar o three.
   pode3D ??= forcado || temWebGL2();
   if (!pode3D) return;
 
-  // Layout final do palco ANTES do pin medir (ver Cap01Explosao.astro): a stage chegar depois não muda alturas.
+  // Layout final do palco ANTES do ScrollTrigger medir (ver Cap01Explosao.astro): a stage chegar depois não muda alturas.
   secao.classList.add('is-palco');
-  secao.dataset['pin'] = 'sticky';
   // Enquanto a stage carrega, as etiquetas (texto) ficam visíveis ao lado do poster, na faixa abaixo do
   // título. Depois a stage remede a faixa sozinha (resize com debounce, cabeçalho).
   const mqEstreita = matchMedia(MQ_PALCO_ESTREITO);
@@ -126,7 +125,7 @@ export function explosao(_c: Condicoes, estatico: boolean, forcado: boolean): ((
   remedirSemStage = faixaSemStage;
 
   // Animação por tempo (a stage desenha sob demanda a cada atualização). Começa quando o palco chega perto do
-  // topo (35% da tela) e fecha ao voltar para cima dele. "pin" = position: sticky no CSS (.is-palco).
+  // topo (45% da tela) e fecha ao voltar para cima dele. Sem trava no scroll: o palco rola com a página.
   const proxy = { p: progresso };
   const tween = gsap.to(proxy, {
     p: 1,
@@ -140,7 +139,7 @@ export function explosao(_c: Condicoes, estatico: boolean, forcado: boolean): ((
   });
   const gatilho = ScrollTrigger.create({
     trigger: secao,
-    start: 'top 35%',
+    start: 'top 45%',
     end: 'bottom top',
     onRefresh: faixaSemStage,
     onEnter: () => void tween.play(),
@@ -150,12 +149,11 @@ export function explosao(_c: Condicoes, estatico: boolean, forcado: boolean): ((
   // carregou já com o capítulo passado (âncora, reload no meio da página): mostra explodida
   if (gatilho.progress > 0 || gatilho.isActive) tween.progress(1);
 
-  // Falha do 3D (carga, shader, contexto perdido): sem pin e com o poster da vista explodida (estado final)
+  // Falha do 3D (carga, shader, contexto perdido): sem palco e com o poster da vista explodida (estado final)
   const desfazer = () => {
     gatilho.kill();
     tween.kill();
     secao.classList.remove('is-palco');
-    delete secao.dataset['pin'];
     ScrollTrigger.refresh();
   };
   aoFalhar = desfazer;
@@ -168,6 +166,5 @@ export function explosao(_c: Condicoes, estatico: boolean, forcado: boolean): ((
     gatilho.kill();
     tween.kill();
     secao.classList.remove('is-palco');
-    delete secao.dataset['pin'];
   };
 }

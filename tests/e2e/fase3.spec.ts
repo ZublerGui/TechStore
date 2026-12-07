@@ -7,7 +7,8 @@ const JANELAS = [[1024, 700], [1280, 720], [1366, 768], [1600, 900]] as const;
 const temGL = (page: Page) => page.evaluate(() => {
   try { const g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); if (!g) return false; const e = g.getExtension('WEBGL_debug_renderer_info'); const r = e ? String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ''; return !/swiftshader|llvmpipe|software/i.test(r); } catch { return false; }
 });
-const pins = (page: Page) => page.locator('section[data-pin="sticky"]').count();
+// "palco" = capítulo 01 em modo 3D (.is-palco). Desde 07/12/2026 não há trava (sticky) no scroll.
+const pins = (page: Page) => page.locator('section.is-palco').count();
 const modo = (page: Page) => page.locator('html').getAttribute('data-motion');
 
 for (const [w, h] of JANELAS) {
@@ -16,7 +17,7 @@ for (const [w, h] of JANELAS) {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
     await expect(page.locator('html')).toHaveAttribute('data-motion', 'completo');
-    // a montagem saiu (07/12/2026): o único palco sticky é o da explosão, que só existe com WebGL
+    // a montagem saiu (07/12/2026): o único palco é o da explosão, que só existe com WebGL
     if (await temGL(page)) {
       await expect(page.locator('[data-capitulo="explosao"]')).toHaveClass(/is-3d/, { timeout: 15_000 });
       expect(await pins(page), 'pin da explosão').toBe(1);
@@ -192,7 +193,7 @@ test.describe('regra de modo lite por largura e ponteiro', () => {
       const motivos = (await page.locator('html').getAttribute('data-motion-motivos')) ?? '';
       if (esperado === 'lite') expect(motivos).toContain('estreito');
       else expect(motivos).not.toContain('estreito');
-      const pinsN = await page.locator('section[data-pin="sticky"]').count();
+      const pinsN = await page.locator('section.is-palco').count();
       if (esperado === 'lite') expect(pinsN, 'lite sem pin').toBe(0);
       else expect(pinsN, 'completo com pin').toBeGreaterThanOrEqual(1);
     });
@@ -205,7 +206,7 @@ test.describe('regra de modo lite por largura e ponteiro', () => {
     await page.waitForLoadState('networkidle');
     await expect(page.locator('html')).toHaveAttribute('data-motion', 'lite');
     expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches || matchMedia('(hover: none)').matches)).toBe(true);
-    expect(await page.locator('section[data-pin="sticky"]').count()).toBe(0);
+    expect(await page.locator('section.is-palco').count()).toBe(0);
     await ctx.close();
   });
 
@@ -222,7 +223,7 @@ test.describe('regra de modo lite por largura e ponteiro', () => {
       await page.setViewportSize({ width: w, height: 800 });
       await expect(page.locator('html'), `modo em ${w}px`).toHaveAttribute('data-motion', esperado, { timeout: 8000 });
       await page.waitForTimeout(400);
-      const pinsN = await page.locator('section[data-pin="sticky"]').count();
+      const pinsN = await page.locator('section.is-palco').count();
       if (esperado === 'lite') expect(pinsN, `sem pin em ${w}px`).toBe(0);
       else expect(pinsN, `com pin em ${w}px`).toBeGreaterThanOrEqual(1);
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -260,42 +261,25 @@ test('header: cada botão com a própria borda 1 px opaca; borda 1 px opaca e �
   }
 });
 
-test('pin sticky de verdade: o palco fica travado no topo durante o percurso e a seção solta no fim', async ({ page }) => {
+test('sem trava no scroll: o palco da explosão rola junto com a página', async ({ page }) => {
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'completo');
-  const secoes = await page.locator('section[data-pin="sticky"]').count();
-  expect(secoes).toBeGreaterThanOrEqual(1);
-  for (let i = 0; i < secoes; i++) {
-    const info = await page.evaluate((idx) => {
-      const sec = document.querySelectorAll<HTMLElement>('section[data-pin="sticky"]')[idx]!;
-      const sticky = [...sec.querySelectorAll<HTMLElement>('*')].find((e) => getComputedStyle(e).position === 'sticky');
-      if (!sticky) return null;
-      const top = parseFloat(getComputedStyle(sticky).top) || 0;
-      return { y0: sec.getBoundingClientRect().top + scrollY, h: sec.offsetHeight, top, id: sec.dataset.capitulo ?? String(idx) };
-    }, i);
-    expect(info, `seção ${i} tem um filho position: sticky`).not.toBeNull();
-    expect(info!.h, `seção ${info!.id} é mais alta que a viewport (há percurso)`).toBeGreaterThan(768 * 1.5);
-    for (const f of [0.15, 0.5, 0.85]) {
-      const alvo = info!.y0 + (info!.h - 768) * f;
-      await page.evaluate((y) => scrollTo(0, y), alvo);
-      await page.waitForTimeout(250);
-      const topo = await page.evaluate((idx) => {
-        const sec = document.querySelectorAll<HTMLElement>('section[data-pin="sticky"]')[idx]!;
-        const sticky = [...sec.querySelectorAll<HTMLElement>('*')].find((e) => getComputedStyle(e).position === 'sticky')!;
-        return sticky.getBoundingClientRect().top;
-      }, i);
-      expect(Math.abs(topo - info!.top), `${info!.id}: palco travado em ${Math.round(f * 100)}% do percurso (top=${topo.toFixed(1)}, esperado ${info!.top})`).toBeLessThanOrEqual(2);
-    }
-    // depois do fim da seção, o palco acompanha a rolagem (solta)
-    await page.evaluate((y) => scrollTo(0, y), info!.y0 + info!.h + 200);
-    await page.waitForTimeout(250);
-    const solto = await page.evaluate((idx) => {
-      const sec = document.querySelectorAll<HTMLElement>('section[data-pin="sticky"]')[idx]!;
-      return sec.getBoundingClientRect().bottom < 0;
-    }, i);
-    expect(solto, `${info!.id}: a seção terminou e saiu da tela`).toBe(true);
-  }
+  test.skip(!(await pins(page)), 'sem WebGL2: sem palco 3D');
+  const info = await page.evaluate(() => {
+    const sec = document.querySelector<HTMLElement>('section.is-palco')!;
+    const sticky = [...sec.querySelectorAll<HTMLElement>('*')].some((e) => getComputedStyle(e).position === 'sticky');
+    return { y0: sec.getBoundingClientRect().top + scrollY, h: sec.offsetHeight, sticky };
+  });
+  expect(info.sticky, 'nenhum filho position: sticky').toBe(false);
+  expect(info.h, 'uma tela de altura, sem percurso extra').toBeLessThanOrEqual(768 + 2);
+  await page.evaluate((y) => scrollTo(0, y), info.y0);
+  await page.waitForTimeout(250);
+  const t0 = await page.evaluate(() => document.querySelector('[data-palco]')!.getBoundingClientRect().top);
+  await page.evaluate(() => scrollBy(0, 300));
+  await page.waitForTimeout(250);
+  const t1 = await page.evaluate(() => document.querySelector('[data-palco]')!.getBoundingClientRect().top);
+  expect(Math.round(t0 - t1), 'o palco subiu junto com a rolagem').toBe(300);
 });

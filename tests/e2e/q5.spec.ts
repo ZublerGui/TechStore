@@ -105,7 +105,7 @@ test.describe('3D desligado', () => {
       expect(await page.locator('html').getAttribute('data-motion-motivos')).toContain(motivo);
       expect(pesados(urls), pesados(urls).join('\n')).toEqual([]);
       await expect(page.locator('.story-canvas.is-ativo')).toHaveCount(0);
-      expect(await page.locator('section[data-pin="sticky"]').count(), 'sem pin').toBe(0);
+      expect(await page.locator('section.is-palco').count(), 'sem pin').toBe(0);
       await expect(page.locator('[data-capitulo="explosao"] img, [data-capitulo="explosao"] picture').first()).toBeAttached();
       await expect(page.locator('h1')).toBeVisible();
       // alternativa em texto dos canvases aria-hidden
@@ -160,7 +160,7 @@ test.describe('fallbacks do 3D (M6)', () => {
     await page.waitForTimeout(800);
     await expect(page.locator('[data-capitulo="explosao"]')).not.toHaveClass(/is-3d/);
     await expect(page.locator('.story-canvas.is-ativo')).toHaveCount(0);
-    expect(await page.locator('[data-capitulo="explosao"][data-pin="sticky"]').count(), 'sem pin da explosão').toBe(0);
+    expect(await page.locator('[data-capitulo="explosao"].is-palco').count(), 'sem pin da explosão').toBe(0);
     await expect(page.locator('h1')).toBeVisible();
     expect(urls.filter((p) => /gpu\.glb/.test(p)), 'sem glb').toEqual([]);
     expect(erros).toEqual([]);
@@ -177,7 +177,7 @@ test.describe('fallbacks do 3D (M6)', () => {
       gl.getExtension('WEBGL_lose_context')!.loseContext();
     });
     await expect(page.locator('[data-capitulo="explosao"]')).not.toHaveClass(/is-3d/, { timeout: 8000 });
-    await expect.poll(() => page.locator('[data-capitulo="explosao"][data-pin="sticky"]').count()).toBe(0);
+    await expect.poll(() => page.locator('[data-capitulo="explosao"].is-palco').count()).toBe(0);
     await expect(page.locator('h1')).toBeVisible();
   });
 });
