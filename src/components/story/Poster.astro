@@ -6,7 +6,7 @@
 import { url } from '../../lib/url.ts';
 
 interface Props {
-  base: 'gpu-hero' | 'gpu-explodida' | 'montagem-final';
+  base: 'gpu-hero' | 'gpu-explodida';
   alt: string;
   /** Larguras geradas, da menor para a maior. */
   larguras?: readonly number[];
@@ -21,9 +21,9 @@ interface Props {
 const {
   base,
   alt,
-  larguras = base === 'montagem-final' ? [640, 1280] : [640, 1200],
-  largura = base === 'montagem-final' ? 1280 : 1200,
-  altura = base === 'montagem-final' ? 720 : 900,
+  larguras = [640, 1200],
+  largura = 1200,
+  altura = 900,
   sizes = '(max-width: 48em) 100vw, 60vw',
   prioridade = false,
   class: className,

@@ -50,7 +50,6 @@ import { CATEGORIAS, ROTULO_CATEGORIA } from '../../lib/catalog/index.ts';
     />
   </figure>
 
-  <p class="chapter-num abertura__num" aria-hidden="true">00</p>
 </section>
 
 <style>
@@ -114,10 +113,6 @@ import { CATEGORIAS, ROTULO_CATEGORIA } from '../../lib/catalog/index.ts';
       display: grid;
       gap: var(--space-2xs);
     }
-    .abertura__num {
-      grid-row: 3;
-      justify-self: end;
-    }
     /* âncora do vidro (vazia): o retângulo que a stage usa para desenhar o shader, atrás da GPU
        (o poster tem fundo transparente, então o vidro aparece em volta dela; o texto fica limpo) */
     .abertura__figura { position: relative; }
@@ -139,19 +134,12 @@ import { CATEGORIAS, ROTULO_CATEGORIA } from '../../lib/catalog/index.ts';
 
     @media (min-width: 64em) {
       .cap-00 { min-height: calc(100svh - var(--header-h)); }
-      .abertura__texto { grid-column: 3 / 10; }
+      /* uma coluna mais à esquerda que antes: o texto termina antes da moldura de vidro, com folga */
+      .abertura__texto { grid-column: 2 / 9; padding-inline-end: var(--space-m); }
       .abertura__figura {
         grid-row: 1;
         grid-column: 8 / 17;
         margin-inline-end: calc(-1 * var(--space-l));
-      }
-      .abertura__num {
-        grid-row: 1;
-        grid-column: 1 / -1;
-        align-self: end;
-        justify-self: start;
-        margin-block-end: calc(-0.42em);
-        opacity: 0.8;
       }
     }
   }

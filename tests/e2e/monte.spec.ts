@@ -12,11 +12,12 @@ test('home: busca principal no topo leva à página de busca com o termo', async
   await expect(page).toHaveURL(/\/busca\/?\?q=ryzen/);
 });
 
-test('home: só abertura, explosão, montagem e promoções; sem brilho de fundo', async ({ page }) => {
+test('home: só abertura, explosão e promoções; sem brilho de fundo nem números de capítulo', async ({ page }) => {
   await page.goto('/');
   const caps = await page.locator('[data-capitulo]').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset['capitulo']));
-  expect(caps).toEqual(['abertura', 'explosao', 'montagem', 'promocoes']);
-  await expect(page.locator('[data-story-brilho], .story-brilho')).toHaveCount(0);
+  expect(caps).toEqual(['abertura', 'explosao', 'promocoes']);
+  await expect(page.locator('[data-story-brilho], .story-brilho, .barra-leitura')).toHaveCount(0);
+  await expect(page.locator('main .chapter-num')).toHaveCount(0);
   // promoções: cada card tem o menor preço com loja e data, e a economia
   const cards = page.locator('#promocoes .pcard');
   expect(await cards.count()).toBeGreaterThan(0);

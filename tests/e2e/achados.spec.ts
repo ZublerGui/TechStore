@@ -125,21 +125,4 @@ test.describe('home completa', () => {
     expect(pares, `linhas que se cruzam: ${pares.join(', ')}`).toEqual([]);
   });
 
-  test('resize durante o carregamento da sequência do cap. 02: só um passo com is-atual', async ({ page }) => {
-    test.setTimeout(90_000);
-    await page.route('**/sequences/**', async (r) => { await new Promise((ok) => setTimeout(ok, 700)); await r.continue(); });
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/?motion=completo');
-    const y = await page.evaluate(() => { const s = document.querySelector('[data-capitulo="montagem"]') as HTMLElement; return s.getBoundingClientRect().top + scrollY + (s.offsetHeight - innerHeight) * 0.4; });
-    await page.evaluate((yy) => scrollTo(0, yy), y);
-    for (const [w, h] of [[1100, 800], [1440, 900], [900, 700], [1366, 768]] as const) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(150); }
-    for (let i = 0; i < 6; i++) {
-      await page.mouse.wheel(0, 150);
-      await page.waitForTimeout(400);
-      const n = await page.locator('[data-capitulo="montagem"] .montagem__etapas li.is-atual').count();
-      expect(n, `passos com is-atual após o passo ${i + 1} da rolagem`).toBeLessThanOrEqual(1);
-    }
-    await page.waitForTimeout(4000);
-    expect(await page.locator('[data-capitulo="montagem"] .montagem__etapas li.is-atual').count(), 'depois de carregar').toBe(1);
-  });
 });

@@ -19,7 +19,7 @@ for (const [w, h] of T) {
     await page.goto(w >= 600 ? '/?motion=completo' : '/');
     await page.waitForTimeout(2500);
     await foto(page, `home-topo-${w}`);
-    for (const [cap, nome] of [['explosao', '01-explosao'], ['montagem', '02-montagem'], ['camadas', '03-camadas'], ['menor-preco', '05-menor-preco']] as const) {
+    for (const [cap, nome] of [['explosao', '01-explosao'], ['promocoes', '02-promocoes']] as const) {
       const el = page.locator(`[data-capitulo="${cap}"]`).first();
       await el.scrollIntoViewIfNeeded();
       const box = await el.boundingBox();
@@ -55,7 +55,7 @@ test('home 650 com mouse (modo completo)', async ({ page }) => {
   await page.goto('/?motion=completo');
   await page.waitForTimeout(2500);
   await foto(page, 'home-topo-650');
-  for (const [cap, nome] of [['explosao', '01-explosao'], ['montagem', '02-montagem'], ['camadas', '03-camadas'], ['menor-preco', '05-menor-preco']] as const) {
+  for (const [cap, nome] of [['explosao', '01-explosao'], ['promocoes', '02-promocoes']] as const) {
     const el = page.locator(`[data-capitulo="${cap}"]`).first();
     await el.scrollIntoViewIfNeeded();
     const y = await page.evaluate((c) => scrollY + (document.querySelector(`[data-capitulo="${c}"]`)?.getBoundingClientRect().top ?? 0), cap);

@@ -183,24 +183,10 @@ const temEspessura = variant === 'panel' || variant === 'card';
       --glass-rim-base: var(--glow-green);
     }
 
-    /* nav: barra reta; o aro vira uma hairline verde na base (sem roxo: a nav está em todo viewport) */
+    /* nav: barra reta */
     .glass--nav { --radius: 0px; }
-    .glass--nav::before {
-      inset: auto 0 0 0;
-      height: 1px;
-      padding: 0;
-      -webkit-mask: none;
-      mask: none;
-      background: linear-gradient(
-        in oklch to right,
-        transparent,
-        var(--green-lo) 18%,
-        var(--green) 50%,
-        var(--green-lo) 82%,
-        transparent
-      );
-      animation: none !important;
-    }
+    /* sem risco na base da barra (pedido do usuário, 07/12/2026): cada botão tem a própria borda */
+    .glass--nav::before { content: none; }
     .glass--nav::after { box-shadow: none; }
 
     /* badge: sem blur ao vivo (tinta sólida), pequeno, mono */

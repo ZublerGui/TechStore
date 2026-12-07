@@ -274,6 +274,78 @@
     box-shadow: none;
   }
 
+  /* Botões do cabeçalho (categorias, Monte seu PC, Buscar, Carrinho): pequenos, cada um com a própria borda,
+     no mesmo vidro verde da moldura atrás da GPU da abertura (tinta verde translúcida + brilho no topo + borda
+     --green-lo ≥ 3:1). Hover: a cor acende e um reflexo claro atravessa o botão uma vez (só transform/opacity).
+     Sem backdrop-filter próprio: o cabeçalho já é vidro (limite de painéis com blur no mobile). */
+  .hdr-btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 2.25rem;
+    min-width: 2.25rem;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--green-lo);
+    border-radius: var(--radius-sm);
+    background:
+      linear-gradient(to bottom, color-mix(in oklch, var(--text) 10%, transparent), transparent 55%),
+      color-mix(in oklch, var(--tint-green) 70%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in oklch, var(--text) 16%, transparent);
+    color: var(--text);
+    font-size: var(--step--1);
+    font-weight: 550;
+    font-stretch: var(--wdth-semi);
+    line-height: 1.1;
+    white-space: nowrap;
+    text-decoration: none;
+    transition:
+      color var(--dur-2) var(--ease-out),
+      border-color var(--dur-2) var(--ease-out),
+      box-shadow var(--dur-2) var(--ease-out),
+      translate var(--dur-1) var(--ease-out);
+  }
+  .hdr-btn svg { width: 1.1rem; height: 1.1rem; flex: none; }
+  /* reflexo: faixa clara diagonal fora do botão; no hover atravessa da esquerda para a direita */
+  .hdr-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 30%, color-mix(in oklch, var(--text) 30%, transparent) 50%, transparent 70%);
+    translate: -110% 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .hdr-btn:hover,
+  .hdr-btn:focus-visible {
+    color: var(--green-hi);
+    border-color: var(--green-hi);
+    translate: 0 -1px;
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklch, var(--text) 22%, transparent),
+      0 0.35rem 1rem -0.7rem var(--glow-green);
+  }
+  .hdr-btn:hover::before {
+    opacity: 1;
+    translate: 110% 0;
+    transition: translate 650ms var(--ease-out), opacity 120ms linear;
+  }
+  .hdr-btn:active { translate: 0 0; }
+  .hdr-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .hdr-btn[aria-current='page'] { color: var(--green); border-color: var(--green); }
+  @media (prefers-reduced-motion: reduce) {
+    .hdr-btn:hover, .hdr-btn:focus-visible { translate: none; }
+    .hdr-btn:hover::before { opacity: 0; transition: none; }
+  }
+  @media (forced-colors: active) {
+    .hdr-btn { border-color: ButtonText; background: ButtonFace; }
+    .hdr-btn::before { display: none; }
+  }
+
   /* 7. Refração: só Chromium (html.liquid-ok), ponteiro fino, e só no controle ativo. */
   @media (hover: hover) and (pointer: fine) and (min-width: 64em) {
     html.liquid-ok :is(.vidro-ctl, .btn--glass, .btn--ghost):not(:disabled, [aria-disabled='true']):is(:hover, :focus-visible) {

@@ -16,11 +16,11 @@ for (const [w, h] of JANELAS) {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
     await expect(page.locator('html')).toHaveAttribute('data-motion', 'completo');
-    expect(await pins(page), 'palcos sticky (montagem sempre; explosão com WebGL)').toBeGreaterThanOrEqual(1);
+    // a montagem saiu (07/12/2026): o único palco sticky é o da explosão, que só existe com WebGL
     if (await temGL(page)) {
       await expect(page.locator('[data-capitulo="explosao"]')).toHaveClass(/is-3d/, { timeout: 15_000 });
-      expect(await pins(page), 'explosão + montagem').toBeGreaterThanOrEqual(2);
-    } else test.info().annotations.push({ type: 'sem-gl', description: 'WebGL2 sem caveat indisponível aqui: só o pin da montagem foi verificado' });
+      expect(await pins(page), 'pin da explosão').toBe(1);
+    } else test.info().annotations.push({ type: 'sem-gl', description: 'WebGL2 sem caveat indisponível aqui: sem palco 3D para verificar' });
   });
 }
 
@@ -233,12 +233,14 @@ test.describe('regra de modo lite por largura e ponteiro', () => {
   });
 });
 
-test('header: controles de vidro sem borda em repouso; borda 1 px opaca e ≥ 3:1 nos demais controles', async ({ page }) => {
+test('header: cada botão com a própria borda 1 px opaca; borda 1 px opaca e ≥ 3:1 nos demais controles', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  const hdr = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.site-header .vidro-ctl')].filter((e) => e.getBoundingClientRect().width > 0)
-    .map((e) => ({ id: String(e.className).split(' ')[0] + ' ' + (e.textContent ?? '').trim().slice(0, 12), borda: getComputedStyle(e).borderTopColor, larg: getComputedStyle(e).borderTopWidth })));
-  for (const x of hdr) expect(x.borda === 'rgba(0, 0, 0, 0)' || x.larg === '0px', `header sem borda em repouso: ${x.id} (${x.borda} ${x.larg})`).toBe(true);
+  // botões do cabeçalho (categorias, Monte seu PC, Buscar, Carrinho): todos com borda própria visível em repouso
+  const hdr = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.site-header .hdr-btn')].filter((e) => e.getBoundingClientRect().width > 0)
+    .map((e) => ({ id: (e.textContent ?? '').trim().slice(0, 14), borda: getComputedStyle(e).borderTopColor, larg: getComputedStyle(e).borderTopWidth })));
+  expect(hdr.length, '8 categorias + 3 ações').toBe(11);
+  for (const x of hdr) expect(x.larg === '1px' && !/rgba\(.*, 0\)$/.test(x.borda), `borda própria: ${x.id} (${x.borda} ${x.larg})`).toBe(true);
   await page.goto('/styleguide');
   const demais = await page.evaluate(() => {
     const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;

@@ -10,13 +10,28 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { vigiarCapitulos } from '../scripts/motion/lifecycle.ts';
 import { aplicarBanda, MQ_PALCO_ESTREITO } from '../scripts/motion/banda.ts';
-import { dprLimitado, ndcParaTela, progressoParte, vagasPorAltura } from './explode.ts';
+import { dprLimitado, ndcParaTela, progressoParte } from './explode.ts';
+import type { NomeParte } from './explode.ts';
 import type { P2 } from './explode.ts';
 import { criarVidro } from './glass.ts';
 import { montarRig } from './gpu-explosao.ts';
 import type { ParteRig, RigExplosao } from './gpu-explosao.ts';
 import { iluminar } from './luzes.ts';
 import { aplicarPaleta, colorDoToken } from './paleta.ts';
+
+/** Lado fixo da etiqueta de cada peça (na pilha aberta, alterna de cima para baixo; o suporte fica na ponta esquerda). */
+const LADO_PARTE: Partial<Record<NomeParte, 'e' | 'd'>> = {
+  backplate: 'e',
+  pcb: 'd',
+  chips: 'e',
+  heatpipes: 'd',
+  bracket: 'e',
+  heatsink: 'd',
+  shroud: 'e',
+  fan_3: 'd',
+  fan_1: 'e',
+  fan_2: 'd',
+};
 
 export interface OpcoesStage {
   canvas: HTMLCanvasElement;
@@ -222,7 +237,8 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
   /** Câmera da explosão: GPU centrada na faixa livre do palco, recuando até caber (ver desenharGPU). */
   const enquadrar = (w: number, h: number, topo: number, explosao: number) => {
     const estreita = mqEstreita.matches;
-    const dx = estreita ? 0 : w * 0.04;
+    // placa centralizada na horizontal (as etiquetas ficam nas duas laterais)
+    const dx = 0;
     const dy = bandaTopo + bandaAlt / 2 - h / 2;
     // a 66 de distância a GPU montada ocupa ~52% da altura da tela. A sanfona só cresce na vertical (~3× mais
     // alta aberta), então o recuo pela largura vale para a placa fechada e o pela altura acompanha a abertura.
@@ -235,26 +251,44 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
   };
 
   /**
-   * Setas sem cruzamento: a placa deitada abre em sanfona (camadas na vertical), então cada etiqueta vai para a
-   * vaga da sua altura (vagasPorAltura), calculada na pose de leitura (explosão completa), na criação e no
-   * resize, e a seta chega na ponta da peça do mesmo lado. A ordem do DOM/leitor não muda.
-   * Janela larga: 4 linhas na faixa livre ao lado da GPU. Janela estreita: 4 linhas embaixo da GPU.
+   * Etiquetas na altura da peça: na vista aberta (explosão completa) cada etiqueta fica no lado fixo da peça
+   * (LADO_PARTE, alternando de cima para baixo) e na mesma altura dela, então a seta sai quase na horizontal e
+   * chega na borda da peça daquele lado. Numa coluna, as etiquetas são empurradas para não se sobreporem.
+   * Calculado na criação e no resize. Janela estreita: 2 colunas embaixo da GPU, em ordem de altura (--slot).
+   * A ordem do DOM/leitor não muda.
    */
-  function distribuirSemCruzar(_pw: number, _ph: number, _estreita: boolean) {
-    const pose = rig.aplicar(0.9, null);
+  function distribuirSemCruzar(_pw: number, ph: number, estreita: boolean) {
+    const pose = rig.aplicar(1, null);
     enquadrar(innerWidth, innerHeight, 0, pose.explosao);
     rig.pivo.updateMatrixWorld(true);
-    const alvos: P2[] = etiquetas.map((e) => {
-      v.copy(e.parte.ancora);
+    const itens = etiquetas.map((e) => {
+      const lado = LADO_PARTE[e.parte.nome] ?? 'e';
+      v.copy(lado === 'd' ? e.parte.ancoraD : e.parte.ancoraE);
       e.parte.obj.localToWorld(v);
       v.project(camera);
-      return ndcParaTela(v.x, v.y, innerWidth, innerHeight);
+      const [, y] = ndcParaTela(v.x, v.y, innerWidth, innerHeight);
+      const c = e.card ?? e.el;
+      return { e, lado, y, meio: c.offsetTop + c.offsetHeight / 2, alt: e.el.offsetHeight };
     });
-    const vagas = vagasPorAltura(alvos, innerWidth);
-    etiquetas.forEach((e, i) => {
-      e.el.dataset['lado'] = vagas[i]!.lado;
-      e.el.style.setProperty('--slot', String(vagas[i]!.linha));
-    });
+    for (const lado of ['e', 'd'] as const) {
+      const col = itens.filter((x) => x.lado === lado).sort((a, b) => a.y - b.y);
+      col.forEach((x, linha) => {
+        x.e.el.dataset['lado'] = lado;
+        x.e.el.style.setProperty('--slot', String(linha));
+      });
+      if (estreita) continue;
+      // topo de cada etiqueta: o meio do nome na altura da peça; depois sem sobreposição e dentro da faixa
+      const folga = 10;
+      const tops = col.map((x) => x.y - x.meio);
+      for (let i = 1; i < col.length; i++) tops[i] = Math.max(tops[i]!, tops[i - 1]! + col[i - 1]!.alt + folga);
+      const limite = ph - 16;
+      for (let i = col.length - 1; i >= 0; i--) {
+        const max = i === col.length - 1 ? limite - col[i]!.alt : tops[i + 1]! - col[i]!.alt - folga;
+        tops[i] = Math.min(tops[i]!, max);
+      }
+      for (let i = 0; i < col.length; i++) tops[i] = Math.max(tops[i]!, bandaTopo - 8);
+      col.forEach((x, i) => x.e.el.style.setProperty('--etq-top', `${tops[i]!.toFixed(0)}px`));
+    }
   }
 
   const desenharGPU = (w: number, h: number, topo: number) => {

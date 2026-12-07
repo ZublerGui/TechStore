@@ -4,7 +4,6 @@ import { CONDICOES, gsap, ScrollTrigger } from './gsap.ts';
 import type { Condicoes } from './gsap.ts';
 import { abertura } from './abertura.ts';
 import { explosao, remedirStage } from './explosao.ts';
-import { montagem } from './montagem.ts';
 
 export function iniciar({ forcado }: { forcado: boolean }): void {
   // Altura real do cabeçalho (sticky; em janelas estreitas a nav vira 2ª linha e passa do --header-h).
@@ -24,7 +23,7 @@ export function iniciar({ forcado }: { forcado: boolean }): void {
     const estatico = c.reduceMotion || (c.estreito && !forcado);
     document.documentElement.dataset['motion'] = estatico ? 'lite' : 'completo';
 
-    const limpar = [abertura(c, estatico), explosao(c, estatico, forcado), montagem(c, estatico)];
+    const limpar = [abertura(c, estatico), explosao(c, estatico, forcado)];
     // pins mudam a altura da página: recalcula depois que tudo foi criado
     ScrollTrigger.refresh();
     return () => limpar.forEach((f) => f?.());

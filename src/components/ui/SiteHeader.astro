@@ -16,7 +16,6 @@ interface Props {
 const primeiroSegmento = semBase(Astro.url.pathname).split('/').filter(Boolean)[0] ?? '';
 const daUrl = CATEGORIAS.find((c) => c === primeiroSegmento);
 const atual: Categoria | undefined = Astro.props.categoriaAtual ?? daUrl;
-const pad = (n: number) => String(n).padStart(2, '0');
 const caminho = semBase(Astro.url.pathname).replace(/\/$/, '');
 ---
 
@@ -38,10 +37,9 @@ const caminho = semBase(Astro.url.pathname).replace(/\/$/, '');
     <nav class="cat-nav" aria-label="Categorias">
       <ol class="cat-nav__list" role="list">
         {
-          CATEGORIAS.map((c, i) => (
+          CATEGORIAS.map((c) => (
             <li>
-              <a class="cat-nav__link" href={url(`/${c}`)} aria-current={atual === c ? 'page' : undefined}>
-                <span class="cat-nav__n" aria-hidden="true">{pad(i + 1)}</span>
+              <a class="cat-nav__link hdr-btn" href={url(`/${c}`)} aria-current={atual === c ? 'page' : undefined}>
                 {ROTULO_CATEGORIA[c]}
               </a>
             </li>
@@ -52,11 +50,11 @@ const caminho = semBase(Astro.url.pathname).replace(/\/$/, '');
 
     <div class="site-header__acoes">
       <slot name="acoes">
-        <a class="hdr-link" href={url('/busca')} aria-current={caminho === '/busca' ? 'page' : undefined}>
+        <a class="hdr-link hdr-btn" href={url('/busca')} aria-current={caminho === '/busca' ? 'page' : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.75" /><path d="m15 15 5.5 5.5" stroke="currentColor" stroke-width="1.75" /></svg>
           <span>Buscar</span>
         </a>
-        <a class="hdr-link" href={url('/carrinho')} aria-current={caminho === '/carrinho' ? 'page' : undefined}>
+        <a class="hdr-link hdr-btn" href={url('/carrinho')} aria-current={caminho === '/carrinho' ? 'page' : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2.5l2.2 11h10.6L20.5 7H7" fill="none" stroke="currentColor" stroke-width="1.75" /><circle cx="9.5" cy="19" r="1.5" fill="currentColor" /><circle cx="17" cy="19" r="1.5" fill="currentColor" /></svg>
           <span>Carrinho</span>
         </a>
@@ -106,102 +104,55 @@ const caminho = semBase(Astro.url.pathname).replace(/\/$/, '');
     .brand__accent { color: var(--green); font-weight: 300; }
     .brand:hover .brand__mark { color: var(--green-hi); }
 
-    /* Nav de categorias */
+    /* Nav de categorias: botões de vidro (.hdr-btn, global.css), cada um com a própria borda, na MESMA linha
+       da marca e das ações. Se faltar espaço, a faixa rola na horizontal com as pontas esmaecidas. */
     .cat-nav { grid-area: nav; min-width: 0; }
     .cat-nav__list {
       display: flex;
-      gap: 0.15rem;
+      gap: 0.3rem;
       justify-content: center;
+      overflow-x: auto;
+      padding-block: 0.3rem;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
     }
-    .cat-nav__link {
-      position: relative;
-      display: inline-flex;
-      align-items: baseline;
-      gap: 0.35em;
-      min-height: var(--target-min);
-      padding: 0.85rem 0.5rem;
-      font-size: var(--step--1);
-      font-weight: 550;
-      font-stretch: var(--wdth-semi);
-      white-space: nowrap;
-      text-decoration: none;
-      color: var(--text);
-      transition: translate var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
-    }
-    .cat-nav__n {
-      font-family: var(--font-mono);
-      font-size: 0.72em;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-muted);
-    }
-    .cat-nav__link::after {
-      content: '';
-      position: absolute;
-      inset: auto 0.5rem 0.45rem;
-      height: 2px;
-      background: var(--green);
-      scale: 0 1;
-      transform-origin: left;
-      transition: scale var(--dur-2) var(--ease-out);
-    }
-    .cat-nav__link:hover { color: var(--green-hi); translate: 0 -1px; }
-    .cat-nav__link:hover .cat-nav__n { color: var(--green); }
-    .cat-nav__link[aria-current='page'] { color: var(--green); }
-    .cat-nav__link[aria-current='page'] .cat-nav__n { color: var(--green); }
-    .cat-nav__link[aria-current='page']::after { scale: 1 1; }
-    .cat-nav__link:focus-visible { outline-offset: -2px; }
+    .cat-nav__list::-webkit-scrollbar { display: none; }
+    .cat-nav__list > li { flex: none; scroll-snap-align: start; }
+    .cat-nav__link { font-size: var(--step--2); padding-inline: 0.5rem; }
 
     /* Ações */
-    .site-header__acoes { grid-area: acoes; display: flex; gap: 0.25rem; align-items: center; }
-    .hdr-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      min-height: var(--target-min);
-      min-width: var(--target-min);
-      justify-content: center;
-      padding-inline: 0.6rem;
-      font-size: var(--step--1);
-      font-weight: 550;
-      text-decoration: none;
-      color: var(--text);
-      border-radius: var(--radius-sm);
-      transition: translate var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
-    }
-    .hdr-link svg { width: 1.25rem; height: 1.25rem; }
-    .hdr-link:hover { color: var(--green-hi); translate: 0 -1px; }
-    .hdr-link[aria-current='page'] { color: var(--green); }
+    .site-header__acoes { grid-area: acoes; display: flex; gap: 0.3rem; align-items: center; }
+    .hdr-link span { white-space: nowrap; }
 
-    /* < 110em: nav vira uma faixa rolável em segunda linha (com o botão "Monte seu PC" a linha única só cabe em tela bem larga) */
-    @media (max-width: 109.99em) {
+    /* linha única que não cabe inteira: começa à esquerda e esmaece as pontas da faixa rolável */
+    @media (max-width: 99.99em) {
+      .cat-nav__list {
+        justify-content: flex-start;
+        -webkit-mask: linear-gradient(to right, transparent, #000 0.75rem, #000 calc(100% - 0.75rem), transparent);
+        mask: linear-gradient(to right, transparent, #000 0.75rem, #000 calc(100% - 0.75rem), transparent);
+        padding-inline: 0.5rem;
+      }
+    }
+    /* < 64em (tablet/celular): duas linhas — marca + ações em cima, categorias embaixo (sem linha separadora) */
+    @media (max-width: 63.99em) {
       .site-header__bar {
         grid-template-columns: auto 1fr;
         grid-template-areas: 'brand acoes' 'nav nav';
         row-gap: 0;
       }
       .site-header__acoes { justify-self: end; }
-      .cat-nav {
-        margin-inline: calc(-1 * var(--page-pad));
-        border-top: 1px solid var(--line);
-      }
+      .cat-nav { margin-inline: calc(-1 * var(--page-pad)); }
       .cat-nav__list {
-        justify-content: flex-start;
-        overflow-x: auto;
-        scroll-snap-type: x proximity;
         scroll-padding-inline: var(--page-pad);
-        padding-inline: calc(var(--page-pad) - 0.5rem);
-        scrollbar-width: thin;
-        scrollbar-color: var(--line-strong) transparent;
+        padding-inline: var(--page-pad);
+        padding-block: 0 0.5rem;
       }
-      .cat-nav__list > li { scroll-snap-align: start; }
-      .cat-nav__link { padding-block: 0.6rem; }
-      .cat-nav__link::after { inset-block-end: 0.3rem; }
     }
     @media (max-width: 30em) {
       .hdr-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .cat-nav__link:hover, .hdr-link:hover { translate: none; }
+      .cat-nav__link:hover { translate: none; }
     }
   }
 </style>

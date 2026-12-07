@@ -93,12 +93,12 @@ export function montarRig(modelo: Object3D, { deitada = true }: { deitada?: bool
     const caixa = new Box3().setFromObject(obj);
     const cMundo = caixa.getCenter(new Vector3());
     const ancora = obj.worldToLocal(cMundo.clone());
-    // pontas: a 20% de cada extremo no comprimento (X do modelo = X do mundo, o suporte só gira em X),
+    // pontas: a 6% de cada extremo no comprimento (X do modelo = X do mundo, o suporte só gira em X),
     // na frente da peça (a borda virada para a câmera), para as setas ficarem curtas e visíveis
     const tam = caixa.getSize(new Vector3());
     const ponta = (fx: number) => obj.worldToLocal(new Vector3(caixa.min.x + tam.x * fx, cMundo.y, cMundo.z + tam.z * 0.3));
-    const ancoraE = ponta(0.2);
-    const ancoraD = ponta(0.8);
+    const ancoraE = ponta(0.06);
+    const ancoraD = ponta(0.94);
     // eixo próprio de montagem, no espaço do modelo (pai das partes): o suporte só gira o conjunto
     const dir = new Vector3(...COREO[nome].eixo);
     partes.push({ nome, obj, base: obj.position.clone(), dir, ancora, ancoraE, ancoraD, coreo: COREO[nome] });

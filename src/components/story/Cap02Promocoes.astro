@@ -1,6 +1,6 @@
 ---
 /**
- * Capítulo 03 — Melhores promoções. Dono: motion (cards da loja: ProductCard).
+ * Capítulo 02 — Melhores promoções. Dono: motion (cards da loja: ProductCard).
  * "Promoção" aqui é só o que os dados sustentam: a diferença entre a loja mais barata e a mais cara no PIX, entre
  * as lojas com o produto disponível e preço verificado (loja, link e data). Nenhum "de/por" inventado.
  * Ranking: maior diferença percentual (empate: maior diferença em reais). Só produtos com 2+ lojas elegíveis.
@@ -28,8 +28,7 @@ const promocoes = todosProdutos()
 const pct = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 0 });
 ---
 
-<section class="cap cap-03 grid-14" data-capitulo="promocoes" id="promocoes" aria-labelledby="t-promocoes">
-  <p class="chapter-num cap__num promo__num" aria-hidden="true">03</p>
+<section class="cap cap-02 grid-14" data-capitulo="promocoes" id="promocoes" aria-labelledby="t-promocoes">
   <div class="cap__cabeca promo__cabeca" data-revelar>
     <h2 id="t-promocoes">Melhores promoções</h2>
     <p class="cap__lead">
@@ -60,21 +59,20 @@ const pct = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDi
 
 <style>
   @layer components {
-    .cap-03 { padding-block: var(--space-2xl); row-gap: var(--space-l); }
-    .promo__num { grid-row: 1; justify-self: start; }
-    .promo__cabeca { grid-row: 2; }
+    .cap-02 { padding-block: var(--space-2xl); row-gap: var(--space-l); }
+    .promo__cabeca { grid-row: 1; }
     .promo__grade,
     .promo__vazio,
     .promo__acoes { grid-column: 2 / -2; }
     .promo__grade {
-      grid-row: 3;
+      grid-row: 2;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
       gap: var(--space-m);
       padding: 0;
       margin: 0;
     }
-    .promo__acoes { grid-row: 4; }
+    .promo__acoes { grid-row: 3; }
     @media (min-width: 64em) {
       .promo__cabeca { grid-column: 3 / 12; }
     }

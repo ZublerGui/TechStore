@@ -12,7 +12,7 @@ import Glass from '../ui/Glass.astro';
 import Poster from './Poster.astro';
 
 const PECAS = [
-  { parte: 'fan_2', nome: 'Ventoinhas ×3', desc: '13 pás varridas, hub central' },
+  { parte: 'fan_3', nome: 'Ventoinhas ×3', desc: '13 pás varridas, hub central' },
   { parte: 'shroud', nome: 'Tampa (shroud)', desc: 'Direciona o ar sobre as aletas' },
   { parte: 'heatsink', nome: 'Dissipador', desc: '56 aletas de alumínio' },
   { parte: 'heatpipes', nome: 'Heatpipes ×5', desc: 'Levam o calor do núcleo às aletas' },
@@ -26,13 +26,11 @@ const PECAS = [
 <section class="cap cap-01" data-capitulo="explosao" id="explosao" aria-labelledby="t-explosao">
   <div class="explosao__palco" data-palco>
     <div class="explosao__cabeca grid-14">
-      <p class="chapter-num cap__num explosao__num" aria-hidden="true">01</p>
       <div class="cap__cabeca explosao__titulo" data-revelar>
         <p class="eyebrow">Capítulo 01 · Explosão</p>
         <h2 id="t-explosao">O que tem dentro de uma placa de vídeo</h2>
         <p class="cap__lead">
-          Deitada como fica no gabinete, a placa abre em camadas como uma sanfona: do backplate às ventoinhas, oito
-          grupos de peças, cada um com uma função térmica ou elétrica.
+          Deitada como no gabinete, ela abre em camadas como uma sanfona: oito grupos de peças, do backplate às ventoinhas.
         </p>
       </div>
     </div>
@@ -71,8 +69,10 @@ const PECAS = [
       gap: var(--space-l);
     }
     .explosao__cabeca { row-gap: 0; }
-    .explosao__num { grid-row: 1; }
-    .explosao__titulo { grid-row: 2; }
+    /* título compacto e centralizado: a placa fica no meio da tela, logo abaixo */
+    .explosao__titulo { grid-row: 1; grid-column: 2 / -2; justify-items: center; text-align: center; }
+    .explosao__titulo h2 { max-width: none; }
+    .explosao__titulo .cap__lead { max-width: 60ch; font-size: var(--step-0); }
     .explosao__figura {
       position: relative;
       display: grid;
@@ -99,8 +99,7 @@ const PECAS = [
     .etiqueta__desc { padding-inline-start: 0.2rem; }
 
     @media (min-width: 64em) {
-      .explosao__titulo { grid-column: 3 / 11; }
-      .explosao__titulo .cap__lead { max-width: 46ch; }
+      .explosao__titulo { grid-column: 3 / -3; }
     }
 
     /* ── Modo palco (pin do scroll) ─────────────────────────────────────────────────────
@@ -123,7 +122,6 @@ const PECAS = [
       padding-block-start: calc(var(--cabecalho-h, var(--header-h)) + var(--space-s));
       align-content: start;
     }
-    .cap-01.is-palco .explosao__num { display: none; }
     .cap-01.is-palco .explosao__figura { position: static; }
     /* até a stage ficar pronta, o poster ocupa o lugar da GPU (mesma altura de palco: nada muda de tamanho) */
     .cap-01.is-palco:not(.is-3d) :global(.explosao__poster) {
@@ -160,7 +158,8 @@ const PECAS = [
     .cap-01.is-palco .etiqueta:is(:nth-child(4), :nth-child(8)) { top: calc(var(--banda-topo) + var(--banda-alt) - var(--etq-h)); }
     /* vaga escolhida pela stage para as linhas-guia não se cruzarem (data-lado + --slot 0–3); a ordem do DOM
        (e do leitor de tela) continua 01–08 */
-    .cap-01.is-palco .etiqueta[data-lado] { top: calc(var(--banda-topo) + (var(--banda-alt) - var(--etq-h)) * var(--slot, 0) / 3); }
+    /* altura escolhida pela stage: a do meio da peça na vista aberta (--etq-top); sem ela, a vaga por ordem */
+    .cap-01.is-palco .etiqueta[data-lado] { top: var(--etq-top, calc(var(--banda-topo) + (var(--banda-alt) - var(--etq-h)) * var(--slot, 0) / 3)); }
     .cap-01.is-palco .etiqueta[data-lado='e'] { left: var(--page-pad); right: auto; justify-items: start; text-align: start; }
     .cap-01.is-palco .etiqueta[data-lado='d'] { left: auto; right: var(--page-pad); justify-items: end; text-align: end; }
     /* Etiquetas em movimento: o aro cônico mascarado do Glass (mask-composite) custava ~250 ms de raster
