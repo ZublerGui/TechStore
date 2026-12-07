@@ -368,21 +368,47 @@ const passos = ['-2', '-1', '0', '1', '2', '3', '4', '5', '6'];
       <div class="cluster">
         <Button>Ver ofertas</Button>
         <Button variant="especial">Menor total</Button>
-        <Button variant="ghost">Comparar</Button>
-        <Button href="/processadores" variant="ghost">Link interno</Button>
+        <Button variant="glass">Comparar</Button>
+        <Button href="/processadores" variant="glass">Link interno</Button>
         <Button href="https://example.com/" externo variant="primario">Ir para a loja</Button>
       </div>
       <div class="cluster">
         <Button tamanho="sm">Pequeno</Button>
         <Button tamanho="sm" variant="especial">Pequeno</Button>
-        <Button tamanho="sm" variant="ghost">Pequeno</Button>
+        <Button tamanho="sm" variant="glass">Pequeno</Button>
       </div>
       <div class="cluster">
         <Button disabled>Desabilitado</Button>
         <Button variant="especial" disabled>Desabilitado</Button>
-        <Button variant="ghost" disabled>Desabilitado</Button>
+        <Button variant="glass" disabled>Desabilitado</Button>
         <Button href="/carrinho" disabled>Link desabilitado</Button>
       </div>
+    </div>
+
+    <p class="caption col-margin">FIG. 04.1b — VIDRO</p>
+    <div class="col-2-11 sg-demo">
+      <p class="text-muted sg-nota">
+        Secundário padrão: <code>variant="glass"</code> (<code>ghost</code> é apelido). Sem backdrop blur:
+        tinta escura, borda de espessura, aro conic que gira em hover/foco, grain e reflexo no cursor.
+        Refração só com <code>html.liquid-ok</code>, no controle ativo. Fora do Button: classe <code>.vidro-ctl</code>.
+      </p>
+      <div class="sg-vidro-palco">
+        <div class="cluster">
+          <Button variant="glass">Como consultamos os preços</Button>
+          <Button variant="glass" tamanho="sm" href="https://example.com/" externo>Ver na loja</Button>
+          <Button variant="glass" tamanho="sm">Limpar filtros</Button>
+        </div>
+        <div class="cluster">
+          <span class="sg-vidro-qtd" role="group" aria-label="Quantidade (exemplo)">
+            <button type="button" class="vidro-ctl sg-vidro-ico" aria-label="Diminuir">−</button>
+            <span class="num">2</span>
+            <button type="button" class="vidro-ctl sg-vidro-ico" aria-label="Aumentar">+</button>
+          </span>
+          <a class="vidro-ctl sg-vidro-link" href="/busca">Buscar</a>
+          <Button tamanho="sm">Primário segue sólido</Button>
+        </div>
+      </div>
+      <p class="caption">Palco de teste: o pior fundo (verde, branco e grafite) atrás dos controles. Texto ≥ 7:1, borda ≥ 3:1.</p>
     </div>
 
     <p class="caption col-margin">FIG. 04.2 — BADGE</p>
@@ -570,6 +596,25 @@ const passos = ['-2', '-1', '0', '1', '2', '3', '4', '5', '6'];
     .sg-eixo span { font-size: var(--step-4); font-weight: 700; line-height: 1.1; }
     /* Reflow a 320 px (WCAG 1.4.10): rótulo acima da amostra; o que ainda passar rola só dentro de .sg-scroll */
     @media (max-width: 30em) { .sg-eixo li { grid-template-columns: 1fr; gap: 0.15rem; } }
+    .sg-nota { max-width: 60ch; margin-block-end: var(--space-s); }
+    .sg-vidro-palco {
+      display: grid;
+      gap: var(--space-s);
+      padding: var(--space-m);
+      border-radius: var(--radius-md);
+      background:
+        linear-gradient(105deg, var(--green) 0 22%, var(--text) 22% 34%, transparent 34%),
+        var(--bg-4);
+    }
+    .sg-vidro-qtd { display: inline-flex; align-items: center; gap: var(--space-2xs); }
+    .sg-vidro-ico {
+      inline-size: var(--target-min); block-size: var(--target-min);
+      border-radius: var(--radius-sm); font: 700 var(--step-1) / 1 var(--font-mono); cursor: pointer;
+    }
+    .sg-vidro-link {
+      display: inline-flex; align-items: center; min-block-size: var(--target-min); padding-inline: 1.1em;
+      border-radius: var(--radius-sm); font-family: var(--font-display); font-weight: 700; text-decoration: none;
+    }
     .sg-w50 { font-stretch: 50%; } .sg-w62 { font-stretch: 62%; } .sg-w80 { font-stretch: 80%; }
     .sg-w100 { font-stretch: 100%; } .sg-w125 { font-stretch: 125%; } .sg-w150 { font-stretch: 150%; }
     .sg-pesos { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: var(--step-3); max-width: none; }

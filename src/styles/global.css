@@ -157,6 +157,125 @@
   .cq { container-type: inline-size; }
 }
 
+/* ═══ components: controles de vidro (sem backdrop blur) ════════════════
+   Receita glass-premium adaptada a controles pequenos, SEM backdrop-filter em repouso:
+     2 tinta escura translúcida      → camada de cor (padding-box)
+     3 borda de espessura            → box-shadow inset: luz no topo, sombra embaixo
+       borda do controle             → 1px --control-border opaca (≥ 3:1 em qualquer fundo do site)
+     4 aro @property                 → ::after conic mascarado sobre a borda (verde, sem roxo);
+                                       repouso estático e discreto, gira só em hover/foco
+     5 grain                         → var(--grain) estático
+       reflexo especular             → radial em --mx/--my (ui-runtime), cor --vidro-luz registrada
+     7 refração (só html.liquid-ok)  → backdrop-filter: url(#liquid-ctl) SÓ no controle sob hover/foco,
+                                       em ponteiro fino ≥ 64em: no máximo 1 por vez, zero no mobile.
+   Aplicado a: Button variant="glass" e "ghost" (secundários herdam) e qualquer controle com .vidro-ctl
+   (não use ::after próprio nesses elementos). No header (.site-header) o vidro é leve: sem borda nem
+   aro em repouso (são links de texto+ícone), vidro completo em hover/foco.
+   Texto --text sobre a tinta: ≥ 6:1 mesmo sobre --green ou branco atrás (tinta = bg-1 a 80 %). */
+@property --vidro-aro { syntax: '<angle>'; inherits: false; initial-value: 200deg; }
+@property --vidro-luz { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@keyframes vidro-aro { to { --vidro-aro: 560deg; } }
+
+@layer components {
+  :is(.vidro-ctl, .btn--glass, .btn--ghost):not(:disabled, [aria-disabled='true']) {
+    --vidro-tinta: color-mix(in oklch, var(--bg-1) 80%, transparent);
+    --vidro-topo: color-mix(in oklch, var(--text) 8%, transparent);
+    --vidro-alto: color-mix(in oklch, var(--text) 20%, transparent);
+    --vidro-baixo: color-mix(in oklch, var(--bg-0) 70%, transparent);
+    --vidro-aro-opacidade: 0.55;
+    position: relative;
+    overflow: visible; /* o .btn recorta no padding-box; o aro fica sobre a borda */
+    color: var(--text);
+    border: 1px solid var(--control-border);
+    background:
+      radial-gradient(8rem circle at var(--mx, 50%) var(--my, 0%), var(--vidro-luz), transparent 70%),
+      linear-gradient(to bottom, var(--vidro-topo), transparent 55%),
+      var(--grain),
+      linear-gradient(var(--vidro-tinta), var(--vidro-tinta));
+    background-size: auto, auto, 128px 128px, auto;
+    background-clip: padding-box;
+    box-shadow: inset 0 1px 0 var(--vidro-alto), inset 0 -1px 0 var(--vidro-baixo);
+    transition:
+      translate var(--dur-1) var(--ease-out),
+      box-shadow var(--dur-2) var(--ease-out),
+      border-color var(--dur-1) var(--ease-out),
+      color var(--dur-1) var(--ease-out),
+      --vidro-luz var(--dur-2) var(--ease-out);
+  }
+  /* 4 — aro: só na faixa da borda (máscara), não vaza pela tinta translúcida */
+  :is(.vidro-ctl, .btn--glass, .btn--ghost):not(:disabled, [aria-disabled='true'])::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: 1;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(
+      from var(--vidro-aro),
+      transparent 0 50%,
+      var(--green-lo) 62%,
+      var(--green-hi) 74%,
+      var(--green-lo) 86%,
+      transparent 96%
+    );
+    -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
+    opacity: var(--vidro-aro-opacidade);
+    transition: opacity var(--dur-2) var(--ease-out);
+  }
+  /* o reflexo do .btn::before vira a camada radial acima */
+  :is(.btn--glass, .btn--ghost):not(:disabled, [aria-disabled='true'])::before { content: none; }
+
+  :is(.vidro-ctl, .btn--glass, .btn--ghost):not(:disabled, [aria-disabled='true']):is(:hover, :focus-visible) {
+    --vidro-luz: color-mix(in oklch, var(--green) 18%, transparent);
+    --vidro-aro-opacidade: 1;
+    color: var(--green-hi);
+    border-color: var(--green-lo);
+    translate: 0 var(--lift);
+    box-shadow:
+      inset 0 1px 0 var(--vidro-alto),
+      inset 0 -1px 0 var(--vidro-baixo),
+      0 0.4rem 1.4rem -0.8rem var(--glow-green);
+  }
+  :is(.vidro-ctl, .btn--glass, .btn--ghost):not(:disabled, [aria-disabled='true']):is(:hover, :focus-visible)::after {
+    animation: vidro-aro 4s linear infinite;
+  }
+  :is(.vidro-ctl, .btn--glass, .btn--ghost):not(:disabled, [aria-disabled='true']):active {
+    --vidro-tinta: color-mix(in oklch, var(--bg-0) 88%, transparent);
+    --vidro-luz: transparent;
+    translate: 0 0;
+    box-shadow: inset 0 1px 2px var(--vidro-baixo);
+  }
+  .vidro-ctl:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+
+  /* Header: leve. Em repouso só texto+ícone (sem borda, tinta nem aro); vidro completo em hover/foco. */
+  .site-header .vidro-ctl:not(:hover, :focus-visible, :active) {
+    --vidro-tinta: transparent;
+    --vidro-topo: transparent;
+    --vidro-aro-opacidade: 0;
+    border-color: transparent;
+    background-image: none;
+    box-shadow: none;
+  }
+
+  /* 7. Refração: só Chromium (html.liquid-ok), ponteiro fino, e só no controle ativo. */
+  @media (hover: hover) and (pointer: fine) and (min-width: 64em) {
+    html.liquid-ok :is(.vidro-ctl, .btn--glass, .btn--ghost):not(:disabled, [aria-disabled='true']):is(:hover, :focus-visible) {
+      backdrop-filter: url(#liquid-ctl);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.vidro-ctl, .btn--glass, .btn--ghost):is(:hover, :focus-visible) { translate: none !important; }
+    :is(.vidro-ctl, .btn--glass, .btn--ghost)::after { animation: none !important; }
+  }
+  @media (forced-colors: active) {
+    :is(.vidro-ctl, .btn--glass, .btn--ghost) { background: ButtonFace; border-color: ButtonText; box-shadow: none; }
+    :is(.vidro-ctl, .btn--glass, .btn--ghost)::after { display: none; }
+  }
+}
+
 /* ═══ utilities ═══════════════════════════════════════════════════════ */
 @layer utilities {
   /* Numerais tabulares (preços, specs) */

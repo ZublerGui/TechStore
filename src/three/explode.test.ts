@@ -54,3 +54,34 @@ test('DPR limitado: 1,5 no mobile, 2 no desktop, × fator', () => {
   quase(dprLimitado(2, false, 0.8), 1.6);
   assert.equal(dprLimitado(1, false, 0.5), 0.75);
 });
+
+test('cruzam: X cruza, paralelas e pontas encostadas não', async () => {
+  const { cruzam } = await import('./explode.ts');
+  assert.equal(cruzam([0, 0], [10, 10], [0, 10], [10, 0]), true);
+  assert.equal(cruzam([0, 0], [10, 0], [0, 5], [10, 5]), false);
+  assert.equal(cruzam([0, 0], [10, 10], [10, 10], [20, 0]), false);
+});
+
+test('distribuirEtiquetas: linhas-guia sem cruzamento (etiquetas embaixo, peças em cima)', async () => {
+  const { cruzam, distribuirEtiquetas } = await import('./explode.ts');
+  // peças projetadas numa faixa de cima, em ordem embaralhada; etiquetas em 2 colunas × 4 linhas embaixo
+  const alvos: [number, number][] = [[520, 120], [100, 160], [300, 90], [420, 200], [180, 110], [600, 150], [250, 210], [380, 140]];
+  const origem = (_i: number, v: { lado: 'e' | 'd'; linha: number }): [number, number] => [v.lado === 'e' ? 300 : 400, 400 + v.linha * 50];
+  const vagas = distribuirEtiquetas(alvos, origem);
+  // cada vaga usada uma vez, 4 por coluna
+  const chaves = new Set(vagas.map((v) => `${v.lado}${v.linha}`));
+  assert.equal(chaves.size, 8);
+  assert.equal(vagas.filter((v) => v.lado === 'e').length, 4);
+  let cruz = 0;
+  for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) if (cruzam(origem(a, vagas[a]!), alvos[a]!, origem(b, vagas[b]!), alvos[b]!)) cruz++;
+  assert.equal(cruz, 0);
+});
+
+test('distribuirEtiquetas: sem cruzamento possível na ordem natural, mantém 01–04 | 05–08', async () => {
+  const { distribuirEtiquetas } = await import('./explode.ts');
+  // peças já em leque: as da esquerda sobem para a esquerda, na mesma ordem das vagas
+  const alvos: [number, number][] = [[100, 100], [120, 200], [140, 300], [160, 400], [900, 100], [880, 200], [860, 300], [840, 400]];
+  const origem = (_i: number, v: { lado: 'e' | 'd'; linha: number }): [number, number] => [v.lado === 'e' ? 50 : 950, 100 + v.linha * 100];
+  const vagas = distribuirEtiquetas(alvos, origem);
+  assert.deepEqual(vagas.map((v) => `${v.lado}${v.linha}`), ['e0', 'e1', 'e2', 'e3', 'd0', 'd1', 'd2', 'd3']);
+});

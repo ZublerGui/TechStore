@@ -1,13 +1,16 @@
 ---
 /**
- * Button — primário (verde, texto PRETO), especial (roxo --purple-cta, texto branco), ghost.
+ * Button — primário (verde, texto PRETO), especial (roxo --purple-cta, texto branco), glass (secundário).
+ *   glass/ghost: vidro em camadas SEM backdrop blur (receita em global.css, "controles de vidro"):
+ *   tinta escura, borda de espessura, aro conic @property (gira em hover/foco), grain, reflexo no cursor,
+ *   refração url(#liquid-ctl) só com html.liquid-ok. `ghost` é apelido de `glass` (secundários herdam).
  * Com `href` vira <a>; `externo` abre em nova aba com rel="noopener" (links para as lojas).
  * Disabled em <a>: sem href + aria-disabled. Luz de reflexo segue o cursor (--mx/--my via ui-runtime).
  * Alvo: 44 px (md) / 32 px (sm), sempre ≥ 24 px.
  */
 import type { HTMLAttributes } from 'astro/types';
 
-type Variante = 'primario' | 'especial' | 'ghost';
+type Variante = 'primario' | 'especial' | 'glass' | 'ghost';
 
 interface Props extends Omit<HTMLAttributes<'button'>, 'type' | 'disabled'> {
   variant?: Variante;
@@ -148,14 +151,8 @@ const classes = ['btn', `btn--${variant}`, `btn--${tamanho}`, { 'btn--bloco': bl
     .btn--especial:where(:not(:disabled, [aria-disabled='true'])):hover { --btn-border: var(--purple-hi); }
     .btn--especial:where(:not(:disabled, [aria-disabled='true'])):active { --btn-bg: var(--purple-cta-deep); --btn-border: var(--purple-cta-deep); }
 
-    /* Ghost: borda --control-border (≥ 3:1), texto --text */
-    .btn--ghost { --btn-bg: transparent; }
-    .btn--ghost:where(:not(:disabled, [aria-disabled='true'])):hover {
-      --btn-border: var(--green);
-      --btn-fg: var(--green-hi);
-      --btn-bg: var(--tint-green);
-    }
-    .btn--ghost:where(:not(:disabled, [aria-disabled='true'])):active { --btn-border: var(--green-lo); }
+    /* Glass/ghost: aparência inteira em global.css (controles de vidro). Aqui só o que é do .btn. */
+    .btn:is(.btn--glass, .btn--ghost) { --btn-bg: transparent; }
 
     /* Disabled: perceptível sem depender só da cor (borda tracejada) */
     .btn:is(:disabled, [aria-disabled='true']) {

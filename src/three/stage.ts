@@ -9,7 +9,8 @@ import type { MeshStandardMaterial } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { vigiarCapitulos } from '../scripts/motion/lifecycle.ts';
-import { dprLimitado, ndcParaTela, progressoParte } from './explode.ts';
+import { distribuirEtiquetas, dprLimitado, ndcParaTela, progressoParte } from './explode.ts';
+import type { P2 } from './explode.ts';
 import { criarVidro } from './glass.ts';
 import { montarRig } from './gpu-explosao.ts';
 import type { ParteRig, RigExplosao } from './gpu-explosao.ts';
@@ -29,10 +30,11 @@ export interface OpcoesStage {
   etiquetas: HTMLElement[];
   /** Brilho roxo (DOM, atrás do canvas): o "bloom" do clímax. */
   brilho: HTMLElement | null;
+  /** Aparelho de toque: DPR ≤ 1,5 e menos taps no vidro (com mouse: DPR ≤ 2, mesmo em janela estreita). */
   mobile: boolean;
   urlModelo: string;
   /** Chamado com o FPS medido (M6). */
-  aoMedirFPS?: (fps: number, dpr: number) => void;
+  aoMedirFPS?: (fps: number, dpr: number, cena: 'vidro' | 'gpu') => void;
   /** Contexto WebGL perdido em runtime (driver, aba em segundo plano, memória): o chamador volta ao poster. */
   aoPerderContexto?: () => void;
 }
@@ -109,8 +111,25 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     return [{ el, parte, ponto: el.querySelector<HTMLElement>('.etiqueta__ponto'), linha: el.querySelector<HTMLElement>('.etiqueta__linha'), card: el.querySelector<HTMLElement>('[data-etiqueta-card]'), lx: 0, ly: 0, ax: 0, ay: 0 }];
   });
   let geometriaSuja = true;
+  // Faixa livre do palco para a GPU (px, coordenadas do palco): do fim do título/apoio até a legenda
+  // (janela larga) ou até as etiquetas (janela estreita, onde elas ficam embaixo). Medida no resize.
+  const titulo = o.palco.querySelector<HTMLElement>('.explosao__titulo');
+  const legenda = o.palco.querySelector<HTMLElement>('.explosao__legenda');
+  let bandaTopo = 0;
+  let bandaAlt = 1;
   const medirEtiquetas = () => {
-    const meioX = o.palco.clientWidth / 2;
+    const ph = o.palco.clientHeight;
+    const estreita = o.palco.clientWidth < 800;
+    const folga = 16;
+    bandaTopo = titulo ? titulo.offsetTop + titulo.offsetHeight + folga : ph * 0.4;
+    const fundo = estreita ? ph * 0.63 : ph - (legenda ? legenda.offsetHeight : 0) - 2.5 * folga;
+    bandaAlt = Math.max(120, fundo - bandaTopo);
+    // as etiquetas da janela larga se distribuem na mesma faixa (CSS: --banda-topo/--banda-alt)
+    o.palco.style.setProperty('--banda-topo', `${bandaTopo.toFixed(0)}px`);
+    o.palco.style.setProperty('--banda-alt', `${bandaAlt.toFixed(0)}px`);
+    const pw = o.palco.clientWidth;
+    distribuirSemCruzar(pw, ph, estreita);
+    const meioX = pw / 2;
     for (const e of etiquetas) {
       e.lx = e.el.offsetLeft;
       e.ly = e.el.offsetTop;
@@ -131,7 +150,7 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
   rig.aplicar(0, anel);
   await renderer.compileAsync(cena, camera);
   await ceder();
-  await renderer.compileAsync(vidro.cena, vidro.camera);
+  await vidro.compilar(renderer);
   await ceder();
   // Aquecimento: um render de cada cena com o canvas ainda invisível (opacity 0). O ANGLE/D3D11 só cria
   // pipelines e sobe buffers/ambiente no 1º draw; sem isto, a entrada no capítulo 01 custava ~250 ms.
@@ -142,8 +161,8 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
   rig.pivo.updateMatrixWorld(true);
   renderer.render(cena, camera);
   await ceder();
-  vidro.atualizar({ x: 0, y: 0, w: 64, h: 64 }, innerWidth, innerHeight, 0, new Vector2());
-  renderer.render(vidro.cena, vidro.camera);
+  vidro.renderizar(renderer, 64, 64, 1, 0, new Vector2());
+  vidro.compor(renderer, { x: 0, y: 0, w: 64, h: 64 }, innerWidth, innerHeight);
   renderer.clear();
   await ceder();
   const inclina = new Vector2();
@@ -158,7 +177,7 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
   let gpuAtivo = false;
   let pendente = true;
   let rodando = false;
-  let ultimo = 0;
+  let ultimoVidro = 0;
   let progresso = 0;
   const t0 = performance.now();
   const v = new Vector3();
@@ -168,7 +187,14 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
   let ultimoDesenho = 0;
   let quedas = 0;
 
-  const medir = (agora: number) => {
+  let cenaMedida: 'vidro' | 'gpu' = 'vidro';
+  const medir = (agora: number, cena: 'vidro' | 'gpu') => {
+    // cada amostra mede UMA cena: o shader do vidro (meta ≤ 30) ou a GPU no scroll (taxa da tela)
+    if (cena !== cenaMedida) {
+      cenaMedida = cena;
+      intervalos.length = 0;
+      ultimoDesenho = 0;
+    }
     if (ultimoDesenho && agora - ultimoDesenho < 250) intervalos.push(agora - ultimoDesenho);
     ultimoDesenho = agora;
     if (intervalos.length < 45) return;
@@ -176,7 +202,7 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     const p90 = ord[Math.floor(ord.length * 0.9)]!;
     const fps = 1000 / (ord.reduce((a, b) => a + b, 0) / ord.length);
     intervalos.length = 0;
-    o.aoMedirFPS?.(fps, renderer.getPixelRatio());
+    o.aoMedirFPS?.(fps, renderer.getPixelRatio(), cenaMedida);
     // p90 acima de ~42 ms (< 24 fps; o vidro mira 30) rebaixa DPR × 0,8 (no máx. 3 vezes) e os taps do vidro
     if (p90 > 42 && quedas < 3) {
       quedas++;
@@ -186,19 +212,65 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     }
   };
 
+  /** Câmera da explosão: GPU centrada na faixa livre do palco, recuando até caber (ver desenharGPU). */
+  const enquadrar = (w: number, h: number, topo: number, explosao: number) => {
+    const estreita = w < 800;
+    const dx = estreita ? 0 : w * 0.04;
+    const dy = bandaTopo + bandaAlt / 2 - h / 2;
+    // a 66 de distância a GPU (montada ou explodida) ocupa ~52% da altura da tela
+    const recuo = Math.max(1, (estreita ? 1.75 : 1.5) / (w / h), (0.52 * h) / bandaAlt);
+    camera.setViewOffset(w, h, -dx, -(topo + dy), w, h);
+    camera.position.set(0, 4 - 2 * explosao, (66 + 14 * explosao) * recuo);
+    camera.lookAt(0, 0, 0);
+  };
+
+  /**
+   * Linhas-guia sem cruzamento: em ordem fixa (01–04 | 05–08) elas se cruzavam (a peça 01 fica no meio da
+   * GPU explodida, a 08 na ponta). Cada etiqueta vai para a vaga (coluna e linha) que não cruza as outras,
+   * calculada na pose de leitura (explosão completa), na criação e no resize. A ordem do DOM/leitor não muda.
+   * Janela larga: 4 linhas na faixa livre ao lado da GPU. Janela estreita: 4 linhas embaixo da GPU.
+   */
+  function distribuirSemCruzar(pw: number, ph: number, estreita: boolean) {
+    const etqH = 4 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+    const cards = etiquetas.map((e) => {
+      const c = e.card ?? e.el;
+      return { w: c.offsetWidth, h: c.offsetHeight };
+    });
+    const pad = Math.min(...etiquetas.map((e) => e.el.offsetLeft));
+    const pose = rig.aplicar(0.9, null);
+    enquadrar(innerWidth, innerHeight, 0, pose.explosao);
+    rig.pivo.updateMatrixWorld(true);
+    const alvos: P2[] = etiquetas.map((e) => {
+      v.copy(e.parte.ancora);
+      e.parte.obj.localToWorld(v);
+      v.project(camera);
+      return ndcParaTela(v.x, v.y, innerWidth, innerHeight);
+    });
+    const vagas = distribuirEtiquetas(alvos, (i, vg) => {
+      const c = cards[i]!;
+      // mesmas fórmulas do CSS (Cap01Explosao.astro): topo da vaga + meio do card do nome
+      const topoVaga = estreita ? ph * (0.65 + 0.065 * vg.linha) : bandaTopo + ((bandaAlt - etqH) * vg.linha) / 3;
+      const y = topoVaga + c.h / 2;
+      return [vg.lado === 'e' ? pad + c.w + 6 : pw - pad - c.w - 6, y];
+    });
+    etiquetas.forEach((e, i) => {
+      e.el.dataset['lado'] = vagas[i]!.lado;
+      e.el.style.setProperty('--slot', String(vagas[i]!.linha));
+    });
+  }
+
   const desenharGPU = (w: number, h: number, topo: number) => {
     if (topo > h || topo < -h) {
       if (o.brilho) o.brilho.style.opacity = '0';
       return false;
     }
     // a imagem acompanha o palco (sobe/desce com ele) e fica um pouco abaixo/à direita do título
-    const dx = o.mobile ? 0 : w * 0.04;
-    // abaixo do bloco de título/apoio (que ocupa ~1/3 do palco), com respiro
-    const dy = h * 0.19;
-    camera.setViewOffset(w, h, -dx, -(topo + dy), w, h);
+    // Janela larga: GPU abaixo do bloco de título/apoio (~1/3 do palco), com respiro, um pouco à direita.
+    // Janela estreita (< 800 px, com mouse): GPU no meio, entre o título e as etiquetas (que ficam embaixo).
+    // A GPU fica centrada na faixa livre do palco (abaixo do título/apoio) e a câmera recua até ela caber:
+    // na altura (janelas baixas, ex.: 1024×700) e na largura (janelas mais altas que largas).
     const pose = rig.aplicar(progresso, anel);
-    camera.position.set(0, 4 - 2 * pose.explosao, 66 + 14 * pose.explosao);
-    camera.lookAt(0, 0, 0);
+    enquadrar(w, h, topo, pose.explosao);
     rig.pivo.updateMatrixWorld(true);
     renderer.render(cena, camera);
 
@@ -228,19 +300,25 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     return true;
   };
 
-  const desenharVidro = (w: number, h: number, agora: number, r: DOMRect) => {
+  /** Shader do vidro (≤ 30 fps) + composição na posição atual (todo quadro em que algo mudou). */
+  const desenharVidro = (w: number, h: number, agora: number, r: DOMRect, shader: boolean) => {
     if (r.bottom < 0 || r.top > h) return false;
-    inclina.lerp(alvoInclina, 0.08);
-    vidro.atualizar({ x: r.left, y: r.top, w: r.width, h: r.height }, w, h, (agora - t0) / 1000, inclina);
-    renderer.render(vidro.cena, vidro.camera);
+    if (shader) {
+      inclina.lerp(alvoInclina, 0.08);
+      vidro.renderizar(renderer, r.width, r.height, renderer.getPixelRatio(), (agora - t0) / 1000, inclina);
+    }
+    vidro.compor(renderer, { x: r.left, y: r.top, w: r.width, h: r.height }, w, h);
     return true;
   };
 
   const tick = (agora: number) => {
     if (!habilitado || (!vidroAtivo && !gpuAtivo)) return parar();
-    // o vidro anima a ≤ 30 fps; a GPU só desenha quando algo mudou
-    if (!pendente && !(vidroAtivo && agora - ultimo >= QUADRO_MS - 1)) return;
-    ultimo = agora;
+    // O shader do vidro anima a ≤ 30 fps. A tela só é redesenhada quando algo mudou: scroll/scrub (na taxa
+    // da tela: GPU e posição do vidro acompanham o conteúdo) ou um quadro novo do shader.
+    const shaderVidro = vidroAtivo && agora - ultimoVidro >= QUADRO_MS - 1;
+    if (!pendente && !shaderVidro) return;
+    // cadência fixa de 33,3 ms (média ≤ 30 fps mesmo com jitter do rAF); se atrasou mais de um quadro, recomeça
+    if (shaderVidro) ultimoVidro = agora - ultimoVidro > 2 * QUADRO_MS ? agora : ultimoVidro + QUADRO_MS;
     pendente = false;
     const w = innerWidth;
     const h = innerHeight;
@@ -251,9 +329,10 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     const rVidro = vidroAtivo ? o.ancoraVidro.getBoundingClientRect() : null;
     renderer.clear();
     if (gpuAtivo) desenharGPU(w, h, topo);
-    if (rVidro) desenharVidro(w, h, agora, rVidro);
-    // mede tanto o vidro (contínuo) quanto a GPU durante o scroll (quadros seguidos); pausas > 250 ms não contam
-    medir(agora);
+    if (rVidro) desenharVidro(w, h, agora, rVidro, shaderVidro);
+    // Com o vidro na tela, mede os quadros do shader (meta ≤ 30); sem ele, os quadros da GPU no scroll.
+    // Pausas > 250 ms não contam.
+    if (vidroAtivo ? shaderVidro : gpuAtivo) medir(agora, vidroAtivo ? 'vidro' : 'gpu');
     if (!vidroAtivo) parar();
   };
 
@@ -272,8 +351,9 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     if (gpuAtivo || vidroAtivo) iniciar();
   };
 
+  // a GPU e a posição do vidro seguem o conteúdo: redesenha no próximo quadro (o shader continua ≤ 30 fps)
   const aoScroll = () => {
-    if (gpuAtivo) pedir();
+    if (gpuAtivo || vidroAtivo) pedir();
   };
   const aoResize = () => {
     aplicarTamanho();
@@ -298,6 +378,7 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
   const aoContextoPerdido = (e: Event) => {
     e.preventDefault();
     parar();
+    for (const et of etiquetas) et.el.style.removeProperty('opacity');
     o.explosao.classList.remove('is-3d');
     o.abertura.classList.remove('is-3d');
     o.canvas.classList.remove('is-ativo');
@@ -312,7 +393,9 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
   addEventListener('pointermove', aoPonteiro, { passive: true });
   o.explosao.classList.add('is-3d');
   o.abertura.classList.add('is-3d');
-  geometriaSuja = true;
+  // mede o layout e escolhe as vagas das etiquetas já agora (cap. 01 ainda fora da tela), e não no
+  // 1º quadro do scroll: a busca das vagas sem cruzamento custa ~30 ms
+  medirEtiquetas();
   pedir();
 
   return {
@@ -322,6 +405,8 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     },
     definirHabilitado(sim) {
       habilitado = sim;
+      // estático (lite/reduce): a lista de peças volta a ser texto normal, sem opacidade/transform da stage
+      if (!sim) for (const e of etiquetas) e.el.style.removeProperty('opacity');
       o.explosao.classList.toggle('is-3d', sim);
       o.abertura.classList.toggle('is-3d', sim);
       if (!sim && o.brilho) o.brilho.style.opacity = '0';
@@ -340,6 +425,7 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
       removeEventListener('resize', aoResize);
       removeEventListener('pointermove', aoPonteiro);
       o.canvas.removeEventListener('webglcontextlost', aoContextoPerdido);
+      for (const e of etiquetas) e.el.style.removeProperty('opacity');
       o.explosao.classList.remove('is-3d');
       o.abertura.classList.remove('is-3d');
       o.canvas.classList.remove('is-ativo');

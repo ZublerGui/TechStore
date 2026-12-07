@@ -105,6 +105,7 @@ export function montagem(_c: Condicoes, estatico: boolean): (() => void) | void 
 
   secao.classList.toggle('is-seq', !estatico);
   if (estatico) return; // estado final: poster do quadro final, sem pin
+  secao.dataset['pin'] = 'sticky';
 
   const etapas = [...secao.querySelectorAll<HTMLElement>('.montagem__etapas li')];
   const n = Number(secao.dataset['quadros'] ?? 0);
@@ -157,7 +158,9 @@ export function montagem(_c: Condicoes, estatico: boolean): (() => void) | void 
     {
       p: 1,
       ease: 'none',
-      scrollTrigger: { trigger: palco, start: 'top top', end: '+=200%', pin: true, scrub: true, anticipatePin: 1 },
+      // "pin" = position: sticky no CSS (.is-seq): o gatilho é o capítulo inteiro (100svh + 200svh).
+      // scrub: 1 (igual ao cap. 01): o índice do quadro anda suavizado, sem pular quadros num giro rápido.
+      scrollTrigger: { trigger: secao, start: 'top top', end: 'bottom bottom', scrub: 1 },
       onUpdate: () => {
         p = proxy.p;
         desenhar();
@@ -170,5 +173,7 @@ export function montagem(_c: Condicoes, estatico: boolean): (() => void) | void 
     tween.scrollTrigger?.kill();
     tween.kill();
     etapas.forEach((e) => e.classList.remove('is-atual'));
+    secao.classList.remove('is-seq');
+    delete secao.dataset['pin'];
   };
 }

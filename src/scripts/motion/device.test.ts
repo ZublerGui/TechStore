@@ -29,3 +29,18 @@ test('vários motivos ao mesmo tempo', () => {
   assert.equal(r.lite, true);
   assert.equal(r.motivos.length, 4);
 });
+
+test('estreito (Fase 3): toque ≤ 768 px ou qualquer aparelho ≤ 599 px; mouse em 600–768 px anima', async () => {
+  const { ehEstreito, MQ_ESTREITO } = await import('./device.ts');
+  assert.equal(ehEstreito(390, true), true);
+  assert.equal(ehEstreito(768, true), true);
+  assert.equal(ehEstreito(769, true), false);
+  assert.equal(ehEstreito(599, false), true);
+  assert.equal(ehEstreito(600, false), false);
+  assert.equal(ehEstreito(768, false), false);
+  assert.equal(ehEstreito(1024, false), false);
+  // a media query cobre os mesmos três casos
+  assert.match(MQ_ESTREITO, /\(max-width: 768px\) and \(pointer: coarse\)/);
+  assert.match(MQ_ESTREITO, /\(max-width: 768px\) and \(hover: none\)/);
+  assert.match(MQ_ESTREITO, /\(max-width: 599px\)/);
+});

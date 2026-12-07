@@ -1,6 +1,11 @@
 // GPU genérica PROCEDURAL (M2). Dono: motion. Original: sem logos, sem marca, sem forma de produto real.
 // Usado só offline (src/three/tools) para gerar public/models/gpu.glb, os frames do capítulo 02 e os posters.
 // Unidades ≈ cm. Eixos: X = comprimento, Y = altura, Z = espessura (fans em +Z, backplate em −Z).
+// Pilha em Z no estado montado (Fase 3, encaixe físico; folgas ≤ 0,1 cm):
+//   backplate −2,50…−2,20 · PCB −2,03…−1,87 · chips −1,84…−1,55 · base do dissipador −1,55…−1,05
+//   aletas −1,00…1,00 (heatpipes atravessam as aletas e encostam na base) · shroud 1,07…2,13
+//   ventoinhas DENTRO das aberturas do shroud: pás 1,34…2,07, hub 1,33…2,03 (rente à face, folga radial ~0,1)
+//   suporte de I/O em x = −14,9 cobrindo −2,4…2,1; PCB vai até a face interna do suporte.
 import {
   BoxGeometry,
   CatmullRomCurve3,
@@ -94,15 +99,15 @@ export function criarGPU(): Group {
 
   // ── PCB + dedos PCIe + conector de energia ──────────────────────────────────────────────
   {
-    const g = parte('pcb', [-1.2, 0.1, -1.95]);
-    g.add(malha('pcb_placa', caixa(25.5, 10.6, 0.16, 0, 0, 0), 'pcb', mats));
+    const g = parte('pcb', [-1.6, 0.1, -1.95]);
+    g.add(malha('pcb_placa', caixa(26.4, 10.6, 0.16, 0, 0, 0), 'pcb', mats));
     const dedos: BufferGeometry[] = [];
-    for (let i = 0; i < 34; i++) dedos.push(caixa(0.16, 0.7, 0.18, -8.2 + i * 0.26, -5.6, 0));
+    for (let i = 0; i < 34; i++) dedos.push(caixa(0.16, 0.7, 0.18, -7.8 + i * 0.26, -5.6, 0));
     g.add(malha('pcb_pcie', mergeGeometries(dedos), 'aco', mats));
-    g.add(malha('pcb_conector', caixa(2.2, 0.9, 0.9, 6.5, 5.6, 0.45), 'grafite-0', mats));
+    g.add(malha('pcb_conector', caixa(2.2, 0.9, 0.85, 6.9, 5.6, 0.505), 'grafite-0', mats));
     // trilhas como luz (blueprint gravado na placa)
     const trilhas: BufferGeometry[] = [];
-    for (let i = 0; i < 9; i++) trilhas.push(caixa(7 + (i % 3) * 2.5, 0.05, 0.02, -6.5 + (i % 4) * 1.2, -3.6 + i * 0.85, 0.09));
+    for (let i = 0; i < 9; i++) trilhas.push(caixa(7 + (i % 3) * 2.5, 0.05, 0.02, -6.1 + (i % 4) * 1.2, -3.6 + i * 0.85, 0.09));
     g.add(malha('pcb_trilhas', mergeGeometries(trilhas), 'luz-verde', mats));
   }
 
@@ -119,8 +124,10 @@ export function criarGPU(): Group {
   // ── dissipador: base + aletas (InstancedMesh) ──────────────────────────────────────────
   {
     const g = parte('heatsink', [0, 0, -0.3]);
-    g.add(malha('heatsink_base', caixa(9, 8, 0.5, -2.2, 0.3, -1.15), 'aco', mats));
-    const aleta = new BoxGeometry(0.09, 10.2, 2.6);
+    // base apoiada no die (topo do die em z = −1,55); aletas da base (−1,0) até logo abaixo do shroud (1,0)
+    g.add(malha('heatsink_base', caixa(9, 8, 0.5, -2.2, 0.3, -1.0), 'aco', mats));
+    const aleta = new BoxGeometry(0.09, 10.2, 2.0);
+    aleta.translate(0, 0, 0.3);
     const inst = new InstancedMesh(aleta, criarOuPegar(mats, 'aletas'), ALETAS);
     inst.name = 'heatsink_fins';
     const m = new Matrix4();
@@ -181,7 +188,7 @@ export function criarGPU(): Group {
 
   // ── fans: hub + 13 pás + anel (o anel do hub acende roxo no clímax) ────────────────────
   centrosFans.forEach(([x, y], i) => {
-    const g = parte(`fan_${i + 1}` as NomeParte, [x, y, 2.05]);
+    const g = parte(`fan_${i + 1}` as NomeParte, [x, y, 1.58]);
     // pá varrida (bordo de ataque curvo, ponta larga): desenho genérico
     const pa = new Shape();
     pa.moveTo(1.25, -0.32);
@@ -195,28 +202,30 @@ export function criarGPU(): Group {
     for (let k = 0; k < n; k++) {
       const gk = base.clone();
       gk.translate(0, 0, -0.04);
-      gk.rotateX(0.42); // passo da pá
+      gk.rotateX(0.32); // passo da pá (cabe na espessura do shroud)
       gk.rotateZ((k / n) * Math.PI * 2 + i * 0.4);
       pas.push(gk);
     }
     g.add(malha(`fan_${i + 1}_pas`, mergeGeometries(pas), 'grafite-2', mats));
-    const hub = new CylinderGeometry(1.32, 1.32, 0.55, 40);
+    const hub = new CylinderGeometry(1.32, 1.32, 0.7, 40);
     hub.rotateX(Math.PI / 2);
+    hub.translate(0, 0, 0.1);
     g.add(malha(`fan_${i + 1}_hub`, hub, 'grafite-3', mats));
-    g.add(malha(`fan_${i + 1}_anel`, new TorusGeometry(1.05, 0.05, 6, 48).translate(0, 0, 0.29), 'luz-roxa', mats));
+    g.add(malha(`fan_${i + 1}_anel`, new TorusGeometry(1.05, 0.05, 6, 48).translate(0, 0, 0.46), 'luz-roxa', mats));
   });
 
   // ── bracket: chapa de I/O com ventilação e portas genéricas ────────────────────────────
   {
-    const g = parte('bracket', [-14.9, 0.2, 0.2]);
-    const s = retArredondado(4.2, 12, 0.15) as Shape;
+    const g = parte('bracket', [-14.9, 0.2, -0.15]);
+    const s = retArredondado(4.5, 12, 0.15) as Shape;
     for (let i = 0; i < 6; i++) s.holes.push(retArredondado(0.5, 2.6, 0.2, -1.1 + (i % 3) * 1.1, 3.3 - Math.floor(i / 3) * 3.2, new Path()) as Path);
     const placa = new ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: false, curveSegments: 4 });
     placa.translate(0, 0, -0.06);
     placa.rotateY(Math.PI / 2);
     g.add(malha('bracket_placa', placa, 'aco', mats));
     const portas: BufferGeometry[] = [];
-    for (let i = 0; i < 4; i++) portas.push(caixa(0.9, 0.7, 1.5, 0.4, -1.2 - i * 1.1, -0.9));
+    // portas soldadas no PCB (z −1,87…−0,97) atravessando o suporte (face externa em x = −14,95)
+    for (let i = 0; i < 4; i++) portas.push(caixa(1.5, 0.7, 0.9, 0.7, -1.2 - i * 1.1, -1.27));
     g.add(malha('bracket_portas', mergeGeometries(portas), 'grafite-0', mats));
   }
 

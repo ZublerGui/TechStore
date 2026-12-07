@@ -1,6 +1,6 @@
 # Assets 3D, sequência e posters — créditos e licenças
 
-Dono: `motion`. Atualizado em 06/12/2026 (M6).
+Dono: `motion`. Atualizado em 06/12/2026 (Fase 3).
 
 ## Resumo
 
@@ -63,10 +63,11 @@ Quem decide o modo é `src/scripts/motion/story.ts` → `device.ts`, antes de ba
 
 | Situação | O que acontece | Estado final mostrado |
 |---|---|---|
-| `(max-width: 768px)`, `hardwareConcurrency <= 4`, `deviceMemory <= 4` ou `prefers-reduced-motion: reduce` | **lite**: não baixa GSAP, three nem a sequência. Os capítulos aparecem com fades CSS (`[data-revelar]`, scroll-driven dentro de `@supports`; nada com reduce). | Posters AVIF/WebP: `gpu-hero`, `gpu-explodida` (com a lista das 8 peças), `montagem-final` (com as 7 etapas). Sem pin. |
+| Tela estreita (`MQ_ESTREITO`: ≤ 768 px **em aparelho de toque** ou ≤ 599 px em qualquer aparelho; Fase 3), `hardwareConcurrency <= 4`, `deviceMemory <= 4` ou `prefers-reduced-motion: reduce` | **lite**: não baixa GSAP, three nem a sequência. Os capítulos aparecem com fades CSS (`[data-revelar]`, scroll-driven dentro de `@supports`; nada com reduce). | Posters AVIF/WebP: `gpu-hero`, `gpu-explodida` (com a lista das 8 peças), `montagem-final` (com as 7 etapas). Sem pin. |
 | Sem WebGL2, ou só renderização por software (`failIfMajorPerformanceCaveat`) | GSAP carrega, mas o cap. 01 não faz pin e não baixa o three. O cap. 02 (sequência em canvas 2D) continua. | Poster `gpu-explodida`, sem pin. |
 | Falha do 3D em runtime (erro de import/GLB/shader ou `webglcontextlost`) | A stage se desmonta, o pin do cap. 01 é desfeito (`kill(true)` + `refresh`) e volta o poster. Aviso `[motion] 3D indisponível` no console. | Poster `gpu-explodida`. |
-| `reduce` ligado com a página aberta | O `gsap.matchMedia` reverte os pins/scrubs e chama o modo estático: a stage para (`definirHabilitado(false)`), sem pin. | Posters. |
+| `reduce` ligado, ou a janela fica estreita, com a página aberta | O `gsap.matchMedia` reverte os pins/scrubs e chama o modo estático: a stage para (`definirHabilitado(false)`), sem pin. | Posters. |
+| A janela deixa de ser estreita (ou `reduce` desliga) com a página aberta | `story.ts` escuta as media queries: se o completo ainda não foi baixado, baixa agora; daí em diante o `gsap.matchMedia` recria pins, scrub e stage. Sem recarregar. | Animação completa. |
 | Aba em segundo plano / capítulo fora da tela | `setAnimationLoop(null)` (IntersectionObserver + `visibilitychange`). | — |
 
 Para testar: `?motion=completo` força o modo completo (mesmo em 390 px ou com reduce, só para QA), `?motion=lite` força o lite. Sem WebGL: Chromium com `--disable-webgl --disable-3d-apis`. Perda de contexto: `document.querySelector('[data-story-canvas]').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()`.
@@ -142,6 +143,59 @@ Durante o scroll (3 execuções do script da QA, janelas `fase: 'scroll'`):
 - No máximo 1 quadro > 50 ms por janela: 67–70 ms, sem script (`blockingDuration` 0), na saída do pin do cap. 01 (y ≈ 3000) e, às vezes, em y ≈ 2000. É trabalho de raster/compositor (soltar o pin e o 1º `drawImage` da sequência).
 - **Nenhuma tarefa JS longa do motion no scroll.**
 - Stage (vidro): 30–31 fps.
+
+## Fase 3 (06/12/2026): scroll, fluidez, encaixe e janelas
+
+### 1. Scroll que "disparava"
+Medido com a posição de documento do cap. 03 e o `scrollHeight` a cada quadro, rolando a roda em passos fixos:
+- **Salto de ~1.100 px no meio do scroll.** Quando a stage 3D chegava, a classe `.is-3d` trocava o layout do cap. 01 (poster → palco de 100svh) e o `ScrollTrigger.refresh()` encolhia a página. Se o usuário já tinha passado do cap. 01, tudo abaixo "pulava".
+- **CLS de 1,67 no Chromium** (0,671 ao entrar e 0,999 ao sair do pin), vindo do `.explosao__palco`. É a troca static ↔ fixed do pin do ScrollTrigger.
+
+Correção:
+- Os dois "pins" (cap. 01 e cap. 02) agora são **`position: sticky`** no CSS. O capítulo tem 100svh de palco + o percurso (240svh e 200svh), e o ScrollTrigger só faz o scrub, com o gatilho no capítulo inteiro (`start: 'top top'`, `end: 'bottom bottom'`).
+- Não há mais pin-spacer, troca static/fixed nem `anticipatePin`, e o scroll fica no compositor.
+- O layout do palco (`.is-palco`) é aplicado **antes** de o ScrollTrigger medir; a chegada da stage só troca o poster pelo canvas.
+- Marcador para testes: `section[data-pin="sticky"]` (substitui `.pin-spacer`).
+
+Resultado no build, de 1024×700 a 1536×740:
+- CLS durante o scroll: **0,0000** (antes 1,67).
+- Nenhuma mudança de layout depois do 1º scroll (antes: −1.108 px).
+- Maior Δ de scrollY por quadro = passo da roda (100 px), sem Δ negativo.
+- Firefox e WebKit: palcos sticky com `top = 0` durante o percurso e nenhuma mudança de layout no scroll.
+
+### 2. Fluidez
+- `scrub: 1` nos dois capítulos (antes a montagem usava `scrub: true`, sem suavização). O índice da sequência anda suavizado e não pula quadros num giro rápido; o progresso da explosão também é interpolado por quadro.
+- O vidro do cap. 00 virou 2 passos. O shader (caro) roda **≤ 30 fps em cadência fixa** num alvo próprio (`WebGLRenderTarget`); a composição na posição da âncora acontece a cada quadro de tela. Antes, o vidro só se movia a 30 fps e "tremia" em relação ao poster durante o scroll.
+- A GPU redesenha a cada scroll/scrub, na taxa da tela.
+- Amostras `stage` de `window.__motionFPS` trazem `cena: 'vidro' | 'gpu'`. O vidro dá 30,0 fps parado, tanto a 60 Hz quanto a 144 Hz. A GPU acompanha o scroll.
+
+### 3. Encaixe das peças (modelo regenerado)
+- As ventoinhas ficavam 0,5 cm para fora do shroud. Agora ficam **dentro das aberturas**: pás em z 1,42…2,06 e hub em z 1,33…2,03, contra a face do shroud em 2,13. O passo das pás caiu de 0,42 para 0,32 rad para caberem na espessura. A folga radial é 0,11 (pás até r 4,24; furo de 4,35).
+- A base do dissipador **apoia no die** (antes atravessava os chips em 0,15). As aletas vão da base até logo abaixo do shroud (−1,00…1,00), sem tocar nos chips nem nas ventoinhas.
+- O PCB vai até a face interna do suporte de I/O. As portas estão soldadas no PCB e atravessam o suporte. O suporte cobre a espessura da placa (−2,4…2,1). O conector de energia não encosta nas aletas.
+- Na explosão, cada peça sai e volta **pelo próprio eixo de montagem** (`eixo` no `COREO`): ventoinhas, shroud, dissipador e heatpipes em +Z; chips, PCB e backplate em −Z; suporte em −X. Antes, o vetor centro→peça dava deriva lateral. Em p = 0, cada peça fica exatamente na posição montada.
+- `npm run build:assets -- --gpu`:
+  - GLB: 123,4 KB, 18.988 triângulos, 10 partes.
+  - Sequência: d 1,69 MB AVIF, m 0,50 MB AVIF.
+  - Posters: 6–28 KB AVIF.
+  - Tudo dentro do orçamento.
+
+### 4. Janela fora da tela cheia / regra de "estreito"
+- A QA e eu não reproduzimos falha entre 1024 e 1600 px, nem com resize, no Chromium headless e headed (janela real com escala de 125%). O caso real era uma janela com escala do Windows que ficava com ≤ 768 px CSS e caía no lite pela regra antiga.
+- **Nova regra (decisão do usuário):** lite só com ≤ 768 px em aparelho de toque, ou ≤ 599 px em qualquer aparelho. PC com mouse em 600–768 px anima. Implementada em `device.ts` (`MQ_ESTREITO`, `ehEstreito`, com teste) e em `gsap.ts` (mesma media query no `matchMedia`).
+- A troca funciona **nos dois sentidos, sem recarregar**. Verificado: 560 → 1280 → 700 → 560 → 1366 com mouse, e 1024 ↔ 700 com toque.
+- Janela estreita com mouse (600–799 px):
+  - A GPU fica na faixa entre o título e as etiquetas, e a câmera recua para ela caber.
+  - As etiquetas ficam em 2 colunas compactas embaixo, só com o nome; a descrição continua para leitor de tela.
+  - O DPR segue o tipo de aparelho (≤ 2 com mouse, ≤ 1,5 no toque).
+- Janelas baixas (ex.: 1024×700): a GPU e as 4 linhas de etiquetas se distribuem na **faixa livre medida** abaixo do título (`--banda-topo`/`--banda-alt`), e a câmera recua até a GPU caber. Antes, a GPU cobria o texto de apoio.
+- O topo dos palcos desconta a **altura real do cabeçalho** (`--cabecalho-h`, por ResizeObserver), que vira 2 linhas em janelas estreitas.
+- **Linhas-guia sem cruzamento** (pedido do lead, todas as larguras):
+  - Na criação da stage e no resize, `distribuirEtiquetas` (`explode.ts`, com teste) escolhe a coluna e a linha de cada etiqueta para que as linhas-guia não se cruzem na pose de leitura (explosão completa).
+  - Ela testa as 70 divisões em colunas × 4! × 4! ordens e, no empate, fica com a mais próxima de 01–04 | 05–08. Custa ~30 ms, fora do scroll.
+  - A ordem do DOM e do leitor de tela continua 01–08; só a posição visual muda (`data-lado` + `--slot`).
+  - Medido no build (600–1440 px): 0 cruzamentos com a explosão completa. Antes eram 1–2 em 600–799 px e 4 em 1440. No meio do movimento sobra no máximo 1 cruzamento transitório, com as peças ainda se separando.
+- A legenda FIG. 01 do palco tem margem dos dois lados (`inset-inline: var(--page-pad)`); em 600 px, a 2ª linha fica a 27 px da borda.
 
 ## Assets de terceiros considerados e descartados
 

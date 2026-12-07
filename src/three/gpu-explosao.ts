@@ -2,10 +2,12 @@
 // Usado pela stage (runtime) e pelas ferramentas offline (poster da vista explodida) — mesma pose nos dois.
 import { Box3, Group, Vector3 } from 'three';
 import type { MeshStandardMaterial, Object3D } from 'three';
-import { fases, PARTES, progressoParte, vetorExplosao } from './explode.ts';
+import { fases, PARTES, progressoParte } from './explode.ts';
 import type { NomeParte, V3 } from './explode.ts';
 
 interface Coreografia {
+  /** Eixo de montagem da peça (espaço do modelo): ela sai e volta por ele, sem deriva lateral. */
+  eixo: V3;
   dist: number;
   atraso: number;
   giroZ?: number;
@@ -14,16 +16,16 @@ interface Coreografia {
 
 /** Distância (cm), atraso e giro por parte. Camadas externas saem primeiro. */
 const COREO: Record<NomeParte, Coreografia> = {
-  fan_1: { dist: 12, atraso: 0, giroZ: Math.PI * 1.4 },
-  fan_2: { dist: 11, atraso: 0.04, giroZ: -Math.PI * 1.4 },
-  fan_3: { dist: 12, atraso: 0.08, giroZ: Math.PI * 1.4 },
-  shroud: { dist: 7.5, atraso: 0.1, giroX: -0.12 },
-  bracket: { dist: 5, atraso: 0.14 },
-  backplate: { dist: 8, atraso: 0.16, giroX: 0.1 },
-  heatpipes: { dist: 2.6, atraso: 0.3 },
-  heatsink: { dist: 1.6, atraso: 0.26 },
-  pcb: { dist: 4.6, atraso: 0.22 },
-  chips: { dist: 2.4, atraso: 0.3 },
+  fan_1: { eixo: [0, 0, 1], dist: 12, atraso: 0, giroZ: Math.PI * 1.4 },
+  fan_2: { eixo: [0, 0, 1], dist: 11, atraso: 0.04, giroZ: -Math.PI * 1.4 },
+  fan_3: { eixo: [0, 0, 1], dist: 12, atraso: 0.08, giroZ: Math.PI * 1.4 },
+  shroud: { eixo: [0, 0, 1], dist: 7.5, atraso: 0.1, giroX: -0.12 },
+  bracket: { eixo: [-1, 0, 0], dist: 5, atraso: 0.14 },
+  backplate: { eixo: [0, 0, -1], dist: 8, atraso: 0.16, giroX: 0.1 },
+  heatpipes: { eixo: [0, 0, 1], dist: 2.6, atraso: 0.3 },
+  heatsink: { eixo: [0, 0, 1], dist: 1.6, atraso: 0.26 },
+  pcb: { eixo: [0, 0, -1], dist: 4.6, atraso: 0.22 },
+  chips: { eixo: [0, 0, -1], dist: 2.4, atraso: 0.3 },
 };
 const DURACAO = 0.6;
 
@@ -64,7 +66,6 @@ export function montarRig(modelo: Object3D): RigExplosao {
   pivo.add(modelo);
   pivo.updateMatrixWorld(true);
 
-  const centroM: V3 = [0, 0, 0];
   const partes: ParteRig[] = [];
   for (const nome of PARTES) {
     const obj = modelo.getObjectByName(nome);
@@ -72,9 +73,8 @@ export function montarRig(modelo: Object3D): RigExplosao {
     const caixa = new Box3().setFromObject(obj);
     const cMundo = caixa.getCenter(new Vector3());
     const ancora = obj.worldToLocal(cMundo.clone());
-    const d = vetorExplosao([cMundo.x, cMundo.y, cMundo.z], centroM);
-    // o vetor está no espaço do pivô; converte para o espaço do pai da parte (o modelo)
-    const dir = new Vector3(...d);
+    // eixo próprio de montagem (o modelo não tem rotação dentro do pivô, então vale no espaço do pai)
+    const dir = new Vector3(...COREO[nome].eixo);
     partes.push({ nome, obj, base: obj.position.clone(), dir, ancora, coreo: COREO[nome] });
   }
 

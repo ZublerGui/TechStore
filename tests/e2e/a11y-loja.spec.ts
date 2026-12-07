@@ -140,3 +140,22 @@ test('alvos de toque ≥ 24 px (WCAG 2.5.8) em 390 px', async ({ page }) => {
     expect(pequenos.slice(0, 5), `${rota}: ${pequenos.length}`).toEqual([]);
   }
 });
+
+test('carrinho com itens: botões − e + (.cart-qbtn) com 44×44 px em 390 px e nome acessível', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(([k, v]) => localStorage.setItem(k, v), ['techstore:cart:v1', JSON.stringify({ v: 1, itens: [{ id: 'amd-ryzen-5-5500', qtd: 1 }, { id: 'msi-pro-a620m-b-evo', qtd: 2 }] })] as [string, string]);
+  await page.goto('/carrinho');
+  await expect(page.locator('cart-page table.cp-tabela')).toBeVisible();
+  const btns = page.locator('.cart-qbtn');
+  const n = await btns.count();
+  expect(n).toBeGreaterThanOrEqual(4);
+  for (let i = 0; i < n; i++) {
+    const b = await btns.nth(i).boundingBox();
+    expect(b!.width, `largura do botão ${i}`).toBeGreaterThanOrEqual(43.5);
+    expect(b!.height, `altura do botão ${i}`).toBeGreaterThanOrEqual(43.5);
+    const nome = (await btns.nth(i).getAttribute('aria-label')) ?? (await btns.nth(i).innerText());
+    expect(nome.trim().length, `nome acessível do botão ${i}`).toBeGreaterThan(0);
+  }
+  const fonte = await btns.first().evaluate((e) => getComputedStyle(e).fontFamily);
+  expect(fonte).toMatch(/mono/i);
+});

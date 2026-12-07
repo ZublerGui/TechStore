@@ -3,7 +3,7 @@
 import { gsap, ScrollTrigger } from './gsap.ts';
 import type { Condicoes } from './gsap.ts';
 import { depoisDoLCP, lcpPronto } from './after-lcp.ts';
-import { temWebGL2 } from './device.ts';
+import { MQ_TOQUE, temWebGL2 } from './device.ts';
 import { quandoPerto } from './lifecycle.ts';
 import { registrarFPS } from './fps-registro.ts';
 import type { Stage } from '../../three/stage.ts';
@@ -49,7 +49,7 @@ function carregarStage(mobile: boolean): Promise<Stage | null> {
         brilho: document.querySelector<HTMLElement>('[data-story-brilho]'),
         mobile,
         urlModelo: '/models/gpu.glb',
-        aoMedirFPS: (fps, dpr) => registrarFPS('stage', fps, dpr),
+        aoMedirFPS: (fps, dpr, cena) => registrarFPS('stage', fps, dpr, { cena }),
         aoPerderContexto: () => falhou('contexto WebGL perdido'),
       }),
     )
@@ -57,7 +57,7 @@ function carregarStage(mobile: boolean): Promise<Stage | null> {
       stage = s;
       s.definirExplosao(progresso);
       s.definirHabilitado(habilitado);
-      ScrollTrigger.refresh();
+      // sem ScrollTrigger.refresh(): a stage não muda alturas (o layout do palco já foi aplicado com o pin)
       return s;
     })
     .catch((e: unknown) => {
@@ -67,7 +67,7 @@ function carregarStage(mobile: boolean): Promise<Stage | null> {
   return carregando;
 }
 
-export function explosao(c: Condicoes, estatico: boolean, forcado: boolean): (() => void) | void {
+export function explosao(_c: Condicoes, estatico: boolean, forcado: boolean): (() => void) | void {
   const secao = document.querySelector<HTMLElement>('[data-capitulo="explosao"]');
   const palco = secao?.querySelector<HTMLElement>('[data-palco]');
   if (!secao || !palco) return;
@@ -80,12 +80,17 @@ export function explosao(c: Condicoes, estatico: boolean, forcado: boolean): (()
   pode3D ??= forcado || temWebGL2();
   if (!pode3D) return;
 
+  // Layout final do palco ANTES do pin medir (ver Cap01Explosao.astro): a stage chegar depois não muda alturas.
+  secao.classList.add('is-palco');
+  secao.dataset['pin'] = 'sticky';
+
   // scrub: 1 suaviza um proxy; a stage desenha sob demanda a cada atualização
   const proxy = { p: 0 };
   const tween = gsap.fromTo(proxy, { p: 0 }, {
     p: 1,
     ease: 'none',
-    scrollTrigger: { trigger: palco, start: 'top top', end: '+=240%', pin: true, scrub: 1, anticipatePin: 1 },
+    // "pin" = position: sticky no CSS (.is-palco); o gatilho é o capítulo inteiro (100svh + 240svh)
+    scrollTrigger: { trigger: secao, start: 'top top', end: 'bottom bottom', scrub: 1 },
     onUpdate: () => {
       progresso = proxy.p;
       stage?.definirExplosao(progresso);
@@ -96,14 +101,19 @@ export function explosao(c: Condicoes, estatico: boolean, forcado: boolean): (()
   const desfazer = () => {
     tween.scrollTrigger?.kill(true);
     tween.kill();
+    secao.classList.remove('is-palco');
+    delete secao.dataset['pin'];
     ScrollTrigger.refresh();
   };
   aoFalhar = desfazer;
-  void carregarStage(c.isMobile);
+  // teto de DPR/qualidade pelo tipo de aparelho (toque = 1,5), não pela largura: janela estreita com mouse usa 2
+  void carregarStage(matchMedia(MQ_TOQUE).matches);
 
   return () => {
     if (aoFalhar === desfazer) aoFalhar = null;
     tween.scrollTrigger?.kill();
     tween.kill();
+    secao.classList.remove('is-palco');
+    delete secao.dataset['pin'];
   };
 }

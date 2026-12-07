@@ -1,8 +1,9 @@
 // Vidro em shader do capítulo 00 (M5). Dono: motion. GLSL (o build WebGPU/TSL passou de 250 KB gzip).
 // Técnica: SDF de caixa arredondada (raymarch), dispersão por taps de IOR (o nº de taps é o controle de qualidade),
 // aro por fresnel verde com UM hotspot roxo (o roxo do viewport do capítulo 00). Fundo refratado procedural
-// (grade de blueprint + trilhas + luz verde por baixo): nada de textura baixada. Roda a ≤ 30 fps (a stage limita).
-import { GLSL3, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, Vector3 } from 'three';
+// (grade de blueprint + trilhas + luz verde por baixo): nada de textura baixada. O shader roda a ≤ 30 fps num alvo próprio; a composição na tela segue o scroll a cada quadro.
+import { GLSL3, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, UnsignedByteType, Vector2, Vector3, WebGLRenderTarget } from 'three';
+import type { WebGLRenderer } from 'three';
 import { corDoToken } from './paleta.ts';
 
 const VERT = /* glsl */ `
@@ -102,23 +103,41 @@ void main(){
 }`;
 
 export interface Vidro {
-  cena: Scene;
-  camera: OrthographicCamera;
-  /** Atualiza tamanho/posição (px do viewport), tempo e inclinação. */
-  atualizar(rect: { x: number; y: number; w: number; h: number }, vw: number, vh: number, tempo: number, inclina: Vector2): void;
+  /** Roda o shader (caro) no alvo próprio, no tamanho do retângulo em px CSS × dpr. A stage chama a ≤ 30 fps. */
+  renderizar(renderer: WebGLRenderer, w: number, h: number, dpr: number, tempo: number, inclina: Vector2): void;
+  /** Compõe o último quadro do shader na posição atual (px do viewport). Barato: a stage chama a cada quadro
+   *  de tela, então o vidro acompanha o scroll na taxa da tela sem o shader passar de 30 fps. */
+  compor(renderer: WebGLRenderer, rect: { x: number; y: number; w: number; h: number }, vw: number, vh: number): void;
+  /** Pré-compila os dois programas no estado em que serão usados (alvo próprio e tela). */
+  compilar(renderer: WebGLRenderer): Promise<void>;
   definirTaps(n: number): void;
   descartar(): void;
 }
 
+const VERT_COMPOR = /* glsl */ `
+out vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+// copia o texel como está (o shader do vidro já escreveu cor pré-multiplicada em sRGB)
+const FRAG_COMPOR = /* glsl */ `
+in vec2 vUv;
+layout(location = 0) out highp vec4 cor;
+uniform sampler2D tVidro;
+void main() { cor = texture(tVidro, vUv); }`;
+
 export function criarVidro(): Vidro {
-  const cena = new Scene();
-  const camera = new OrthographicCamera(0, 1, 0, -1, -10, 10);
+  // passo 1: shader → alvo (quad unitário que preenche o alvo inteiro)
+  const cenaShader = new Scene();
+  const camShader = new OrthographicCamera(-0.5, 0.5, 0.5, -0.5, -10, 10);
   const mat = new ShaderMaterial({
     glslVersion: GLSL3,
     vertexShader: VERT,
     fragmentShader: FRAG,
-    transparent: true,
-    premultipliedAlpha: true,
+    // grava a saída (já pré-multiplicada) crua no alvo; a mistura com o fundo acontece no passo 2
+    blending: NoBlending,
     depthTest: false,
     depthWrite: false,
     uniforms: {
@@ -134,22 +153,60 @@ export function criarVidro(): Vidro {
     },
   });
   const geo = new PlaneGeometry(1, 1);
-  const malha = new Mesh(geo, mat);
+  const malhaShader = new Mesh(geo, mat);
+  malhaShader.frustumCulled = false;
+  cenaShader.add(malhaShader);
+  const alvo = new WebGLRenderTarget(1, 1, { depthBuffer: false, type: UnsignedByteType, generateMipmaps: false });
+
+  // passo 2: alvo → tela, na posição atual da âncora
+  const cena = new Scene();
+  const camera = new OrthographicCamera(0, 1, 0, -1, -10, 10);
+  const matCompor = new ShaderMaterial({
+    glslVersion: GLSL3,
+    vertexShader: VERT_COMPOR,
+    fragmentShader: FRAG_COMPOR,
+    transparent: true,
+    premultipliedAlpha: true,
+    depthTest: false,
+    depthWrite: false,
+    uniforms: { tVidro: { value: alvo.texture } },
+  });
+  const malha = new Mesh(geo, matCompor);
   malha.frustumCulled = false;
   cena.add(malha);
 
+  const renderizar: Vidro['renderizar'] = (renderer, w, h, dpr, tempo, inclina) => {
+    const lw = Math.max(1, Math.round(w * dpr));
+    const lh = Math.max(1, Math.round(h * dpr));
+    if (alvo.width !== lw || alvo.height !== lh) alvo.setSize(lw, lh);
+    mat.uniforms['uTam']!.value.set(w, h);
+    mat.uniforms['uTempo']!.value = tempo;
+    mat.uniforms['uInclina']!.value.copy(inclina);
+    const antes = renderer.getRenderTarget();
+    renderer.setRenderTarget(alvo);
+    renderer.clear();
+    renderer.render(cenaShader, camShader);
+    renderer.setRenderTarget(antes);
+  };
+
   return {
-    cena,
-    camera,
-    atualizar(rect, vw, vh, tempo, inclina) {
-      camera.right = vw;
-      camera.bottom = -vh;
-      camera.updateProjectionMatrix();
+    renderizar,
+    compor(renderer, rect, vw, vh) {
+      if (camera.right !== vw || camera.bottom !== -vh) {
+        camera.right = vw;
+        camera.bottom = -vh;
+        camera.updateProjectionMatrix();
+      }
       malha.scale.set(rect.w, rect.h, 1);
       malha.position.set(rect.x + rect.w / 2, -(rect.y + rect.h / 2), 0);
-      mat.uniforms['uTam']!.value.set(rect.w, rect.h);
-      mat.uniforms['uTempo']!.value = tempo;
-      mat.uniforms['uInclina']!.value.copy(inclina);
+      renderer.render(cena, camera);
+    },
+    async compilar(renderer) {
+      const antes = renderer.getRenderTarget();
+      renderer.setRenderTarget(alvo);
+      await renderer.compileAsync(cenaShader, camShader);
+      renderer.setRenderTarget(antes);
+      await renderer.compileAsync(cena, camera);
     },
     definirTaps(n) {
       mat.uniforms['uTaps']!.value = n;
@@ -157,6 +214,8 @@ export function criarVidro(): Vidro {
     descartar() {
       geo.dispose();
       mat.dispose();
+      matCompor.dispose();
+      alvo.dispose();
     },
   };
 }

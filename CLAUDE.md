@@ -26,7 +26,7 @@ Astro 7 (estático, ilhas) · TypeScript estrito · Zod via `astro/zod` · colle
 ## Limites (seções 5 e 7)
 - Vidro = camadas (amostragem estendida + tinta escura + borda de espessura + aro `@property` + grain + refração). Liquid glass só com `html.liquid-ok` (Chromium). ≤ 2–3 painéis com `backdrop-filter` por viewport no mobile; nunca em elemento que se move a cada frame.
 - **Um único canvas 3D** (home), `aria-hidden` + alternativa em texto, render sob demanda, pausa fora da tela e em `document.hidden`, DPR ≤ 1,5 mobile / 2 desktop. Shader ≤ 30 fps.
-- Fallback estático (poster AVIF, sem pin/scrub) se `(max-width: 768px)`, `hardwareConcurrency <= 4`, `deviceMemory <= 4` ou `prefers-reduced-motion: reduce`.
+- Fallback estático (poster AVIF, sem pin/scrub) se tela estreita, `hardwareConcurrency <= 4`, `deviceMemory <= 4` ou `prefers-reduced-motion: reduce`. **Tela estreita** (decisão do usuário, 06/12/2026): `(max-width: 768px)` com ponteiro grosso ou sem hover (celular/tablet), ou `(max-width: 599px)` em qualquer aparelho. Desktop com mouse anima a partir de 600 px, com a janela fora da tela cheia ou não. A troca de modo ao redimensionar não exige recarregar.
 - Metas: LCP ≤ 2,5 s · INP ≤ 200 ms · CLS ≤ 0,1 · Lighthouse mobile ≥ 90 · JS ≤ 100 KB gzip por rota de loja · home ≤ 150 KB antes do 3D · sequência ≤ 8–12 MB desktop (metade no mobile). Animar só `transform`/`opacity`; `will-change` só durante a animação. Imagens AVIF+WebP com `width`/`height`.
 
 ## Dados (seção 8)

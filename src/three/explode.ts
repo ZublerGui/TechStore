@@ -62,3 +62,92 @@ export function dprLimitado(dpr: number, mobile: boolean, fator = 1): number {
   const teto = mobile ? 1.5 : 2;
   return Math.max(0.75, Math.min(dpr || 1, teto) * fator);
 }
+
+// ── Etiquetas sem linhas-guia cruzadas (Fase 3, janela estreita) ──────────────────────────
+
+export type P2 = [number, number];
+export interface Vaga {
+  lado: 'e' | 'd';
+  /** linha da coluna, de cima (0) para baixo */
+  linha: number;
+}
+
+/** Os segmentos AB e CD se cruzam (interseção própria; encostar na ponta não conta)? */
+export function cruzam(a: P2, b: P2, c: P2, d: P2): boolean {
+  const o = (p: P2, q: P2, r: P2) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  const d1 = o(c, d, a);
+  const d2 = o(c, d, b);
+  const d3 = o(a, b, c);
+  const d4 = o(a, b, d);
+  return d1 * d2 < 0 && d3 * d4 < 0;
+}
+
+function permutacoes(n: number): number[][] {
+  if (n === 0) return [[]];
+  const r: number[][] = [];
+  for (const p of permutacoes(n - 1)) for (let i = 0; i <= p.length; i++) r.push([...p.slice(0, i), n - 1, ...p.slice(i)]);
+  return r;
+}
+
+/** Todas as escolhas de k índices entre 0..n−1 (ordem crescente). */
+function combinacoes(n: number, k: number): number[][] {
+  const r: number[][] = [];
+  const passo = (ini: number, atual: number[]) => {
+    if (atual.length === k) return void r.push([...atual]);
+    for (let i = ini; i < n; i++) passo(i + 1, [...atual, i]);
+  };
+  passo(0, []);
+  return r;
+}
+
+/**
+ * Distribui as etiquetas em 2 colunas × N linhas para as linhas-guia (vaga → peça) não se cruzarem.
+ * Testa todas as divisões em duas colunas (C(8,4) = 70) e todas as ordens dentro de cada coluna (4! × 4!):
+ * ~40 mil combinações para 8 etiquetas, só no resize. Fica com a de menos cruzamentos; no empate, a mais
+ * próxima da ordem natural (01–04 à esquerda, 05–08 à direita, de cima para baixo).
+ * `origem(i, vaga)` dá o ponto de saída da linha da etiqueta i naquela vaga.
+ */
+export function distribuirEtiquetas(alvos: P2[], origem: (i: number, v: Vaga) => P2): Vaga[] {
+  const n = alvos.length;
+  const meio = Math.ceil(n / 2);
+  const permE = permutacoes(meio);
+  const permD = permutacoes(n - meio);
+  // pontos de saída pré-calculados por etiqueta e vaga
+  const saida = (i: number, lado: 'e' | 'd', linha: number) => origem(i, { lado, linha });
+  const cache = new Map<string, P2>();
+  const o = (i: number, lado: 'e' | 'd', linha: number) => {
+    const k = `${i}${lado}${linha}`;
+    let p = cache.get(k);
+    if (!p) cache.set(k, (p = saida(i, lado, linha)));
+    return p;
+  };
+  let melhor: Vaga[] = [];
+  let melhorCusto = Infinity;
+  for (const esq of combinacoes(n, meio)) {
+    const dir = [...alvos.keys()].filter((i) => !esq.includes(i));
+    for (const pe of permE) {
+      for (const pd of permD) {
+        const vagas: Vaga[] = new Array(n);
+        esq.forEach((i, k) => (vagas[i] = { lado: 'e', linha: pe[k]! }));
+        dir.forEach((i, k) => (vagas[i] = { lado: 'd', linha: pd[k]! }));
+        const natural = vagas.reduce((s, v, i) => s + Math.abs(v.linha - (i % meio)) + (v.lado === (i < meio ? 'e' : 'd') ? 0 : 2), 0);
+        if (natural >= melhorCusto) continue; // não ganha nem com 0 cruzamentos
+        let cruz = 0;
+        for (let a = 0; a < n && cruz * 1000 + natural < melhorCusto; a++) {
+          const va = vagas[a]!;
+          const oa = o(a, va.lado, va.linha);
+          for (let b = a + 1; b < n; b++) {
+            const vb = vagas[b]!;
+            if (cruzam(oa, alvos[a]!, o(b, vb.lado, vb.linha), alvos[b]!)) cruz++;
+          }
+        }
+        const custo = cruz * 1000 + natural;
+        if (custo < melhorCusto) {
+          melhorCusto = custo;
+          melhor = vagas;
+        }
+      }
+    }
+  }
+  return melhor;
+}

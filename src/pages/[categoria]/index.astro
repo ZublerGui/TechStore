@@ -53,7 +53,7 @@ const maisRecente = datas.at(-1) ?? null;
  <div class="grid-14"><shop-filters class="col-full cat-corpo" data-faixa-max={faixaMax} data-total={produtos.length}>
     <p class="filtros-nojs caption">Filtrar e ordenar exige JavaScript. A lista abaixo mostra todos os produtos, do menor para o maior preço.</p>
     <details class="filtros col-full" open>
-      <summary class="filtros__resumo">Filtros</summary>
+      <summary class="filtros__resumo vidro-ctl">Filtros</summary>
       <form id="form-filtros" class="filtros__form" method="get" action={`/${categoria}`}>
         {
           grupos.map((g) => (
@@ -152,6 +152,7 @@ const maisRecente = datas.at(-1) ?? null;
     }
     .filtros { border: var(--hairline) solid var(--line-strong); border-radius: var(--radius-md); background: var(--bg-1); }
     .filtros__resumo {
+      margin: var(--space-3xs); border-radius: var(--radius-sm);
       padding: var(--space-xs) var(--space-s);
       min-height: var(--target-min);
       display: flex; align-items: center;

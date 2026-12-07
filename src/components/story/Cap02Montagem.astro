@@ -120,36 +120,47 @@ const ETAPAS = [
       .montagem__titulo { grid-column: 6 / 16; grid-row: 2; }
       .montagem__etapas { grid-column: 6 / 13; }
       .montagem__num { grid-column: 1 / -1; }
-      /* palco fixado: cabeçalho compacto + quadro ocupando o resto da tela; etapas sobre o quadro */
-      .cap-02.is-seq .montagem__palco {
-        position: relative;
-        min-height: 100svh;
-        padding-block-start: calc(var(--header-h) + var(--space-s));
-        grid-template-columns: minmax(0, 1fr);
-        align-content: start;
-      }
-      .cap-02.is-seq .montagem__num { display: none; }
-      .cap-02.is-seq .montagem__quadro { width: min(100%, calc((100svh - var(--header-h) - 17rem) * 16 / 9)); margin-inline: auto; }
-      .cap-02.is-seq .montagem__etapas {
-        position: absolute;
-        inset: auto auto var(--space-2xl) var(--page-pad);
-        z-index: 1;
-        max-width: 40ch;
-        padding: var(--space-2xs) var(--space-s);
-        background: var(--glass-tint-solid);
-        border-radius: var(--radius-sm);
-      }
-      /* só a etapa em curso aparece; as outras continuam no DOM (leitor de tela lê a lista inteira) */
-      .cap-02.is-seq .montagem__etapas li:not(.is-atual) {
-        position: absolute;
-        inset: 0 auto auto 0;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-      }
-      .cap-02.is-seq .montagem__etapas li.is-atual { color: var(--text); }
     }
+
+    /* ── Sequência com "pin" por position: sticky (Fase 3) ─────────────────────────────
+       100svh de palco + 200svh de percurso; sem pin-spacer, sem troca static↔fixed (zero layout shift).
+       Vale em qualquer largura do modo completo (inclusive 600–1023 px com mouse). */
+    .cap-02.is-seq {
+      padding-block: 0;
+      height: calc(100svh * 3);
+    }
+    .cap-02.is-seq .montagem__palco {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: clip;
+      padding-block-start: calc(var(--cabecalho-h, var(--header-h)) + var(--space-s));
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+    }
+    .cap-02.is-seq .montagem__num { display: none; }
+    .cap-02.is-seq .montagem__quadro { width: min(100%, calc((100svh - var(--cabecalho-h, var(--header-h)) - 17rem) * 16 / 9)); margin-inline: auto; }
+    .cap-02.is-seq .montagem__etapas {
+      position: absolute;
+      /* fora do fluxo: sem colocação no grid, senão as linhas 2/16 do grid-14 viram o bloco de contenção */
+      grid-area: auto;
+      inset: auto auto var(--space-2xl) var(--page-pad);
+      z-index: 1;
+      max-width: min(40ch, calc(100% - 2 * var(--page-pad)));
+      padding: var(--space-2xs) var(--space-s);
+      background: var(--glass-tint-solid);
+      border-radius: var(--radius-sm);
+    }
+    /* só a etapa em curso aparece; as outras continuam no DOM (leitor de tela lê a lista inteira) */
+    .cap-02.is-seq .montagem__etapas li:not(.is-atual) {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .cap-02.is-seq .montagem__etapas li.is-atual { color: var(--text); }
   }
 </style>

@@ -16,7 +16,7 @@ for (const [w, h] of T) {
   test(`home ${w}`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: w, height: h });
-    await page.goto(w >= 1024 ? '/?motion=completo' : '/');
+    await page.goto(w >= 600 ? '/?motion=completo' : '/');
     await page.waitForTimeout(2500);
     await foto(page, `home-topo-${w}`);
     for (const [cap, nome] of [['explosao', '01-explosao'], ['montagem', '02-montagem'], ['camadas', '03-camadas'], ['menor-preco', '05-menor-preco']] as const) {
@@ -48,3 +48,19 @@ for (const [w, h] of T) {
     await page.goto('/nao-existe-xyz'); await foto(page, `404-${w}`);
   });
 }
+
+test('home 650 com mouse (modo completo)', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 650, height: 900 });
+  await page.goto('/?motion=completo');
+  await page.waitForTimeout(2500);
+  await foto(page, 'home-topo-650');
+  for (const [cap, nome] of [['explosao', '01-explosao'], ['montagem', '02-montagem'], ['camadas', '03-camadas'], ['menor-preco', '05-menor-preco']] as const) {
+    const el = page.locator(`[data-capitulo="${cap}"]`).first();
+    await el.scrollIntoViewIfNeeded();
+    const y = await page.evaluate((c) => scrollY + (document.querySelector(`[data-capitulo="${c}"]`)?.getBoundingClientRect().top ?? 0), cap);
+    await page.evaluate((yy) => scrollTo(0, yy + 200), y);
+    await page.waitForTimeout(1500);
+    await foto(page, `home-${nome}-650`);
+  }
+});

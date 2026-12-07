@@ -9,6 +9,8 @@ export interface AmostraFPS {
   longos?: number | undefined;
   /** Fase da janela: 'carga' até o 1º scroll (inclui a inicialização do 3D), 'scroll' se houve scroll nela, 'parado' depois. */
   fase?: 'carga' | 'scroll' | 'parado' | undefined;
+  /** Só nas amostras 'stage': qual cena foi medida (o vidro mira ≤ 30 fps; a GPU acompanha a tela). */
+  cena?: 'vidro' | 'gpu' | undefined;
   t: number;
 }
 

@@ -7,6 +7,15 @@ import { explosao } from './explosao.ts';
 import { montagem } from './montagem.ts';
 
 export function iniciar({ forcado }: { forcado: boolean }): void {
+  // Altura real do cabeçalho (sticky; em janelas estreitas a nav vira 2ª linha e passa do --header-h).
+  // Os palcos fixados descontam isso para o título não ficar por baixo da nav.
+  const cabecalho = document.querySelector<HTMLElement>('.site-header');
+  if (cabecalho) {
+    new ResizeObserver(() => {
+      document.documentElement.style.setProperty('--cabecalho-h', `${cabecalho.offsetHeight}px`);
+    }).observe(cabecalho);
+  }
+
   const mm = gsap.matchMedia();
   mm.add(CONDICOES, (ctx) => {
     const c = ctx.conditions as Condicoes;

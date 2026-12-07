@@ -32,7 +32,7 @@ export interface AcoesQtd {
 export function stepper(linha: LinhaLoja, acoes: AcoesQtd): HTMLElement {
   const { item, produto } = linha;
   const btn = (txt: string, rotulo: string, fn: () => void, off = false) => {
-    const b = h('button', { type: 'button', class: 'cart-qbtn', 'aria-label': rotulo, disabled: off }, txt);
+    const b = h('button', { type: 'button', class: 'cart-qbtn vidro-ctl', 'aria-label': rotulo, disabled: off }, txt);
     b.addEventListener('click', fn);
     return b;
   };

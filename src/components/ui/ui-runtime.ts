@@ -20,11 +20,11 @@ function aplicarRefracao(scope: ParentNode = document): void {
 }
 aplicarRefracao();
 
-/* 3. Luz de reflexo dos botões: segue o cursor via custom property. */
+/* 3. Luz de reflexo dos botões e controles de vidro: segue o cursor via custom property. */
 document.addEventListener(
   'pointermove',
   (e) => {
-    const alvo = e.target instanceof Element ? e.target.closest<HTMLElement>('.btn') : null;
+    const alvo = e.target instanceof Element ? e.target.closest<HTMLElement>('.btn, .vidro-ctl') : null;
     if (!alvo) return;
     const r = alvo.getBoundingClientRect();
     alvo.style.setProperty('--mx', `${Math.round(e.clientX - r.left)}px`);

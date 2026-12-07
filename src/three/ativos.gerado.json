@@ -1,8 +1,8 @@
 {
-  "geradoEm": "2026-12-05",
+  "geradoEm": "2026-12-06",
   "modelo": {
     "url": "/models/gpu.glb",
-    "bytes": 126156,
+    "bytes": 126352,
     "triangulos": 18988
   },
   "sequencia": {
@@ -11,16 +11,16 @@
       "largura": 1280,
       "altura": 720,
       "bytes": {
-        "avif": 1769316,
-        "webp": 2012254
+        "avif": 1768934,
+        "webp": 2011688
       }
     },
     "m": {
       "largura": 640,
       "altura": 360,
       "bytes": {
-        "avif": 529130,
-        "webp": 561218
+        "avif": 529230,
+        "webp": 562092
       }
     }
   }

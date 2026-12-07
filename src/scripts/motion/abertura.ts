@@ -3,9 +3,14 @@
 import { gsap, SplitText } from './gsap.ts';
 import type { Condicoes } from './gsap.ts';
 
+let jaAnimou = false;
+
 export function abertura(_c: Condicoes, estatico: boolean): (() => void) | void {
   const titulo = document.querySelector<HTMLElement>('[data-split]');
-  if (!titulo || estatico) return;
+  // A entrada do título roda uma vez, na carga. Recriações do gsap.matchMedia (resize, lite → completo)
+  // não repetem a animação nem dividem o texto à toa.
+  if (!titulo || estatico || jaAnimou) return;
+  jaAnimou = true;
 
   const split = SplitText.create(titulo, {
     type: 'lines,chars',
