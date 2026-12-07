@@ -85,3 +85,16 @@ test('distribuirEtiquetas: sem cruzamento possível na ordem natural, mantém 01
   const vagas = distribuirEtiquetas(alvos, origem);
   assert.deepEqual(vagas.map((v) => `${v.lado}${v.linha}`), ['e0', 'e1', 'e2', 'e3', 'd0', 'd1', 'd2', 'd3']);
 });
+
+test('palco estreito: um só critério (stage via matchMedia e CSS do cap. 01 usam MQ_PALCO_ESTREITO)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { MQ_PALCO_ESTREITO } = await import('../scripts/motion/banda.ts');
+  const css = await readFile(new URL('../components/story/Cap01Explosao.astro', import.meta.url), 'utf8');
+  const stage = await readFile(new URL('./stage.ts', import.meta.url), 'utf8');
+  const explosao = await readFile(new URL('../scripts/motion/explosao.ts', import.meta.url), 'utf8');
+  assert.ok(css.includes(`@media ${MQ_PALCO_ESTREITO}`), 'o CSS do palco usa a mesma media query');
+  assert.ok(stage.includes('matchMedia(MQ_PALCO_ESTREITO)'), 'a stage decide pela mesma media query');
+  assert.ok(explosao.includes('matchMedia(MQ_PALCO_ESTREITO)'), 'a faixa do poster (antes da stage) também');
+  // nenhum corte paralelo em px na stage (innerWidth/clientWidth < 800 divergia da barra de rolagem)
+  assert.doesNotMatch(stage, /(innerWidth|clientWidth|\bw)\s*<\s*800/);
+});

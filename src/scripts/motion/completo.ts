@@ -3,7 +3,7 @@
 import { CONDICOES, gsap, ScrollTrigger } from './gsap.ts';
 import type { Condicoes } from './gsap.ts';
 import { abertura } from './abertura.ts';
-import { explosao } from './explosao.ts';
+import { explosao, remedirStage } from './explosao.ts';
 import { montagem } from './montagem.ts';
 
 export function iniciar({ forcado }: { forcado: boolean }): void {
@@ -13,6 +13,8 @@ export function iniciar({ forcado }: { forcado: boolean }): void {
   if (cabecalho) {
     new ResizeObserver(() => {
       document.documentElement.style.setProperty('--cabecalho-h', `${cabecalho.offsetHeight}px`);
+      // o palco desconta essa altura: a faixa livre da GPU e as vagas das etiquetas mudam junto
+      remedirStage();
     }).observe(cabecalho);
   }
 

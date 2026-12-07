@@ -1,18 +1,1 @@
-[
- {
-  "rota": "/carrinho",
-  "id": "is-crawlable",
-  "titulo": "Page is blocked from indexing",
-  "itens": [
-   "{\"source\":{\"type\":\"node\",\"lhId\":\"1-37-META\",\"path\":\"1,HTML,0,HEAD,6,META\",\"selector\":\"head > meta\",\"boundingRect\":{\"top\""
-  ]
- },
- {
-  "rota": "/busca?q=ryzen",
-  "id": "is-crawlable",
-  "titulo": "Page is blocked from indexing",
-  "itens": [
-   "{\"source\":{\"type\":\"node\",\"lhId\":\"1-56-META\",\"path\":\"1,HTML,0,HEAD,6,META\",\"selector\":\"head > meta\",\"boundingRect\":{\"top\""
-  ]
- }
-]
+[]

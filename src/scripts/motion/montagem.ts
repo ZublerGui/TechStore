@@ -36,7 +36,14 @@ interface Estado {
 }
 const estado: Estado = { imagens: [], carregados: [], pronto: false, iniciado: false };
 
-async function precarregar(secao: HTMLElement, aoQuadro: (i: number) => void): Promise<void> {
+/**
+ * Quem redesenha quando um quadro chega. O pré-carregamento roda uma vez só (módulo), mas o gsap.matchMedia
+ * recria o capítulo a cada troca de condição: cada contexto substitui este callback e o cleanup o zera, para
+ * um contexto antigo nunca desenhar com estado velho nem repor `is-atual` num passo antigo.
+ */
+let aoQuadroAtual: ((i: number) => void) | null = null;
+
+async function precarregar(secao: HTMLElement): Promise<void> {
   if (estado.iniciado) return;
   estado.iniciado = true;
   const n = Number(secao.dataset['quadros'] ?? 0);
@@ -81,7 +88,7 @@ async function precarregar(secao: HTMLElement, aoQuadro: (i: number) => void): P
         await img.decode();
         estado.imagens[i] = img;
         estado.carregados[i] = true;
-        aoQuadro(i);
+        aoQuadroAtual?.(i);
       } catch {
         /* quadro falhou: o scrub usa o vizinho mais próximo */
       }
@@ -142,14 +149,14 @@ export function montagem(_c: Condicoes, estatico: boolean): (() => void) | void 
   const ro = new ResizeObserver(dimensionar);
   ro.observe(canvas);
 
-  void quandoPerto(secao, '150%').then(() =>
-    precarregar(secao, (i) => {
-      if (i === indiceQuadro(p, n) || desenhado < 0) {
-        desenhado = -1;
-        desenhar();
-      }
-    }),
-  );
+  const aoQuadro = (i: number) => {
+    if (i === indiceQuadro(p, n) || desenhado < 0) {
+      desenhado = -1;
+      desenhar();
+    }
+  };
+  aoQuadroAtual = aoQuadro;
+  void quandoPerto(secao, '150%').then(() => precarregar(secao));
 
   const proxy = { p: 0 };
   const tween = gsap.fromTo(
@@ -169,6 +176,7 @@ export function montagem(_c: Condicoes, estatico: boolean): (() => void) | void 
   );
 
   return () => {
+    if (aoQuadroAtual === aoQuadro) aoQuadroAtual = null;
     ro.disconnect();
     tween.scrollTrigger?.kill();
     tween.kill();

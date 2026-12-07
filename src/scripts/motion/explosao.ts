@@ -5,6 +5,7 @@ import type { Condicoes } from './gsap.ts';
 import { depoisDoLCP, lcpPronto } from './after-lcp.ts';
 import { MQ_TOQUE, temWebGL2 } from './device.ts';
 import { quandoPerto } from './lifecycle.ts';
+import { aplicarBanda, MQ_PALCO_ESTREITO } from './banda.ts';
 import { registrarFPS } from './fps-registro.ts';
 import type { Stage } from '../../three/stage.ts';
 
@@ -38,8 +39,10 @@ function carregarStage(mobile: boolean): Promise<Stage | null> {
   const entrou = lcpPronto().then(() => quandoPerto(secao, '-15%'));
   carregando = Promise.race([depoisDoLCP(), entrou])
     .then(() => import('../../three/stage.ts'))
-    .then(({ criarStage }) =>
-      criarStage({
+    .then(({ criarStage, LIMITE_CRIACAO_MS }) => {
+      // teto de segurança: rede/CPU lenta ou compilação travada → volta ao poster e às etiquetas em texto
+      let expirou = false;
+      const criando = criarStage({
         canvas,
         abertura,
         explosao: secao,
@@ -51,8 +54,26 @@ function carregarStage(mobile: boolean): Promise<Stage | null> {
         urlModelo: '/models/gpu.glb',
         aoMedirFPS: (fps, dpr, cena) => registrarFPS('stage', fps, dpr, { cena }),
         aoPerderContexto: () => falhou('contexto WebGL perdido'),
-      }),
-    )
+      });
+      // se a stage chegar depois do teto, é descartada (o capítulo já voltou ao poster)
+      let teto = 0;
+      void criando.then(
+        (s) => {
+          clearTimeout(teto);
+          if (expirou) s.destruir();
+        },
+        () => clearTimeout(teto),
+      );
+      return Promise.race([
+        criando,
+        new Promise<never>((_, rej) =>
+          (teto = window.setTimeout(() => {
+            expirou = true;
+            rej(new Error(`stage não ficou pronta em ${LIMITE_CRIACAO_MS / 1000} s`));
+          }, LIMITE_CRIACAO_MS)),
+        ),
+      ]);
+    })
     .then((s) => {
       stage = s;
       s.definirExplosao(progresso);
@@ -65,6 +86,13 @@ function carregarStage(mobile: boolean): Promise<Stage | null> {
       return null;
     });
   return carregando;
+}
+
+/** O cabeçalho mudou de altura (sem resize): a stage remede a faixa livre e as vagas das etiquetas. */
+let remedirSemStage: (() => void) | null = null;
+export function remedirStage(): void {
+  if (stage) stage.remedir();
+  else remedirSemStage?.();
 }
 
 export function explosao(_c: Condicoes, estatico: boolean, forcado: boolean): (() => void) | void {
@@ -83,6 +111,14 @@ export function explosao(_c: Condicoes, estatico: boolean, forcado: boolean): ((
   // Layout final do palco ANTES do pin medir (ver Cap01Explosao.astro): a stage chegar depois não muda alturas.
   secao.classList.add('is-palco');
   secao.dataset['pin'] = 'sticky';
+  // Enquanto a stage carrega, as etiquetas (texto) ficam visíveis ao lado do poster, na faixa abaixo do
+  // título. Depois a stage remede a faixa sozinha (resize com debounce, cabeçalho).
+  const mqEstreita = matchMedia(MQ_PALCO_ESTREITO);
+  const faixaSemStage = () => {
+    if (!stage) aplicarBanda(palco, mqEstreita.matches);
+  };
+  faixaSemStage();
+  remedirSemStage = faixaSemStage;
 
   // scrub: 1 suaviza um proxy; a stage desenha sob demanda a cada atualização
   const proxy = { p: 0 };
@@ -90,7 +126,7 @@ export function explosao(_c: Condicoes, estatico: boolean, forcado: boolean): ((
     p: 1,
     ease: 'none',
     // "pin" = position: sticky no CSS (.is-palco); o gatilho é o capítulo inteiro (100svh + 240svh)
-    scrollTrigger: { trigger: secao, start: 'top top', end: 'bottom bottom', scrub: 1 },
+    scrollTrigger: { trigger: secao, start: 'top top', end: 'bottom bottom', scrub: 1, onRefresh: faixaSemStage },
     onUpdate: () => {
       progresso = proxy.p;
       stage?.definirExplosao(progresso);
@@ -111,6 +147,7 @@ export function explosao(_c: Condicoes, estatico: boolean, forcado: boolean): ((
 
   return () => {
     if (aoFalhar === desfazer) aoFalhar = null;
+    if (remedirSemStage === faixaSemStage) remedirSemStage = null;
     tween.scrollTrigger?.kill();
     tween.kill();
     secao.classList.remove('is-palco');

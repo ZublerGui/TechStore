@@ -9,6 +9,7 @@ import type { MeshStandardMaterial } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { vigiarCapitulos } from '../scripts/motion/lifecycle.ts';
+import { aplicarBanda, MQ_PALCO_ESTREITO } from '../scripts/motion/banda.ts';
 import { distribuirEtiquetas, dprLimitado, ndcParaTela, progressoParte } from './explode.ts';
 import type { P2 } from './explode.ts';
 import { criarVidro } from './glass.ts';
@@ -44,8 +45,13 @@ export interface Stage {
   definirExplosao(p: number): void;
   /** Liga/desliga tudo (reduced-motion ligado em tempo real, viewport estreito). */
   definirHabilitado(sim: boolean): void;
+  /** Remede a faixa livre e as vagas das etiquetas (ex.: o cabeçalho mudou de altura sem resize). */
+  remedir(): void;
   destruir(): void;
 }
+
+/** Teto da criação da stage (rede/CPU lenta, compilação de shader travada): passou disso, volta ao poster. */
+export const LIMITE_CRIACAO_MS = 15_000;
 
 const FPS_VIDRO = 30;
 
@@ -59,16 +65,27 @@ const ceder = () =>
 const QUADRO_MS = 1000 / FPS_VIDRO;
 
 export async function criarStage(o: OpcoesStage): Promise<Stage> {
+  // Contexto perdido DURANTE a criação (entre os awaits): sem isto a stage "nasceria" com o canvas morto.
+  let perdidoNaCriacao = false;
+  const aoPerderNaCriacao = () => {
+    perdidoNaCriacao = true;
+  };
+  o.canvas.addEventListener('webglcontextlost', aoPerderNaCriacao);
   const renderer = new WebGLRenderer({ canvas: o.canvas, alpha: true, antialias: true, powerPreference: 'high-performance', premultipliedAlpha: true });
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.setClearColor(0x000000, 0);
   renderer.autoClear = false;
+  const conferirContexto = () => {
+    if (!perdidoNaCriacao) return;
+    o.canvas.removeEventListener('webglcontextlost', aoPerderNaCriacao);
+    renderer.dispose();
+    throw new Error('contexto WebGL perdido durante a criação da stage');
+  };
 
   let fator = 1;
   const aplicarTamanho = () => {
-    geometriaSuja = true;
     renderer.setPixelRatio(dprLimitado(devicePixelRatio, o.mobile, fator));
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight;
@@ -81,6 +98,7 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const gltf = await loader.loadAsync(o.urlModelo);
   await ceder();
+  conferirContexto();
   const limparLuz = iluminar(cena, renderer);
   await ceder();
   const mats = aplicarPaleta(gltf.scene);
@@ -111,22 +129,15 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     return [{ el, parte, ponto: el.querySelector<HTMLElement>('.etiqueta__ponto'), linha: el.querySelector<HTMLElement>('.etiqueta__linha'), card: el.querySelector<HTMLElement>('[data-etiqueta-card]'), lx: 0, ly: 0, ax: 0, ay: 0 }];
   });
   let geometriaSuja = true;
-  // Faixa livre do palco para a GPU (px, coordenadas do palco): do fim do título/apoio até a legenda
-  // (janela larga) ou até as etiquetas (janela estreita, onde elas ficam embaixo). Medida no resize.
-  const titulo = o.palco.querySelector<HTMLElement>('.explosao__titulo');
-  const legenda = o.palco.querySelector<HTMLElement>('.explosao__legenda');
+  // um só critério de "estreito" para enquadrar e distribuir (o mesmo do CSS): ver MQ_PALCO_ESTREITO
+  const mqEstreita = matchMedia(MQ_PALCO_ESTREITO);
+  // Faixa livre do palco para a GPU (ver aplicarBanda). Medida no resize.
   let bandaTopo = 0;
   let bandaAlt = 1;
   const medirEtiquetas = () => {
     const ph = o.palco.clientHeight;
-    const estreita = o.palco.clientWidth < 800;
-    const folga = 16;
-    bandaTopo = titulo ? titulo.offsetTop + titulo.offsetHeight + folga : ph * 0.4;
-    const fundo = estreita ? ph * 0.63 : ph - (legenda ? legenda.offsetHeight : 0) - 2.5 * folga;
-    bandaAlt = Math.max(120, fundo - bandaTopo);
-    // as etiquetas da janela larga se distribuem na mesma faixa (CSS: --banda-topo/--banda-alt)
-    o.palco.style.setProperty('--banda-topo', `${bandaTopo.toFixed(0)}px`);
-    o.palco.style.setProperty('--banda-alt', `${bandaAlt.toFixed(0)}px`);
+    const estreita = mqEstreita.matches;
+    ({ topo: bandaTopo, alt: bandaAlt } = aplicarBanda(o.palco, estreita));
     const pw = o.palco.clientWidth;
     distribuirSemCruzar(pw, ph, estreita);
     const meioX = pw / 2;
@@ -214,7 +225,7 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
 
   /** Câmera da explosão: GPU centrada na faixa livre do palco, recuando até caber (ver desenharGPU). */
   const enquadrar = (w: number, h: number, topo: number, explosao: number) => {
-    const estreita = w < 800;
+    const estreita = mqEstreita.matches;
     const dx = estreita ? 0 : w * 0.04;
     const dy = bandaTopo + bandaAlt / 2 - h / 2;
     // a 66 de distância a GPU (montada ou explodida) ocupa ~52% da altura da tela
@@ -355,8 +366,19 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
   const aoScroll = () => {
     if (gpuAtivo || vidroAtivo) pedir();
   };
+  // A busca das vagas das etiquetas custa ~30 ms: no arraste da janela, remede só 150 ms depois do último
+  // resize (no meio tempo valem as vagas anteriores, com as posições em % do CSS).
+  let timerMedida = 0;
+  const agendarMedida = () => {
+    clearTimeout(timerMedida);
+    timerMedida = window.setTimeout(() => {
+      medirEtiquetas();
+      pedir();
+    }, 150);
+  };
   const aoResize = () => {
     aplicarTamanho();
+    agendarMedida();
     pedir();
   };
 
@@ -385,6 +407,8 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     if (o.brilho) o.brilho.style.opacity = '0';
     o.aoPerderContexto?.();
   };
+  conferirContexto();
+  o.canvas.removeEventListener('webglcontextlost', aoPerderNaCriacao);
   o.canvas.addEventListener('webglcontextlost', aoContextoPerdido);
 
   aplicarTamanho();
@@ -402,6 +426,9 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     definirExplosao(p) {
       progresso = p;
       pedir();
+    },
+    remedir() {
+      agendarMedida();
     },
     definirHabilitado(sim) {
       habilitado = sim;
@@ -423,6 +450,7 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
       vigia.destruir();
       removeEventListener('scroll', aoScroll);
       removeEventListener('resize', aoResize);
+      clearTimeout(timerMedida);
       removeEventListener('pointermove', aoPonteiro);
       o.canvas.removeEventListener('webglcontextlost', aoContextoPerdido);
       for (const e of etiquetas) e.el.style.removeProperty('opacity');

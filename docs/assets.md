@@ -197,6 +197,23 @@ Resultado no build, de 1024×700 a 1536×740:
   - Medido no build (600–1440 px): 0 cruzamentos com a explosão completa. Antes eram 1–2 em 600–799 px e 4 em 1440. No meio do movimento sobra no máximo 1 cruzamento transitório, com as peças ainda se separando.
 - A legenda FIG. 01 do palco tem margem dos dois lados (`inset-inline: var(--page-pad)`); em 600 px, a 2ª linha fica a 27 px da borda.
 
+## Achados do /code-review (06/12/2026)
+
+1. **Etiquetas durante a carga.** A regra `opacity: 0` das etiquetas agora vale só com `.is-3d`, ou seja, com a stage pronta. Enquanto a stage carrega, as etiquetas ficam visíveis em duas colunas ao lado do poster; são a alternativa em texto ao 3D.
+   - Ponto e linha-guia também só aparecem com `.is-3d`.
+   - O poster fica entre as colunas, nas duas larguras.
+   - A faixa abaixo do título (`--banda-topo`/`--banda-alt`) é medida por `src/scripts/motion/banda.ts`, sem three. O `explosao.ts` aplica a faixa quando o pin entra, a cada refresh do ScrollTrigger e quando o cabeçalho muda.
+   - A criação tem teto `LIMITE_CRIACAO_MS` = 15 s. Se passar disso, `falhou` desfaz o pin e volta ao poster; se a stage chegar depois, é descartada.
+   - Se o contexto WebGL cair entre os awaits da criação (`loadAsync`, `compileAsync`), a stage descarta o renderer e rejeita, e o capítulo volta ao poster.
+   - Verificado com GLB atrasado 20 s: etiquetas visíveis (opacity 1) aos 4 s e poster sem pin aos 15 s. Com perda de contexto durante a criação: poster sem pin e etiquetas visíveis.
+2. **Um só critério de "estreito" no palco:** `MQ_PALCO_ESTREITO = '(max-width: 49.99em)'`, em `banda.ts`.
+   - A stage (enquadramento, faixa e vagas das etiquetas), o `explosao.ts` e o CSS de `Cap01Explosao.astro` usam essa mesma media query.
+   - Antes eram `innerWidth < 800` e `clientWidth < 800`, que divergiam por causa da barra de rolagem.
+   - O teste `explode.test.ts` garante que o CSS e os scripts usam a mesma string e que não sobra corte em px.
+3. **Montagem após recriação pelo `gsap.matchMedia`.** O callback de quadro carregado agora é uma variável do módulo (`aoQuadroAtual`). Cada contexto substitui o callback e o cleanup o zera.
+4. **Resize.** A busca das vagas das etiquetas (cerca de 30 ms) roda 150 ms depois do último resize. No meio tempo valem as vagas anteriores. No arraste de 1440 para 1000 px em 22 passos, não houve nenhum quadro com bloqueio (long-animation-frame).
+5. **Cabeçalho muda de altura sem resize.** O ResizeObserver do `--cabecalho-h` chama `remedirStage()`: com a stage, `stage.remedir()`; sem ela, reaplica a faixa.
+
 ## Assets de terceiros considerados e descartados
 
 Nenhum foi usado. Pela regra do PLAN.md (GPU procedural por padrão), não foi feita busca no Sketchfab. Se no futuro entrar um HDRI do **Poly Haven** (CC0), ele deve ser registrado aqui com a URL e a data.
