@@ -87,7 +87,21 @@ import { CATEGORIAS, ROTULO_CATEGORIA } from '../lib/catalog/index.ts';
     .mpc-corpo { display: grid; gap: var(--space-l); align-items: start; }
     @media (min-width: 64em) {
       .mpc-corpo { grid-template-columns: minmax(0, 1fr) 22rem; }
-      .mpc-res { position: sticky; top: calc(var(--cabecalho-h, var(--header-h)) + var(--space-s)); }
+      /* Coluna presa ao rolar e do tamanho da janela: com o PC inteiro montado só a lista de peças rola; total,
+         botão do carrinho e "Recomeçar" ficam sempre dentro do quadro e à vista. */
+      .mpc-res {
+        position: sticky;
+        top: calc(var(--cabecalho-h, var(--header-h)) + var(--space-s));
+        max-height: calc(100svh - var(--cabecalho-h, var(--header-h)) - 2 * var(--space-s));
+        grid-template-rows: auto auto minmax(4.5rem, 1fr);
+      }
+      .mpc-res__lista {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--green-lo) transparent;
+        padding-inline-end: var(--space-3xs);
+      }
     }
 
     .mpc-painel { display: grid; gap: var(--space-m); min-width: 0; }
@@ -162,6 +176,8 @@ import { CATEGORIAS, ROTULO_CATEGORIA } from '../lib/catalog/index.ts';
       border: var(--hairline) solid var(--line-strong);
       border-radius: var(--radius-sm);
       background: var(--bg-2);
+      /* o total se mede pela largura da coluna (cqi), não da janela */
+      container-type: inline-size;
     }
     .mpc-res__titulo { font-family: var(--font-display); font-size: var(--step-2); font-weight: 800; font-stretch: var(--wdth-condensed); }
     .mpc-res__lista { display: grid; padding: 0; margin: 0; list-style: none; }
@@ -194,7 +210,16 @@ import { CATEGORIAS, ROTULO_CATEGORIA } from '../lib/catalog/index.ts';
     .mpc-res__fonte { grid-column: 1 / -1; }
     .mpc-res__total { display: grid; gap: 0.15rem; padding-block-start: var(--space-2xs); }
     .mpc-res__rot { font-size: var(--step--1); color: var(--text-muted); }
-    .mpc-res__valor { font-family: var(--font-mono); font-size: var(--step-3); font-weight: 700; color: var(--green-hi); }
+    /* Martian Mono ≈ 0,7 em por dígito: 11,5cqi cabe "R$ 99.999,99" (12 caracteres) dentro da coluna, em qualquer
+       janela; abaixo disso fica no --step-3. Se ainda assim faltar espaço, quebra em vez de vazar do quadro. */
+    .mpc-res__valor {
+      font-family: var(--font-mono);
+      font-size: min(var(--step-3), 11.5cqi);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--green-hi);
+      overflow-wrap: anywhere;
+    }
     .mpc-res__nota { font-size: var(--step--1); color: var(--text-muted); }
     .mpc-res__ok { font-size: var(--step--1); }
     .mpc-res__limpar {

@@ -84,12 +84,12 @@ test('faixaDePreco', () => {
   assert.equal(faixaDePreco(amostra, 'fontes'), null);
 });
 
-test('catálogo real: 78 produtos, contagens por categoria do seed, 3 lojas cada', () => {
+test('catálogo real: 86 produtos, contagens por categoria do seed, 3 lojas cada', () => {
   const todos = todosProdutos();
   const cont: Record<string, number> = {};
   for (const p of todos) cont[p.categoria] = (cont[p.categoria] ?? 0) + 1;
   assert.deepEqual(cont, {
-    processadores: 14, 'placas-mae': 16, 'memoria-ram': 3, 'placas-de-video': 22, armazenamento: 6, fontes: 6, coolers: 7, gabinetes: 4,
+    processadores: 14, 'placas-mae': 16, 'memoria-ram': 11, 'placas-de-video': 22, armazenamento: 6, fontes: 6, coolers: 7, gabinetes: 4,
   });
   for (const p of todos) assert.equal(p.precos.length, 3, p.id);
 });

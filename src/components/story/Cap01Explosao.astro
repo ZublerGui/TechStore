@@ -46,7 +46,7 @@ const PECAS = [
         {
           PECAS.map((p, i) => (
             <li class="etiqueta" data-parte={p.parte}>
-              <span class="etiqueta__seta" aria-hidden="true"><span class="etiqueta__linha" /><span class="etiqueta__ponto" /></span>
+              <span class="etiqueta__seta" aria-hidden="true"><span class="etiqueta__linha" /></span>
               <Glass variant="badge" class="etiqueta__card" data-etiqueta-card>
                 <span class="etiqueta__n num">{String(i + 1).padStart(2, '0')}</span>
                 <span class="etiqueta__nome">{p.nome}</span>
@@ -135,7 +135,7 @@ const PECAS = [
       display: block;
       pointer-events: none;
     }
-    /* Callouts de datasheet: cards em 2 colunas fixas; ponto e linha-guia seguem a peça (transform via JS) */
+    /* Callouts de datasheet: cards em 2 colunas fixas; linha-guia segue a peça (transform via JS) */
     .cap-01.is-palco .etiqueta {
       position: absolute;
       width: min(17rem, 24vw);
@@ -165,8 +165,8 @@ const PECAS = [
     .cap-01.is-palco .etiqueta :global(.glass)::before,
     .cap-01.is-palco .etiqueta :global(.glass__grain) { display: none; }
     .cap-01.is-palco .etiqueta :global(.glass) { box-shadow: inset 0 0 0 1px var(--green-lo); }
-    /* Seta = um só elemento girado (posto pela stage na borda do card, apontando para a peça); a linha e a ponta
-       são filhas dele, então a ponta fica sempre grudada no fim da linha, em qualquer tamanho de tela. */
+    /* Traço = um só elemento girado (posto pela stage na borda do card, apontando para a peça), sem ponta de
+       seta: a linha vai até tocar a peça e mostra qual componente é, em qualquer tamanho de tela. */
     .etiqueta__seta { display: none; }
     .cap-01.is-3d .etiqueta__seta {
       display: block;
@@ -176,26 +176,17 @@ const PECAS = [
       height: 0;
       pointer-events: none;
     }
-    .cap-01.is-3d .etiqueta__linha,
-    .cap-01.is-3d .etiqueta__ponto {
+    .cap-01.is-3d .etiqueta__linha {
       display: block;
       position: absolute;
       left: 0;
+      top: -0.75px;
+      /* base de 100 px (a stage usa scaleX(len / 100)): com 1 px, o Chrome arredondava a largura para o pixel do
+         aparelho (0,8 px em 125 %) e todo traço saía 20 % mais curto, parando antes da peça */
+      width: 100px;
+      height: 1.5px;
       background: var(--green-hi);
-    }
-    .cap-01.is-3d .etiqueta__linha {
-      top: -0.5px;
-      width: 1px;
-      height: 1px;
       transform-origin: 0 50%;
-    }
-    /* triângulo com a ponta na origem; a stage o leva até o fim da linha (translateX) */
-    .cap-01.is-3d .etiqueta__ponto {
-      top: -4px;
-      left: -10px;
-      width: 10px;
-      height: 8px;
-      clip-path: polygon(0 0, 100% 50%, 0 100%);
     }
     .cap-01.is-palco .etiqueta__desc {
       background: var(--glass-tint-solid);

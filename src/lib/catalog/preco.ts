@@ -54,14 +54,15 @@ export function origemTexto(origem: PrecoLoja['origem']): string {
     case 'agregador-meupc': return 'via meupc.net';
     case 'loja-cache': return 'cópia armazenada da loja';
     case 'loja-navegador': return 'direto da loja';
+    case 'estimativa': return 'não confirmado na loja';
     default: return '';
   }
 }
 
-/** Frase obrigatória: "preço consultado em DD/MM/AAAA". */
-export function fraseConsulta(verificadoEm: string | null | undefined): string {
+/** Frase obrigatória: "preço consultado em DD/MM/AAAA" (estimativa: "preço estimado em DD/MM/AAAA"). */
+export function fraseConsulta(verificadoEm: string | null | undefined, origem?: PrecoLoja['origem']): string {
   const d = formatData(verificadoEm);
-  return d ? `preço consultado em ${d}` : '';
+  return d ? `${origem === 'estimativa' ? 'preço estimado' : 'preço consultado'} em ${d}` : '';
 }
 
 /** Entrada elegível ao "menor preço": `disponivel` e PIX não nulo. */

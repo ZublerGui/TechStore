@@ -13,7 +13,7 @@ export function fontePreco(p: PrecoLoja & { precoPix: number }, compacto = false
   const origem = origemTexto(p.origem);
   const el = h('span', { class: 'cart-fonte num' },
     loja,
-    ` · preço consultado em `, h('time', { datetime: p.verificadoEm ?? '' }, formatData(p.verificadoEm)),
+    p.origem === 'estimativa' ? ' · preço estimado em ' : ' · preço consultado em ', h('time', { datetime: p.verificadoEm ?? '' }, formatData(p.verificadoEm)),
     origem ? ` · ${origem}` : '',
   );
   if (precoDesatualizado(p.verificadoEm)) el.append(' ', h('span', { class: 'cart-selo' }, 'pode estar desatualizado'));

@@ -121,12 +121,11 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
   const rig: RigExplosao = montarRig(gltf.scene);
   cena.add(rig.pivo);
 
-  // Callouts: card fixo (CSS) + ponto e linha-guia que seguem a âncora projetada da peça.
+  // Callouts: card fixo (CSS) + linha-guia que seguem a âncora projetada da peça.
   interface Callout {
     el: HTMLElement;
     parte: ParteRig;
     seta: HTMLElement | null;
-    ponto: HTMLElement | null;
     linha: HTMLElement | null;
     card: HTMLElement | null;
     /** origem do li no palco e ponto de saída da linha (no li), medidos no resize */
@@ -138,7 +137,7 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
   const etiquetas: Callout[] = o.etiquetas.flatMap((el) => {
     const parte = rig.partes.find((p) => p.nome === el.dataset['parte']);
     if (!parte) return [];
-    return [{ el, parte, seta: el.querySelector<HTMLElement>('.etiqueta__seta'), ponto: el.querySelector<HTMLElement>('.etiqueta__ponto'), linha: el.querySelector<HTMLElement>('.etiqueta__linha'), card: el.querySelector<HTMLElement>('[data-etiqueta-card]'), lx: 0, ly: 0, ax: 0, ay: 0 }];
+    return [{ el, parte, seta: el.querySelector<HTMLElement>('.etiqueta__seta'), linha: el.querySelector<HTMLElement>('.etiqueta__linha'), card: el.querySelector<HTMLElement>('[data-etiqueta-card]'), lx: 0, ly: 0, ax: 0, ay: 0 }];
   });
   let geometriaSuja = true;
   // um só critério de "estreito" para enquadrar e distribuir (o mesmo do CSS): ver MQ_PALCO_ESTREITO
@@ -315,15 +314,14 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
       const k = progressoParte(pose.explosao, e.parte.coreo.atraso + 0.05, 0.3);
       e.el.style.opacity = k.toFixed(3);
       if (k <= 0) continue;
-      // seta: linha do card até a peça, com a ponta (o "ponto", desenhado como triângulo) virada para ela
+      // traço sem ponta: linha do card até a peça, passando um pouco da âncora para tocar o componente
       const ddx = px - e.ax;
       const ddy = py - e.ay;
       const len = Math.hypot(ddx, ddy);
       const ang = Math.atan2(ddy, ddx);
-      // um só elemento girado na borda do card; a linha estica até perto da peça e a ponta vai para o fim dela
+      // um só elemento girado na borda do card; a linha estica até a peça (a âncora já fica dentro do contorno dela)
       if (e.seta) e.seta.style.transform = `translate3d(${e.ax.toFixed(1)}px, ${e.ay.toFixed(1)}px, 0) rotate(${ang.toFixed(4)}rad)`;
-      if (e.linha) e.linha.style.transform = `scaleX(${Math.max(0, len - 8).toFixed(1)})`;
-      if (e.ponto) e.ponto.style.transform = `translateX(${len.toFixed(1)}px)`;
+      if (e.linha) e.linha.style.transform = `scaleX(${((len + 4) / 100).toFixed(4)})`;
     }
     return true;
   };

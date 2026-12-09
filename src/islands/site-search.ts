@@ -5,7 +5,7 @@ import type { Categoria } from '../lib/catalog/types.ts';
 import { h, icone } from './dom.ts';
 import { url } from '../lib/url.ts';
 
-interface Entrada { s: string; n: string; c: Categoria; k: string; p: number | null; l: string | null; d: string | null }
+interface Entrada { s: string; n: string; c: Categoria; k: string; p: number | null; l: string | null; d: string | null; e?: 1 }
 
 let indice: Promise<Entrada[]> | null = null;
 const carregar = () => (indice ??= fetch(url('/busca-indice.json')).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Entrada[]>; }).catch((e) => { indice = null; throw e; }));
@@ -63,7 +63,7 @@ class SiteSearch extends HTMLElement {
     this.vazio.hidden = res.length !== 0;
     for (const e of res.slice(0, 60)) {
       const preco = e.p !== null
-        ? h('p', { class: 'num bsc__preco' }, h('strong', {}, formatBRL(e.p)), ` · menor preço PIX: ${e.l} · preço consultado em ${formatData(e.d)}`,
+        ? h('p', { class: 'num bsc__preco' }, h('strong', {}, formatBRL(e.p)), ` · menor preço PIX: ${e.l} · ${e.e ? 'preço estimado' : 'preço consultado'} em ${formatData(e.d)}${e.e ? ' · não confirmado na loja' : ''}`,
           // data do relógio do cliente (site estático): mais de 7 dias → selo
           ...(precoDesatualizado(e.d) ? [' ', h('span', { class: 'cart-selo' }, 'pode estar desatualizado')] : []))
         : h('p', { class: 'num bsc__preco bsc__preco--nulo' }, TEXTO_SEM_PRECO);

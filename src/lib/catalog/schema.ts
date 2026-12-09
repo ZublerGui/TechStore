@@ -24,7 +24,7 @@ export const precoLojaSchema = z.object({
   parcelado: z.object({ parcelas: natural, valorParcela: z.number().positive() }).strict().nullable(),
   url: urlHttp.nullable(),
   verificadoEm: dataISO.nullable(),
-  origem: z.enum(['loja-navegador', 'loja-cache', 'agregador-meupc']).nullable(),
+  origem: z.enum(['loja-navegador', 'loja-cache', 'agregador-meupc', 'estimativa']).nullable(),
   disponibilidade: z.enum(['disponivel', 'esgotado', 'indisponivel', 'pre-venda', 'nao-encontrado']),
   vendedor: z.string().min(1).optional(),
   observacao: z.string().min(1).optional(),

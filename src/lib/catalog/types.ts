@@ -13,7 +13,9 @@ export interface PrecoLoja {
   parcelado: { parcelas: number; valorParcela: number } | null;
   url: string | null;                      // página de onde o preço foi lido
   verificadoEm: string | null;             // 'AAAA-MM-DD'
-  origem: 'loja-navegador' | 'loja-cache' | 'agregador-meupc' | null;
+  /** 'estimativa': valor estimado pela TechStore quando nenhuma loja tinha preço (pedido do dono, 09/12/2026); a UI
+   *  diz "preço estimado" e "não confirmado na loja", nunca "consultado". */
+  origem: 'loja-navegador' | 'loja-cache' | 'agregador-meupc' | 'estimativa' | null;
   disponibilidade: Disponibilidade;
   vendedor?: string;                       // ex. 'TERABYTE via marketplace KaBuM'
   observacao?: string;                     // ex. 'PIX deduzido, reverificar'

@@ -6,6 +6,7 @@ Briefing completo: `docs/briefing.md` (as referências "seção N" apontam para 
 - **Só 8 categorias, nesta ordem:** processadores, placas-mãe, memória RAM, placas de vídeo, armazenamento, fontes, coolers, gabinetes. Sem notebooks, monitores ou periféricos.
 - **pt-BR** em todo texto. Preço via `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })` (use `formatBRL`). Data **DD/MM/AAAA** (use `formatData`).
 - **Preço nunca é inventado.** Todo preço exibido tem loja, URL e data. Sem verificação → `null` → "preço não encontrado".
+  Exceção (decisão do usuário, 09/12/2026): RAM sem preço em nenhuma loja pode ter `origem: 'estimativa'` (base e página em `docs/precos/`), sempre exibida como "preço estimado · não confirmado na loja".
 - **"Inspirado em RTX", nunca a marca.** Sem logos/wordmarks NVIDIA/GeForce/RTX; sem "RTX" no nome ou logo da loja. "RTX 5070" só como dado de produto. Não imitar KaBuM/Terabyte/Pichau (logo, cor, layout): só o nome em texto + link para o produto.
 - **Fotos de produto:** não temos licença. Produto usa o blueprint SVG original da categoria (`public/art/`).
 - Desempenho e acessibilidade são critérios de aceite.

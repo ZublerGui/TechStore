@@ -172,5 +172,453 @@
     "fontesSpecs": [
       "https://www.terabyteshop.com.br/produto/20397/memoria-ddr5-kingston-fury-beast-32gb-2x16gb-6000mhz-black-kf560c40bbk2-32"
     ]
+  },
+  {
+    "id": "kingston-fury-beast-8gb-ddr4-3200-cl16",
+    "slug": "kingston-fury-beast-8gb-ddr4-3200-cl16",
+    "categoria": "memoria-ram",
+    "marca": "Kingston",
+    "modelo": "Fury Beast 8GB DDR4 3200 CL16",
+    "codigoFabricante": "KF432C16BB/8",
+    "specs": {
+      "categoria": "memoria-ram",
+      "tipo": "DDR4",
+      "capacidadeGB": 8,
+      "modulos": 1,
+      "velocidadeMTs": 3200,
+      "cl": 16
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 649.99,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/bnw5Y4/memoria-kingston-fury-beast-kf432c16bb8",
+        "verificadoEm": "2026-12-09",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": 799.9,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/bnw5Y4/memoria-kingston-fury-beast-kf432c16bb8",
+        "verificadoEm": "2026-12-09",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/bnw5Y4/memoria-kingston-fury-beast-kf432c16bb8",
+        "verificadoEm": "2026-12-09",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/ram.svg",
+        "alt": "Blueprint de módulo de memória RAM: Kingston Fury Beast 8GB DDR4 3200 CL16",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://meupc.net/peca/bnw5Y4/memoria-kingston-fury-beast-kf432c16bb8"
+    ]
+  },
+  {
+    "id": "kingston-fury-beast-16gb-2x8-ddr4-3200-cl16",
+    "slug": "kingston-fury-beast-16gb-2x8-ddr4-3200-cl16",
+    "categoria": "memoria-ram",
+    "marca": "Kingston",
+    "modelo": "Fury Beast 16GB (2x8) DDR4 3200 CL16",
+    "codigoFabricante": "KF432C16BBK2/16",
+    "specs": {
+      "categoria": "memoria-ram",
+      "tipo": "DDR4",
+      "capacidadeGB": 16,
+      "modulos": 2,
+      "velocidadeMTs": 3200,
+      "cl": 16
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 1299.99,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/64gcGS/memoria-kingston-fury-beast-kf432c16bbk216",
+        "verificadoEm": "2026-12-09",
+        "origem": "estimativa",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/64gcGS/memoria-kingston-fury-beast-kf432c16bbk216",
+        "verificadoEm": "2026-12-09",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": 1349.99,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/64gcGS/memoria-kingston-fury-beast-kf432c16bbk216",
+        "verificadoEm": "2026-12-09",
+        "origem": "estimativa",
+        "disponibilidade": "disponivel"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/ram.svg",
+        "alt": "Blueprint de módulo de memória RAM: Kingston Fury Beast 16GB (2x8) DDR4 3200 CL16",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://meupc.net/peca/64gcGS/memoria-kingston-fury-beast-kf432c16bbk216"
+    ]
+  },
+  {
+    "id": "corsair-vengeance-lpx-32gb-2x16-ddr4-3200-cl16",
+    "slug": "corsair-vengeance-lpx-32gb-2x16-ddr4-3200-cl16",
+    "categoria": "memoria-ram",
+    "marca": "Corsair",
+    "modelo": "Vengeance LPX 32GB (2x16) DDR4 3200 CL16",
+    "codigoFabricante": "CMK32GX4M2E3200C16",
+    "specs": {
+      "categoria": "memoria-ram",
+      "tipo": "DDR4",
+      "capacidadeGB": 32,
+      "modulos": 2,
+      "velocidadeMTs": 3200,
+      "cl": 16
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 2539.99,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/jk55vW/memoria-corsair-vengeance-lpx-cmk32gx4m2e3200c16",
+        "verificadoEm": "2026-12-09",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/jk55vW/memoria-corsair-vengeance-lpx-cmk32gx4m2e3200c16",
+        "verificadoEm": "2026-12-09",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/jk55vW/memoria-corsair-vengeance-lpx-cmk32gx4m2e3200c16",
+        "verificadoEm": "2026-12-09",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/ram.svg",
+        "alt": "Blueprint de módulo de memória RAM: Corsair Vengeance LPX 32GB (2x16) DDR4 3200 CL16",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://meupc.net/peca/jk55vW/memoria-corsair-vengeance-lpx-cmk32gx4m2e3200c16"
+    ]
+  },
+  {
+    "id": "kingston-fury-beast-16gb-ddr5-5600-cl40",
+    "slug": "kingston-fury-beast-16gb-ddr5-5600-cl40",
+    "categoria": "memoria-ram",
+    "marca": "Kingston",
+    "modelo": "Fury Beast 16GB DDR5 5600 CL40",
+    "codigoFabricante": "KF556C40BB-16",
+    "specs": {
+      "categoria": "memoria-ram",
+      "tipo": "DDR5",
+      "capacidadeGB": 16,
+      "modulos": 1,
+      "velocidadeMTs": 5600,
+      "cl": 40
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 2599.99,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/48HgwX/memoria-kingston-fury-beast-kf556c40bb16",
+        "verificadoEm": "2026-12-09",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/48HgwX/memoria-kingston-fury-beast-kf556c40bb16",
+        "verificadoEm": "2026-12-09",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/48HgwX/memoria-kingston-fury-beast-kf556c40bb16",
+        "verificadoEm": "2026-12-09",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/ram.svg",
+        "alt": "Blueprint de módulo de memória RAM: Kingston Fury Beast 16GB DDR5 5600 CL40",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://meupc.net/peca/48HgwX/memoria-kingston-fury-beast-kf556c40bb16"
+    ]
+  },
+  {
+    "id": "kingston-fury-beast-expo-rgb-32gb-2x16-ddr5-6000-cl30",
+    "slug": "kingston-fury-beast-expo-rgb-32gb-2x16-ddr5-6000-cl30",
+    "categoria": "memoria-ram",
+    "marca": "Kingston",
+    "modelo": "Fury Beast EXPO RGB 32GB (2x16) DDR5 6000 CL30",
+    "codigoFabricante": "KF560C30BBEAK2-32",
+    "specs": {
+      "categoria": "memoria-ram",
+      "tipo": "DDR5",
+      "capacidadeGB": 32,
+      "modulos": 2,
+      "velocidadeMTs": 6000,
+      "cl": 30
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 6999.99,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/O4rqcp/memoria-kingston-fury-beast-expo-rgb-kf560c30bbeak2-32",
+        "verificadoEm": "2026-12-09",
+        "origem": "agregador-meupc",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/O4rqcp/memoria-kingston-fury-beast-expo-rgb-kf560c30bbeak2-32",
+        "verificadoEm": "2026-12-09",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/O4rqcp/memoria-kingston-fury-beast-expo-rgb-kf560c30bbeak2-32",
+        "verificadoEm": "2026-12-09",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/ram.svg",
+        "alt": "Blueprint de módulo de memória RAM: Kingston Fury Beast EXPO RGB 32GB (2x16) DDR5 6000 CL30",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://meupc.net/peca/O4rqcp/memoria-kingston-fury-beast-expo-rgb-kf560c30bbeak2-32"
+    ]
+  },
+  {
+    "id": "corsair-dominator-titanium-rgb-32gb-2x16-ddr5-6000-cl30",
+    "slug": "corsair-dominator-titanium-rgb-32gb-2x16-ddr5-6000-cl30",
+    "categoria": "memoria-ram",
+    "marca": "Corsair",
+    "modelo": "Dominator Titanium RGB 32GB (2x16) DDR5 6000 CL30",
+    "codigoFabricante": "CMP32GX5M2B6000C30",
+    "specs": {
+      "categoria": "memoria-ram",
+      "tipo": "DDR5",
+      "capacidadeGB": 32,
+      "modulos": 2,
+      "velocidadeMTs": 6000,
+      "cl": 30
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 7599.99,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/bnc2c4/memoria-corsair-dominator-titanium-rgb-cmp32gx5m2b6000c30",
+        "verificadoEm": "2026-12-09",
+        "origem": "estimativa",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/bnc2c4/memoria-corsair-dominator-titanium-rgb-cmp32gx5m2b6000c30",
+        "verificadoEm": "2026-12-09",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": 7299.99,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/bnc2c4/memoria-corsair-dominator-titanium-rgb-cmp32gx5m2b6000c30",
+        "verificadoEm": "2026-12-09",
+        "origem": "estimativa",
+        "disponibilidade": "disponivel"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/ram.svg",
+        "alt": "Blueprint de módulo de memória RAM: Corsair Dominator Titanium RGB 32GB (2x16) DDR5 6000 CL30",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://meupc.net/peca/bnc2c4/memoria-corsair-dominator-titanium-rgb-cmp32gx5m2b6000c30"
+    ]
+  },
+  {
+    "id": "kingston-fury-beast-64gb-2x32-ddr5-5200-cl40",
+    "slug": "kingston-fury-beast-64gb-2x32-ddr5-5200-cl40",
+    "categoria": "memoria-ram",
+    "marca": "Kingston",
+    "modelo": "Fury Beast 64GB (2x32) DDR5 5200 CL40",
+    "codigoFabricante": "KF552C40BBK2-64",
+    "specs": {
+      "categoria": "memoria-ram",
+      "tipo": "DDR5",
+      "capacidadeGB": 64,
+      "modulos": 2,
+      "velocidadeMTs": 5200,
+      "cl": 40
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 12499.99,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/hUV38C/memoria-kingston-fury-beast-kf552c40bbk264",
+        "verificadoEm": "2026-12-09",
+        "origem": "estimativa",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/hUV38C/memoria-kingston-fury-beast-kf552c40bbk264",
+        "verificadoEm": "2026-12-09",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": 12299.99,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/hUV38C/memoria-kingston-fury-beast-kf552c40bbk264",
+        "verificadoEm": "2026-12-09",
+        "origem": "estimativa",
+        "disponibilidade": "disponivel"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/ram.svg",
+        "alt": "Blueprint de módulo de memória RAM: Kingston Fury Beast 64GB (2x32) DDR5 5200 CL40",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://meupc.net/peca/hUV38C/memoria-kingston-fury-beast-kf552c40bbk264"
+    ]
+  },
+  {
+    "id": "kingston-fury-beast-rgb-expo-branca-64gb-2x32-ddr5-6000-cl36",
+    "slug": "kingston-fury-beast-rgb-expo-branca-64gb-2x32-ddr5-6000-cl36",
+    "categoria": "memoria-ram",
+    "marca": "Kingston",
+    "modelo": "Fury Beast RGB EXPO Branca 64GB (2x32) DDR5 6000 CL36",
+    "codigoFabricante": "KF560C36BWEAK2-64",
+    "specs": {
+      "categoria": "memoria-ram",
+      "tipo": "DDR5",
+      "capacidadeGB": 64,
+      "modulos": 2,
+      "velocidadeMTs": 6000,
+      "cl": 36
+    },
+    "precos": [
+      {
+        "loja": "KaBuM",
+        "precoPix": 13999.99,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/Fc7K4A/memoria-kingston-fury-beast-rgb-kf560c36bweak264",
+        "verificadoEm": "2026-12-09",
+        "origem": "estimativa",
+        "disponibilidade": "disponivel"
+      },
+      {
+        "loja": "Terabyte",
+        "precoPix": null,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/Fc7K4A/memoria-kingston-fury-beast-rgb-kf560c36bweak264",
+        "verificadoEm": "2026-12-09",
+        "origem": "agregador-meupc",
+        "disponibilidade": "esgotado"
+      },
+      {
+        "loja": "Pichau",
+        "precoPix": 13699.99,
+        "parcelado": null,
+        "url": "https://meupc.net/peca/Fc7K4A/memoria-kingston-fury-beast-rgb-kf560c36bweak264",
+        "verificadoEm": "2026-12-09",
+        "origem": "estimativa",
+        "disponibilidade": "disponivel"
+      }
+    ],
+    "imagens": [
+      {
+        "src": "/art/ram.svg",
+        "alt": "Blueprint de módulo de memória RAM: Kingston Fury Beast RGB EXPO Branca 64GB (2x32) DDR5 6000 CL36",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://meupc.net/peca/Fc7K4A/memoria-kingston-fury-beast-rgb-kf560c36bweak264"
+    ]
   }
 ]

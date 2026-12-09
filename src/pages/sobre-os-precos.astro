@@ -42,6 +42,7 @@ const porOrigem = (o: string) => comValor.filter((p) => p.origem === o).length;
         <li><strong>Direto da loja:</strong> lido na página do produto ({porOrigem('loja-navegador')} preços hoje).</li>
         <li><strong>Cópia armazenada:</strong> lido numa cópia da página, com a data da cópia ({porOrigem('loja-cache')} preços).</li>
         <li><strong>Via meupc.net:</strong> a Pichau não permite leitura automática; nesse caso o preço vem do agregador meupc.net e aparece marcado como “via meupc.net” ({porOrigem('agregador-meupc')} preços).</li>
+        <li><strong>Estimado:</strong> algumas memórias RAM estavam sem preço em todas as lojas (falta de estoque). Para não deixar a montagem sem valor, estimamos o preço a partir de kits parecidos à venda; ele aparece como “preço estimado” e “não confirmado na loja” ({porOrigem('estimativa')} preços). Confira na loja antes de comprar.</li>
       </ul>
       <p>
         Respeitamos o robots.txt e os termos de cada loja. Se uma página bloqueia a leitura, não tentamos

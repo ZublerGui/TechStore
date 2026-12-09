@@ -93,12 +93,14 @@ export function montarRig(modelo: Object3D, { deitada = true }: { deitada?: bool
     const caixa = new Box3().setFromObject(obj);
     const cMundo = caixa.getCenter(new Vector3());
     const ancora = obj.worldToLocal(cMundo.clone());
-    // pontas: a 6% de cada extremo no comprimento (X do modelo = X do mundo, o suporte só gira em X),
-    // na frente da peça (a borda virada para a câmera), para as setas ficarem curtas e visíveis
+    // pontas: a 10% de cada extremo no comprimento (X do modelo = X do mundo, o suporte só gira em X), no meio
+    // da peça: caem dentro do contorno dela, então o traço (sem ponta de seta) toca o componente certo
     const tam = caixa.getSize(new Vector3());
-    const ponta = (fx: number) => obj.worldToLocal(new Vector3(caixa.min.x + tam.x * fx, cMundo.y, cMundo.z + tam.z * 0.3));
-    const ancoraE = ponta(0.06);
-    const ancoraD = ponta(0.94);
+    const ponta = (fx: number) => obj.worldToLocal(new Vector3(caixa.min.x + tam.x * fx, cMundo.y, cMundo.z));
+    // ventoinha é um disco: o canto da caixa cai fora dela (a linha parava na tampa), então o traço vai ao cubo
+    const disco = nome.startsWith('fan_');
+    const ancoraE = disco ? ancora.clone() : ponta(0.1);
+    const ancoraD = disco ? ancora.clone() : ponta(0.9);
     // eixo próprio de montagem, no espaço do modelo (pai das partes): o suporte só gira o conjunto
     const dir = new Vector3(...COREO[nome].eixo);
     partes.push({ nome, obj, base: obj.position.clone(), dir, ancora, ancoraE, ancoraD, coreo: COREO[nome] });

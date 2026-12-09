@@ -47,7 +47,7 @@ const temPreco = typeof valor === 'number' && Number.isFinite(valor);
 const texto = formatBRL(valor);
 // "R$ 1.299,99" → moeda / inteiro / centavos (só visual; o texto continua contínuo para leitores de tela)
 const partes = temPreco ? /^(\D+?)\s*([\d.]+),(\d{2})$/u.exec(texto) : null;
-const frase = fraseConsulta(verificadoEm);
+const frase = fraseConsulta(verificadoEm, origem);
 const origemTxt = origemTexto(origem);
 const comSelo = temPreco && formatData(verificadoEm) !== '';
 const desatualizado = comSelo && precoDesatualizado(verificadoEm, p.hoje);

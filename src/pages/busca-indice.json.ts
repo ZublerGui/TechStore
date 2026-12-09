@@ -15,6 +15,7 @@ export function GET() {
       p: m ? m.precoPix : null,
       l: m ? m.loja : null,
       d: m ? m.verificadoEm : null,
+      ...(m?.origem === 'estimativa' ? { e: 1 } : {}),
     };
   });
   return new Response(JSON.stringify(indice), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
