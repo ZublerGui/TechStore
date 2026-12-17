@@ -7,7 +7,7 @@
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TABELA_DE_PRECOS, indiceCalculado, tabelaDePrecos } from '../src/lib/catalog/precificacao.ts';
+import { TABELA_DE_PRECOS, descreverFormula, indiceCalculado, tabelaDePrecos } from '../src/lib/catalog/precificacao.ts';
 import { CATEGORIAS } from '../src/lib/catalog/types.ts';
 import type { Categoria, Produto, Socket, Specs } from '../src/lib/catalog/types.ts';
 
@@ -339,6 +339,22 @@ export function gerarCatalogo(): Record<Categoria, Produto[]> {
   return out;
 }
 
+/** docs/precos/tabela.md: índice e preço de cada produto, por categoria (gerado; não editar à mão). */
+function tabelaMarkdown(cat: Record<Categoria, Produto[]>): string {
+  const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const ind = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  const partes = [
+    `# Tabela de preços TechStore — ${TABELA_DE_PRECOS.split('-').reverse().join('/')}`,
+    '',
+    'Gerada por `node scripts/gerar-catalogo.ts` (não editar à mão). Método e fórmulas: `docs/precos/metodo.md`.',
+  ];
+  for (const c of CATEGORIAS) {
+    partes.push('', `## ${c} (${cat[c].length})`, '', `Fórmula: ${descreverFormula(c)}.`, '', '| Produto | Índice | PIX |', '|---|--:|--:|');
+    for (const p of cat[c]) partes.push(`| ${p.marca} ${p.modelo} | ${ind(p.indice)} | ${brl(p.preco.pix)} |`);
+  }
+  return `${partes.join('\n')}\n`;
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const cat = gerarCatalogo();
   for (const c of CATEGORIAS) {
@@ -346,6 +362,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   }
   const resumo = CATEGORIAS.map((c) => `${c}: ${cat[c].length}`).join(', ');
   console.log(`gerar-catalogo: ${CATEGORIAS.reduce((s, c) => s + cat[c].length, 0)} produtos (${resumo}) · tabela ${TABELA_DE_PRECOS}`);
+  writeFileSync(resolve(raiz, 'docs', 'precos', 'tabela.md'), tabelaMarkdown(cat));
   if (process.argv.includes('--tabela')) {
     for (const c of CATEGORIAS) {
       console.log(`\n## ${c}`);

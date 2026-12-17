@@ -1,31 +1,50 @@
 ---
 name: catalog-data
-description: Contrato do catálogo, regras de preço (nunca inventar), fluxo de reverificação KaBuM/Terabyte/Pichau via navegador e formato de datas. Use ao editar dados de produtos, preços, specs ou validação.
+description: Contrato do catálogo, precificação própria por índice de desempenho (fórmula por categoria, trava de ordem), gerador do catálogo, specs de fonte oficial e formato de datas. Use ao editar dados de produtos, preços, specs ou validação.
 ---
-# Catálogo e preços (seção 8 do briefing)
+# Catálogo e preços (seção 8 do briefing, revisada em 17/12/2026)
 
-**Contrato:** `src/lib/catalog/types.ts` (do lead; peça mudanças). `Produto.precos` tem **sempre 3 entradas**, uma por loja (KaBuM, Terabyte, Pichau).
+**Decisão do dono (17/12/2026):** a TechStore tem **preço próprio**. Não consultamos, não copiamos e não citamos preço de
+KaBuM, Terabyte, Pichau, meupc.net ou qualquer loja. O preço reflete o que o produto entrega: produto mais fraco
+**nunca** custa igual ou mais que um mais forte da mesma categoria.
 
-## Nunca inventar
-- Preço não lido → `precoPix: null`, `disponibilidade: 'nao-encontrado'`. **Nunca estime**, nem a partir do parcelado (ex.: Montech AIR 903 e Corsair 3500X ficam `null` com `observacao`).
-- Spec (TDP, TGP, comprimento, fonte recomendada) só de página **oficial** (AMD, Intel, fabricante) com URL em `fontesSpecs`. Sem fonte → `null`.
-- Anomalias reais (14600KF < 14400F, 245K < 245KF) ficam como observado.
+**Contrato:** `src/lib/catalog/types.ts`. Cada produto tem `indice` (desempenho na categoria) e
+`preco: { pix, definidoEm }`. Não existe mais `precos[]`, loja, URL de preço, `verificadoEm`, `origem` nem disponibilidade.
 
-## Campos de cada preço com valor
-`url` (página onde foi lido) · `verificadoEm` `'AAAA-MM-DD'` · `origem`: `'loja-navegador'` (lido agora na loja), `'loja-cache'` (cópia armazenada; usar a data da cópia), `'agregador-meupc'` · `parcelado` se visível · `vendedor`/`observacao` quando houver.
+## De onde vem o preço
+1. **Índice** (`src/lib/catalog/precificacao.ts`):
+   - calculado das specs em processadores, placas-mãe, memória, armazenamento, fontes e gabinetes (`indiceCalculado`);
+   - atribuído na tabela de `scripts/gerar-catalogo.ts` em placas de vídeo (desempenho relativo 1440p, RTX 4060 = 100)
+     e coolers (capacidade térmica estimada em W).
+2. **Fórmula da categoria** (`REGRAS[categoria].forma`): exponencial `precoRef × 2^((índice − indiceRef) ÷ dobraACada)`
+   (processadores, placas-mãe, GPUs, coolers) ou linear `fixo + porPonto × índice` (RAM, SSD, fontes, gabinetes).
+3. **Ajuste:** processadores AM5/LGA1851 +4% (prêmio de plataforma nova). Vídeo integrado entra no índice (+2 básico, +6 Radeon Vega/7x0M).
+4. **Arredondamento** para R$ x9,90.
+5. **Trava de ordem** (`tabelaDePrecos`): do mais forte ao mais fraco, cada índice menor fica ≥ R$ 10 abaixo. O ajuste nunca inverte a ordem.
+
+PIX é o preço exibido; cartão = PIX ÷ 0,9 em 10× sem juros (`parcelamento`).
+
+## Como mudar o catálogo
+- **Nunca edite preço ou índice no JSON à mão.** Mude a spec, o índice atribuído ou a fórmula e rode
+  `node scripts/gerar-catalogo.ts` (gera `src/content/produtos/*.json` e `docs/precos/tabela.md`).
+- Novo produto: acrescente a linha na tabela da categoria em `scripts/gerar-catalogo.ts`.
+- Placa de vídeo é **um produto por modelo de GPU** (marca NVIDIA/AMD/Intel, ex. "GeForce RTX 4070"), nunca por fabricante da placa.
+- Coolers: poucas opções (3 a 5 a ar e 3 a 5 water coolers), cobrindo básico/intermediário/premium.
+- Mudou a fórmula ou um índice? Atualize `TABELA_DE_PRECOS` (data da tabela) e `docs/precos/metodo.md`.
+
+## Specs
+- TDP, TGP, fonte recomendada, comprimento e alturas só de página **oficial** do fabricante, com URL em `fontesSpecs`. Sem fonte → `null` ("não informado").
+- URL de loja nunca entra em `fontesSpecs` (o schema rejeita os hosts de `HOSTS_LOJA`).
+- Comprimento de GPU por modelo de chip fica `null` (varia por fabricante da placa) → compatibilidade com gabinete diz "não foi possível checar".
 
 ## validate:catalog falha se
-preço com valor sem `url` · sem `verificadoEm` · produto sem exatamente as 3 lojas · specs fora do schema.
-
-## Fluxo de reverificação (Playwright MCP), prioridade Pichau e Terabyte
-1. Página do produto na loja.
-2. **Terabyte:** URLs com `?p=` costumam abrir; IDs sem slug precisam ser confirmados. Ignore o placeholder "R$ 000,00".
-3. **Pichau** bloqueia leitura automática → use `meupc.net/peca/...` e marque `origem: 'agregador-meupc'`.
-4. Parcelamento: KaBuM 10x (PIX ~10% abaixo do total); Terabyte 12x (PIX 15% de desconto); Pichau via meupc 12x.
-5. **Respeite robots.txt e termos. Nunca contorne bloqueio, CAPTCHA ou anti-bot. Sem scraper em produção.** Bloqueou → fica `null`, registre a tentativa.
-6. Registre tudo em `docs/precos/AAAA-MM.md` (produto, loja, antes → depois, URL, data).
+schema inválido (specs, `preco.pix ≤ 0`, data fora de AAAA-MM-DD, campo desconhecido como `precos`) · fonte de loja em `fontesSpecs` ·
+spec sensível sem fonte oficial · índice ≠ `indiceCalculado(specs)` · preço ≠ `tabelaDePrecos` · produto mais fraco custando igual ou mais que um mais forte.
+`src/lib/catalog/precificacao.test.ts` cobre a ordem preço × índice em todas as categorias e os exemplos do dono
+(Ryzen 5 5600 < Ryzen 5 7600X, RTX 4060 < RTX 4070).
 
 ## Exibição
-- "Menor preço no PIX: <loja>" — `menorPreco` só usa `disponibilidade === 'disponivel'` e `precoPix !== null`.
-- "preço consultado em DD/MM/AAAA" + origem ("via meupc.net"). Mais de 7 dias → selo "pode estar desatualizado".
+- Preço: "À vista no PIX" + "ou R$ X em 10× de R$ Y sem juros"; data como "tabela TechStore de DD/MM/AAAA" (`fraseTabela`).
+- Produto mostra índice, vizinhos de desempenho e a fórmula (`IndicePreco.astro`); `/sobre-os-precos` explica todas as categorias.
 - `formatBRL` = `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })`; `formatData` = DD/MM/AAAA.
+- Sem "menor preço", sem nome de loja, sem selo "pode estar desatualizado".

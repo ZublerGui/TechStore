@@ -14,6 +14,7 @@
     "publicar:local": "astro build && node scripts/publicar-local.ts",
     "servir": "node scripts/servidor.ts",
     "check": "astro check",
+    "gerar:catalogo": "node scripts/gerar-catalogo.ts",
     "validate:catalog": "node scripts/validate-catalog.ts",
     "test:unit": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\"",
     "test:e2e": "playwright test",
