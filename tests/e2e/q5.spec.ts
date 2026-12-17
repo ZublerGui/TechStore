@@ -93,10 +93,10 @@ test.describe('3D desligado', () => {
     return { ctx, page, urls };
   }
   const casos: [string, Parameters<typeof abrir>[1], string][] = [
-    ['viewport ≤ 768 px', { w: 390 }, 'estreito'],
     ['reduced-motion', { reduced: true }, 'reduzir-movimento'],
-    ['hardwareConcurrency ≤ 4', { nucleos: 4 }, 'poucos-nucleos'],
-    ['deviceMemory ≤ 4', { memoria: 4 }, 'pouca-memoria'],
+    ['reduced-motion em 390 px', { w: 390, reduced: true }, 'reduzir-movimento'],
+    ['hardwareConcurrency ≤ 2 (com deviceMemory)', { nucleos: 2, memoria: 8 }, 'poucos-nucleos'],
+    ['deviceMemory ≤ 2', { memoria: 2 }, 'pouca-memoria'],
   ];
   for (const [nome, opts, motivo] of casos) {
     test(`${nome}: modo lite, sem three/GSAP/glb/sequência, sem canvas ativo, poster e texto visíveis`, async ({ browser }) => {

@@ -26,7 +26,7 @@ mm.add({ isDesktop: '(min-width: 800px)', isMobile: '(max-width: 799px)',
 | 05 Menor preço | Comparação KaBuM × Terabyte × Pichau de um produto, com data | `PriceCompare` de `src/components/shop` |
 
 ## Fallbacks (poster AVIF, fades simples)
-Se `(max-width: 768px)`, `navigator.hardwareConcurrency <= 4`, `navigator.deviceMemory <= 4` ou reduced-motion. Canvas com `aria-hidden="true"` + alternativa em texto. **Um único canvas 3D.**
+Só com reduced-motion, `navigator.deviceMemory <= 2`, `hardwareConcurrency <= 2` (só com `deviceMemory` informado), sem WebGL2 com GPU (software = sem GPU), falha da stage ou FPS muito baixo. **Celular e tablet animam e recebem o 3D** (16/12/2026); a largura não rebaixa. Canvas com `aria-hidden="true"` + alternativa em texto. **Um único canvas 3D.**
 
 ## Runtime
 Three via `import()` após LCP/viewport; `setAnimationLoop(null)` fora da tela e em `document.hidden`; DPR ≤ 1,5 mobile / 2 desktop (×0,8 se FPS cair); instancing; só `transform`/`opacity`; `will-change` só durante a animação.

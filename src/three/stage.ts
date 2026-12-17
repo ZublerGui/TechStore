@@ -51,6 +51,8 @@ export interface OpcoesStage {
   aoMedirFPS?: (fps: number, dpr: number, cena: 'vidro' | 'gpu') => void;
   /** Contexto WebGL perdido em runtime (driver, aba em segundo plano, memória): o chamador volta ao poster. */
   aoPerderContexto?: () => void;
+  /** Aparelho não aguenta (< ~14 fps mesmo depois de baixar DPR e taps 3 vezes): o chamador volta ao poster. */
+  aoDesempenhoRuim?: () => void;
 }
 
 export interface Stage {
@@ -231,6 +233,9 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
       fator *= 0.8;
       vidro.definirTaps(quedas >= 2 ? 3 : 5);
       aplicarTamanho();
+    } else if (p90 > 70 && quedas >= 3) {
+      // já no mínimo e ainda travando: melhor o poster parado que uma animação engasgada
+      o.aoDesempenhoRuim?.();
     }
   };
 
@@ -258,6 +263,15 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
    * A ordem do DOM/leitor não muda.
    */
   function distribuirSemCruzar(_pw: number, ph: number, estreita: boolean) {
+    // Palco estreito (celular): sem traços, cada peça tem um marcador numerado; a lista embaixo fica em ordem
+    // (01–04 à esquerda, 05–08 à direita), como a legenda de um datasheet.
+    if (estreita) {
+      etiquetas.forEach((e, i) => {
+        e.el.dataset['lado'] = i < 4 ? 'e' : 'd';
+        e.el.style.setProperty('--slot', String(i % 4));
+      });
+      return;
+    }
     const pose = rig.aplicar(1, null);
     enquadrar(innerWidth, innerHeight, 0, pose.explosao);
     rig.pivo.updateMatrixWorld(true);
@@ -303,8 +317,12 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
     rig.pivo.updateMatrixWorld(true);
     renderer.render(cena, camera);
 
+    // Palco estreito (celular): as etiquetas ficam numa lista embaixo e cada peça ganha um marcador numerado
+    // em cima dela (traços longos cruzando a GPU ficavam ilegíveis em 390 px).
+    const marcadores = mqEstreita.matches;
     for (const e of etiquetas) {
-      v.copy(e.el.dataset['lado'] === 'd' ? e.parte.ancoraD : e.parte.ancoraE);
+      const lado = marcadores ? (LADO_PARTE[e.parte.nome] ?? 'e') : e.el.dataset['lado'];
+      v.copy(lado === 'd' ? e.parte.ancoraD : e.parte.ancoraE);
       e.parte.obj.localToWorld(v);
       v.project(camera);
       const [sx, sy] = ndcParaTela(v.x, v.y, w, h);
@@ -314,6 +332,10 @@ export async function criarStage(o: OpcoesStage): Promise<Stage> {
       const k = progressoParte(pose.explosao, e.parte.coreo.atraso + 0.05, 0.3);
       e.el.style.opacity = k.toFixed(3);
       if (k <= 0) continue;
+      if (marcadores) {
+        if (e.seta) e.seta.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+        continue;
+      }
       // traço sem ponta: linha do card até a peça, passando um pouco da âncora para tocar o componente
       const ddx = px - e.ax;
       const ddy = py - e.ay;

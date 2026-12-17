@@ -45,7 +45,7 @@ import { CATEGORIAS, ROTULO_CATEGORIA } from '../lib/catalog/index.ts';
     .bsc__form .field { flex: 1 1 16rem; }
     .bsc__lista { display: grid; padding: 0; list-style: none; }
     .bsc__item { display: grid; gap: var(--space-3xs); padding-block: var(--space-s); border-block-end: var(--hairline) solid var(--line-strong); }
-    .bsc__nome { font-family: var(--font-display); font-size: var(--step-1); font-weight: 600; color: var(--text); text-decoration-color: var(--green-lo); text-underline-offset: 0.2em; }
+    .bsc__nome { display: inline-flex; align-items: center; min-height: var(--alvo-compacto); font-family: var(--font-display); font-size: var(--step-1); font-weight: 600; color: var(--text); text-decoration-color: var(--green-lo); text-underline-offset: 0.2em; }
     .bsc__nome:hover { color: var(--green-hi); }
     .bsc__preco { font-size: var(--step--1); color: var(--text-muted); }
     .bsc__preco strong { color: var(--text); }

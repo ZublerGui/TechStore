@@ -1,5 +1,5 @@
 // Modo completo da scroll story. Dono: motion. Um ÚNICO gsap.matchMedia() configura tudo (seção 6).
-// reduceMotion (ou viewport ≤ 768 px) → estado final, sem pin e sem scrub; a stage 3D é desligada.
+// reduceMotion → estado final, sem pin e sem scrub; a stage 3D é desligada. Celular e desktop animam (16/12/2026).
 import { CONDICOES, gsap, ScrollTrigger } from './gsap.ts';
 import type { Condicoes } from './gsap.ts';
 import { abertura } from './abertura.ts';
@@ -20,7 +20,7 @@ export function iniciar({ forcado }: { forcado: boolean }): void {
   const mm = gsap.matchMedia();
   mm.add(CONDICOES, (ctx) => {
     const c = ctx.conditions as Condicoes;
-    const estatico = c.reduceMotion || (c.estreito && !forcado);
+    const estatico = c.reduceMotion;
     document.documentElement.dataset['motion'] = estatico ? 'lite' : 'completo';
 
     const limpar = [abertura(c, estatico), explosao(c, estatico, forcado)];

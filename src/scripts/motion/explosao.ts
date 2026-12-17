@@ -43,7 +43,10 @@ function carregarStage(mobile: boolean): Promise<Stage | null> {
   // Caminho normal: depois do LCP, com a página assentada. Atalho: o usuário já entrou no cap. 01 (15% para dentro
   // da tela; a 1440×900 o capítulo começa colado na dobra, e uma margem positiva disparava já no carregamento).
   const entrou = lcpPronto().then(() => quandoPerto(secao, '-15%'));
-  carregando = Promise.race([depoisDoLCP(), entrou])
+  // Celular/tablet: a busca vem primeiro e a GPU da abertura fica abaixo da dobra. O three (≈ 165 KB gzip + compilar
+  // shaders) só começa quando a pessoa rola a página, para não disputar a CPU com a carga e o 1º toque (INP/TBT).
+  const quando = mobile ? lcpPronto().then(primeiroScroll).then(depoisDoLCP) : depoisDoLCP();
+  carregando = Promise.race([quando, entrou])
     .then(() => import('../../three/stage.ts'))
     .then(({ criarStage, LIMITE_CRIACAO_MS }) => {
       // teto de segurança: rede/CPU lenta ou compilação travada → volta ao poster e às etiquetas em texto
@@ -59,6 +62,8 @@ function carregarStage(mobile: boolean): Promise<Stage | null> {
         urlModelo: url('/models/gpu.glb'),
         aoMedirFPS: (fps, dpr, cena) => registrarFPS('stage', fps, dpr, { cena }),
         aoPerderContexto: () => falhou('contexto WebGL perdido'),
+        // fora do quadro da stage (o aviso vem de dentro do tick dela)
+        aoDesempenhoRuim: () => void setTimeout(() => stage && falhou('FPS baixo demais neste aparelho'), 0),
       });
       // se a stage chegar depois do teto, é descartada (o capítulo já voltou ao poster)
       let teto = 0;
@@ -91,6 +96,12 @@ function carregarStage(mobile: boolean): Promise<Stage | null> {
       return null;
     });
   return carregando;
+}
+
+/** Resolve no primeiro scroll (ou de imediato se a página já abriu rolada: âncora, reload no meio). */
+function primeiroScroll(): Promise<void> {
+  if (scrollY > 0) return Promise.resolve();
+  return new Promise((r) => addEventListener('scroll', () => r(), { once: true, passive: true }));
 }
 
 /** O cabeçalho mudou de altura (sem resize): a stage remede a faixa livre e as vagas das etiquetas. */
@@ -157,7 +168,7 @@ export function explosao(_c: Condicoes, estatico: boolean, forcado: boolean): ((
     ScrollTrigger.refresh();
   };
   aoFalhar = desfazer;
-  // teto de DPR/qualidade pelo tipo de aparelho (toque = 1,5), não pela largura: janela estreita com mouse usa 2
+  // teto de DPR/qualidade pelo tipo de aparelho (toque = 1,5: celular e tablet), não pela largura
   void carregarStage(matchMedia(MQ_TOQUE).matches);
 
   return () => {

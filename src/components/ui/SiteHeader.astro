@@ -148,8 +148,12 @@ const caminho = semBase(Astro.url.pathname).replace(/\/$/, '');
         padding-block: 0 0.5rem;
       }
     }
-    @media (max-width: 30em) {
-      .hdr-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    /* celular (< 48em): busca, Monte seu PC e carrinho vão para a TabBar, embaixo, ao alcance do polegar.
+       O cabeçalho fica só com a marca e a faixa de categorias (mais baixo: sobra tela para o conteúdo). */
+    @media (max-width: 47.99em) {
+      .site-header__acoes { display: none; }
+      .site-header__bar { grid-template-columns: 1fr; grid-template-areas: 'brand' 'nav'; }
+      .cat-nav__link { min-height: var(--target-min); font-size: var(--step--1); padding-inline: 0.8rem; }
     }
     @media (prefers-reduced-motion: reduce) {
       .cat-nav__link:hover { translate: none; }
