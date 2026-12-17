@@ -46,7 +46,10 @@ const PECAS = [
         {
           PECAS.map((p, i) => (
             <li class="etiqueta" data-parte={p.parte}>
-              <span class="etiqueta__seta" aria-hidden="true"><span class="etiqueta__linha" /></span>
+              <span class="etiqueta__seta" aria-hidden="true">
+                <span class="etiqueta__linha" />
+                <span class="etiqueta__marca num">{String(i + 1).padStart(2, '0')}</span>
+              </span>
               <Glass variant="badge" class="etiqueta__card" data-etiqueta-card>
                 <span class="etiqueta__n num">{String(i + 1).padStart(2, '0')}</span>
                 <span class="etiqueta__nome">{p.nome}</span>
@@ -98,6 +101,31 @@ const PECAS = [
 
     @media (min-width: 64em) {
       .explosao__titulo { grid-column: 3 / -3; }
+    }
+
+    /* Fallback sem 3D (sem WebGL2, aparelho fraco ou falha da stage), com movimento permitido: a vista explodida
+       "abre" no scroll só com CSS (scroll-driven, sem JS) e as peças da legenda entram em sequência. */
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        .cap-01:not(.is-palco) :global(.explosao__poster) {
+          animation: explosao-abrir linear both;
+          animation-timeline: view();
+          animation-range: entry 10% cover 45%;
+        }
+        .cap-01:not(.is-palco) .etiqueta {
+          animation: explosao-etiqueta linear both;
+          animation-timeline: view();
+          animation-range: entry 0% entry 90%;
+        }
+      }
+    }
+    @keyframes explosao-abrir {
+      from { opacity: 0.2; scale: 0.82 0.6; translate: 0 2rem; }
+      to { opacity: 1; scale: 1 1; translate: 0 0; }
+    }
+    @keyframes explosao-etiqueta {
+      from { opacity: 0; translate: -0.75rem 0; }
+      to { opacity: 1; translate: 0 0; }
     }
 
     /* ── Modo palco (pin do scroll) ─────────────────────────────────────────────────────
@@ -188,6 +216,7 @@ const PECAS = [
       background: var(--green-hi);
       transform-origin: 0 50%;
     }
+    .etiqueta__marca { display: none; }
     .cap-01.is-palco .etiqueta__desc {
       background: var(--glass-tint-solid);
       padding: 0.1rem 0.35rem;
@@ -203,12 +232,36 @@ const PECAS = [
         width: min(80vw, 33svh);
       }
       .cap-01.is-palco .etiqueta { width: calc(50% - 1.5 * var(--page-pad)); }
+      /* nomes numa linha só em 360–390 px (ex.: "02 TAMPA (SHROUD)"): tracking menor e respiro lateral menor */
+      .cap-01.is-palco .etiqueta :global(.glass--badge) { letter-spacing: 0.02em; }
+      .cap-01.is-palco .etiqueta :global(.glass--badge > .glass__content) { padding-inline: 0.45em; }
       .cap-01.is-palco .etiqueta:is(:nth-child(1), :nth-child(5)) { top: 65%; }
       .cap-01.is-palco .etiqueta:is(:nth-child(2), :nth-child(6)) { top: 71.5%; }
       .cap-01.is-palco .etiqueta:is(:nth-child(3), :nth-child(7)) { top: 78%; }
       .cap-01.is-palco .etiqueta:is(:nth-child(4), :nth-child(8)) { top: 84.5%; }
       /* vaga escolhida pela stage para as linhas-guia não se cruzarem (data-lado + --slot); ordem do DOM intacta */
       .cap-01.is-palco .etiqueta[data-lado] { top: calc(65% + var(--slot, 0) * 6.5%); }
+      /* celular: marcador numerado sobre a peça (posto pela stage) no lugar do traço longo */
+      .cap-01.is-3d .etiqueta__linha { display: none; }
+      .cap-01.is-3d .etiqueta__marca {
+        display: grid;
+        place-items: center;
+        position: absolute;
+        left: 0;
+        top: 0;
+        min-width: 1.6rem;
+        height: 1.6rem;
+        padding-inline: 0.2rem;
+        translate: -50% -50%;
+        border: 1.5px solid var(--green-hi);
+        border-radius: 999px;
+        background: var(--glass-tint-solid);
+        color: var(--green-hi);
+        font-family: var(--font-mono);
+        font-size: var(--step--2);
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+      }
       .cap-01.is-palco .etiqueta__desc {
         position: absolute;
         width: 1px;

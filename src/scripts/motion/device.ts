@@ -1,23 +1,19 @@
 // Detecção de aparelho fraco (M1). Dono: motion.
-// Regra (CLAUDE.md / seção 6, revisada na Fase 3): fallback estático se a tela for "estreita", hardwareConcurrency <= 4,
-// deviceMemory <= 4 ou prefers-reduced-motion: reduce. Em modo "lite" nem o GSAP nem o three são baixados.
-// "Estreita" (decisão do usuário, Fase 3): ≤ 768 px em aparelho de toque (pointer: coarse ou hover: none),
-// ou ≤ 599 px em qualquer aparelho. PC com mouse anima mesmo com a janela estreita (600–768 px).
-// A troca vale nos dois sentidos ao redimensionar (story.ts + gsap.matchMedia), sem recarregar.
+// Regra (pedido do dono, 16/12/2026: "animação e 3D visíveis por todos"): o celular e o tablet também animam e
+// recebem o 3D (com DPR ≤ 1,5 e menos taps no vidro). A largura da tela NÃO rebaixa mais o aparelho.
+// Fallback estático (poster AVIF + legendas, sem GSAP nem three) só se:
+//   · prefers-reduced-motion: reduce;
+//   · deviceMemory ≤ 2 GB (só o Chromium informa; valores possíveis 0,25–8);
+//   · hardwareConcurrency ≤ 2, mas só quando o navegador também informa deviceMemory (Chromium). O Safari limita
+//     o número de núcleos por privacidade (o iOS chega a informar 2 em qualquer iPhone), então lá ele é ignorado;
+//   · sem WebGL2 (temWebGL2, checado antes de baixar o three) ou a stage falhar/ficar lenta demais em tempo real
+//     (explosao.ts volta ao poster).
 
-/** Aparelho de toque (sem mouse/hover). Também decide o teto de DPR da stage (1,5 no toque, 2 com mouse). */
+/** Aparelho de toque (sem mouse/hover). Decide o teto de DPR da stage (1,5 no toque, 2 com mouse). */
 export const MQ_TOQUE = '(pointer: coarse), (hover: none)';
-/** Lista de media queries (vírgula = "ou"); escrita sem o `or` do MQ4 para valer em navegadores mais antigos. */
-export const MQ_ESTREITO = '(max-width: 768px) and (pointer: coarse), (max-width: 768px) and (hover: none), (max-width: 599px)';
-
-/** Versão pura de MQ_ESTREITO (para teste e documentação): largura em px CSS + se o aparelho é de toque. */
-export function ehEstreito(largura: number, toque: boolean): boolean {
-  return largura <= 599 || (toque && largura <= 768);
-}
 export const MQ_REDUZIR = '(prefers-reduced-motion: reduce)';
 
 export interface SinaisAparelho {
-  estreito: boolean;
   reduzirMovimento: boolean;
   /** `navigator.hardwareConcurrency` (undefined quando o navegador não informa). */
   nucleos?: number | undefined;
@@ -25,20 +21,25 @@ export interface SinaisAparelho {
   memoriaGB?: number | undefined;
 }
 
-export type MotivoLite = 'estreito' | 'reduzir-movimento' | 'poucos-nucleos' | 'pouca-memoria';
+export type MotivoLite = 'reduzir-movimento' | 'poucos-nucleos' | 'pouca-memoria';
 
 export interface Avaliacao {
   lite: boolean;
   motivos: MotivoLite[];
 }
 
+/** Limites do aparelho fraco (inclusivos). */
+export const LIMITE_NUCLEOS = 2;
+export const LIMITE_MEMORIA_GB = 2;
+
 /** Função pura: decide o modo a partir dos sinais. Sinal ausente não rebaixa o aparelho. */
 export function avaliarAparelho(s: SinaisAparelho): Avaliacao {
   const motivos: MotivoLite[] = [];
-  if (s.estreito) motivos.push('estreito');
   if (s.reduzirMovimento) motivos.push('reduzir-movimento');
-  if (typeof s.nucleos === 'number' && s.nucleos > 0 && s.nucleos <= 4) motivos.push('poucos-nucleos');
-  if (typeof s.memoriaGB === 'number' && s.memoriaGB > 0 && s.memoriaGB <= 4) motivos.push('pouca-memoria');
+  const memoriaInformada = typeof s.memoriaGB === 'number' && s.memoriaGB > 0;
+  // núcleos só valem onde o número é confiável (o mesmo navegador que informa a memória)
+  if (memoriaInformada && typeof s.nucleos === 'number' && s.nucleos > 0 && s.nucleos <= LIMITE_NUCLEOS) motivos.push('poucos-nucleos');
+  if (memoriaInformada && s.memoriaGB! <= LIMITE_MEMORIA_GB) motivos.push('pouca-memoria');
   return { lite: motivos.length > 0, motivos };
 }
 
@@ -46,7 +47,6 @@ export function avaliarAparelho(s: SinaisAparelho): Avaliacao {
 export function lerSinais(): SinaisAparelho {
   const nav = navigator as Navigator & { deviceMemory?: number };
   return {
-    estreito: matchMedia(MQ_ESTREITO).matches,
     reduzirMovimento: matchMedia(MQ_REDUZIR).matches,
     nucleos: nav.hardwareConcurrency,
     memoriaGB: nav.deviceMemory,
@@ -55,21 +55,28 @@ export function lerSinais(): SinaisAparelho {
 
 /** Só o hardware (núcleos/memória): não muda durante a sessão. */
 export function hardwareFraco(s: SinaisAparelho = lerSinais()): boolean {
-  return avaliarAparelho({ ...s, estreito: false, reduzirMovimento: false }).lite;
+  return avaliarAparelho({ ...s, reduzirMovimento: false }).lite;
 }
 
 export function isLite(): boolean {
   return avaliarAparelho(lerSinais()).lite;
 }
 
-/** WebGL2 disponível? Testa num canvas descartável antes de baixar o three. */
+/** Renderizador por software (sem GPU de verdade): desenhar a cena travaria a thread principal. */
+export function ehRenderizadorSoftware(nome: string): boolean {
+  return /swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i.test(nome);
+}
+
+/** WebGL2 com GPU de verdade? Testa num canvas descartável antes de baixar o three. */
 export function temWebGL2(): boolean {
   try {
     const c = document.createElement('canvas');
     const gl = c.getContext('webgl2', { failIfMajorPerformanceCaveat: true });
     if (!gl) return false;
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const nome = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '');
     gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return true;
+    return !ehRenderizadorSoftware(nome);
   } catch {
     return false;
   }
