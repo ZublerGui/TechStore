@@ -74,8 +74,9 @@
     /* ── Tipografia ────────────────────────────────────────────────────── */
     --font-text: var(--font-display);
     /* Escala fluida 360 → 1440 px (razão ~1,2 → ~1,333) */
-    --step--2: clamp(0.69rem, 0.67rem + 0.09vw, 0.75rem);
-    --step--1: clamp(0.8rem, 0.77rem + 0.15vw, 0.9rem);
+    /* mínimo de 12 px (step--2) e 13 px (step--1) no celular: legendas mono legíveis em 390 px (16/12/2026) */
+    --step--2: clamp(0.75rem, 0.73rem + 0.05vw, 0.78rem);
+    --step--1: clamp(0.8125rem, 0.78rem + 0.13vw, 0.9rem);
     --step-0: clamp(0.95rem, 0.91rem + 0.2vw, 1.075rem);
     --step-1: clamp(1.14rem, 1.06rem + 0.37vw, 1.4rem);
     --step-2: clamp(1.37rem, 1.22rem + 0.65vw, 1.85rem);
@@ -122,6 +123,9 @@
     --hairline: 1px;
     --target-min: 2.75rem;  /* 44 px; mínimo absoluto do projeto = 24 px */
     --target-small: 1.5rem; /* 24 px */
+    /* Alvo de controles compactos (botão sm, checkbox, links de lista): 32 px com mouse, 44 px no toque ou em
+       tela de celular (ver @media abaixo). */
+    --alvo-compacto: 2rem;
 
     /* ── Movimento ─────────────────────────────────────────────────────── */
     --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -174,5 +178,10 @@
       --glow-purple: color-mix(in oklch, var(--purple) 45%, transparent);
       --shade: oklch(0% 0 0 / 0.65);
     }
+  }
+
+  /* Celular/tablet: todo controle compacto vira alvo de 44 px (dedo, não cursor). */
+  @media (pointer: coarse), (max-width: 47.99em) {
+    :root { --alvo-compacto: var(--target-min); }
   }
 }

@@ -286,8 +286,8 @@
     align-items: center;
     justify-content: center;
     gap: 0.35rem;
-    min-height: 2.25rem;
-    min-width: 2.25rem;
+    min-height: max(2.25rem, var(--alvo-compacto));
+    min-width: max(2.25rem, var(--alvo-compacto));
     padding: 0.3rem 0.6rem;
     border: 1px solid var(--green-lo);
     border-radius: var(--radius-sm);

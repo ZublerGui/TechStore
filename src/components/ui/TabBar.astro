@@ -1,0 +1,117 @@
+---
+/**
+ * TabBar — navegação ao alcance do polegar no celular (< 48em): Início, Buscar, Monte seu PC e Carrinho, presa
+ * embaixo, com alvos ≥ 44 px e respeito à área segura do iPhone (env(safe-area-inset-bottom)). Pedido do dono,
+ * 16/12/2026 ("site prático para o celular"). No celular o cabeçalho esconde as próprias ações (ficam aqui);
+ * as 8 categorias continuam na faixa rolável do cabeçalho. Dono: design.
+ * Sem backdrop-filter (fundo grafite opaco + brilho no topo + hairline verde): o cabeçalho já é o painel com blur
+ * do viewport, e os rótulos precisam de contraste sobre qualquer conteúdo que role por baixo.
+ * O carrinho usa data-cart-open (o drawer abre via delegação em cart-ui.ts; sem JS vai para /carrinho).
+ */
+import { url, semBase } from '../../lib/url.ts';
+
+const caminho = semBase(Astro.url.pathname).replace(/\/$/, '') || '/';
+const atual = (rota: string) => (caminho === rota ? 'page' : undefined);
+---
+
+<nav class="tabbar" aria-label="Atalhos">
+  <ul class="tabbar__lista" role="list">
+    <li>
+      <a class="tabbar__item" href={url('/')} aria-current={atual('/')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" /></svg>
+        <span>Início</span>
+      </a>
+    </li>
+    <li>
+      <a class="tabbar__item" href={url('/busca')} aria-current={atual('/busca')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.75" /><path d="m15 15 5.5 5.5" stroke="currentColor" stroke-width="1.75" /></svg>
+        <span>Buscar</span>
+      </a>
+    </li>
+    <li>
+      <a class="tabbar__item" href={url('/monte-seu-pc')} aria-current={atual('/monte-seu-pc')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="3" width="12" height="18" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.75" /><circle cx="12" cy="14.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M9 7h6" stroke="currentColor" stroke-width="1.5" /></svg>
+        <span>Monte seu PC</span>
+      </a>
+    </li>
+    <li>
+      <a class="tabbar__item" href={url('/carrinho')} aria-current={atual('/carrinho')} data-cart-open aria-haspopup="dialog">
+        <span class="tabbar__icone">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2.5l2.2 11h10.6L20.5 7H7" fill="none" stroke="currentColor" stroke-width="1.75" /><circle cx="9.5" cy="19" r="1.5" fill="currentColor" /><circle cx="17" cy="19" r="1.5" fill="currentColor" /></svg>
+          <span class="tabbar__n num"><cart-count>0</cart-count><span class="sr-only"> itens no carrinho</span></span>
+        </span>
+        <span>Carrinho</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<style>
+  @layer components {
+    .tabbar { display: none; }
+
+    @media (max-width: 47.99em) {
+      .tabbar {
+        display: block;
+        position: fixed;
+        inset: auto 0 0 0;
+        z-index: var(--z-header);
+        padding-block-end: env(safe-area-inset-bottom, 0px);
+        background:
+          linear-gradient(to bottom, color-mix(in oklch, var(--text) 6%, transparent), transparent 60%),
+          var(--bg-1);
+        border-block-start: 1px solid var(--green-lo);
+        box-shadow: inset 0 1px 0 color-mix(in oklch, var(--text) 10%, transparent);
+      }
+      .tabbar__lista {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin: 0;
+        padding: 0.25rem var(--space-2xs);
+        list-style: none;
+      }
+      .tabbar__item {
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        gap: 0.2rem;
+        min-height: 3.25rem; /* ≥ 44 px de alvo, com folga para o rótulo */
+        padding: 0.3rem 0.2rem;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        font-size: var(--step--1);
+        font-weight: 550;
+        font-stretch: var(--wdth-semi);
+        line-height: 1.1;
+        text-align: center;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+        transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+      }
+      .tabbar__item svg { width: 1.4rem; height: 1.4rem; }
+      .tabbar__item:active { background: var(--tint-green); }
+      .tabbar__item[aria-current='page'] { color: var(--green); }
+      .tabbar__item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; color: var(--green-hi); }
+      .tabbar__icone { position: relative; display: grid; }
+      .tabbar__n {
+        position: absolute;
+        inset: -0.4rem -0.85rem auto auto;
+        min-width: 1.15rem;
+        padding: 0.05rem 0.25rem;
+        border-radius: 999px;
+        background: var(--green);
+        color: var(--on-green);
+        font-size: var(--step--2);
+        font-weight: 700;
+        line-height: 1.2;
+        text-align: center;
+      }
+
+      /* espaço para a barra no fim da página (o rodapé não fica escondido atrás dela) */
+      :global(body) { padding-block-end: calc(3.25rem + 0.5rem + env(safe-area-inset-bottom, 0px)); }
+    }
+    @media (forced-colors: active) {
+      .tabbar { border-block-start-color: CanvasText; }
+    }
+  }
+</style>

@@ -2,7 +2,7 @@
 import { url, semBase } from '../lib/url.ts';
 /**
  * BaseLayout — dono: design (D3).
- * Skip link (1ª parada do Tab) → header (nav de vidro sticky) → <main id="conteudo"> → footer.
+ * Skip link (1ª parada do Tab) → header (nav de vidro sticky) → <main id="conteudo"> → footer → TabBar (só < 48em).
  * Slots: default (conteúdo), "head" (metatags/preloads da página), "header-acoes" (substitui busca/carrinho no header).
  */
 import { createHash } from 'node:crypto';
@@ -10,6 +10,7 @@ import { Font, fontData } from 'astro:assets';
 import '../styles/global.css';
 import SiteHeader from '../components/ui/SiteHeader.astro';
 import SiteFooter from '../components/ui/SiteFooter.astro';
+import TabBar from '../components/ui/TabBar.astro';
 import type { Categoria } from '../lib/catalog/types.ts';
 
 interface Props {
@@ -80,7 +81,7 @@ const imagemSocial = raizCanonica ? `${raizCanonica}/og/techstore.jpg` : undefin
   <head>
     <meta charset="utf-8" />
     <style is:inline set:html={ORDEM_CAMADAS} />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <title>{tituloCompleto}</title>
     <meta name="description" content={description} />
@@ -123,6 +124,7 @@ const imagemSocial = raizCanonica ? `${raizCanonica}/og/techstore.jpg` : undefin
     </main>
 
     <SiteFooter />
+    <TabBar />
 
     <!-- Filtro do liquid glass (camada 7). Só é usado com html.liquid-ok (Chromium). -->
     <svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">

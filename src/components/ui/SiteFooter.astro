@@ -68,14 +68,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
       line-height: 1;
       margin-block-end: var(--space-s);
     }
-    .site-footer__metodo { display: inline-flex; align-items: center; min-height: var(--target-small); }
+    .site-footer__metodo { display: inline-flex; align-items: center; min-height: var(--alvo-compacto); }
     .site-footer__texto { color: var(--text-muted); font-size: var(--step--1); margin-block-end: var(--space-xs); }
     .site-footer ol, .site-footer ul { display: grid; gap: 0.1rem; margin-block-start: var(--space-2xs); }
     .site-footer li a {
       display: inline-flex;
       align-items: center;
       gap: 0.5em;
-      min-height: 2rem;
+      min-height: var(--alvo-compacto);
       text-decoration: none;
       font-size: var(--step--1);
       transition: translate var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
