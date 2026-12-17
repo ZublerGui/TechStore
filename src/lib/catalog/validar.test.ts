@@ -15,9 +15,11 @@ test('fixture válida passa', () => {
 });
 
 const casos: [string, RegExp][] = [
-  ['invalido-preco-sem-url', /url/],
-  ['invalido-preco-sem-verificadoEm', /verificadoEm/],
-  ['invalido-so-duas-lojas', /3 lojas/],
+  ['invalido-sem-preco', /preco/],
+  ['invalido-preco-zero', /pix|>0|too small|positive/i],
+  ['invalido-data-fora-do-formato', /AAAA-MM-DD/],
+  ['invalido-preco-de-loja', /precos|unrecognized|chave|key/i],
+  ['invalido-fonte-de-loja', /loja/],
   ['invalido-spec-fora-do-schema', /socket|nucleos|Invalid|expected/i],
   ['invalido-tgp-sem-fonte-oficial', /URL oficial/],
 ];

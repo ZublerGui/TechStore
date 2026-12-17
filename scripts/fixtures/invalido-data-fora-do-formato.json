@@ -1,0 +1,38 @@
+[
+  {
+    "id": "amd-ryzen-7-9800x3d",
+    "slug": "amd-ryzen-7-9800x3d",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 7 9800X3D",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 5",
+      "nucleos": 8,
+      "nucleosEficiencia": 0,
+      "threads": 16,
+      "baseGHz": 4.7,
+      "boostGHz": 5.2,
+      "cacheMB": 96,
+      "tdpW": 120,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 176.1,
+    "preco": {
+      "pix": 2319.9,
+      "definidoEm": "17/12/2026"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 7 9800X3D",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  }
+]

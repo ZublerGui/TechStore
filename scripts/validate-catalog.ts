@@ -1,12 +1,13 @@
-// `npm run validate:catalog` — falha (exit 1) se algum produto violar o schema da seção 8.
+// `npm run validate:catalog` — falha (exit 1) se algum produto violar o schema da seção 8 ou a precificação própria
+// (índice ≠ specs, preço ≠ fórmula, produto mais fraco custando igual ou mais que um mais forte).
 // Uso: node scripts/validate-catalog.ts [arquivo.json ...]   (sem argumentos valida src/content/produtos/*.json)
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { avisosProvisorios, duplicadosEntreArquivos, validarProdutos } from '../src/lib/catalog/validar.ts';
+import { avisosProvisorios, coerenciaDePrecos, duplicadosEntreArquivos, validarProdutos } from '../src/lib/catalog/validar.ts';
 import type { Problema } from '../src/lib/catalog/validar.ts';
 import { CATEGORIAS } from '../src/lib/catalog/types.ts';
-import type { Categoria } from '../src/lib/catalog/types.ts';
+import type { Categoria, Produto } from '../src/lib/catalog/types.ts';
 
 const raiz = resolve(fileURLToPath(import.meta.url), '..', '..');
 const dirProdutos = resolve(raiz, 'src', 'content', 'produtos');
@@ -22,6 +23,8 @@ const problemas: Problema[] = [];
 const avisos: Problema[] = [];
 const porArquivo: Record<string, { id: string; slug: string }[]> = {};
 let total = 0;
+const todos: Produto[] = [];
+let schemaOk = true;
 const contagem: string[] = [];
 
 if (!explicitos) {
@@ -39,7 +42,10 @@ for (const arq of arquivos) {
     continue;
   }
   const cat = nome.replace(/\.json$/, '') as Categoria;
-  problemas.push(...validarProdutos(dados, nome, explicitos ? undefined : cat));
+  const doArquivo = validarProdutos(dados, nome, explicitos ? undefined : cat);
+  if (doArquivo.length) schemaOk = false;
+  else if (Array.isArray(dados)) todos.push(...(dados as Produto[]));
+  problemas.push(...doArquivo);
   avisos.push(...avisosProvisorios(dados, nome));
   if (Array.isArray(dados)) {
     total += dados.length;
@@ -48,6 +54,8 @@ for (const arq of arquivos) {
   }
 }
 problemas.push(...duplicadosEntreArquivos(porArquivo));
+// Coerência de preço só faz sentido sobre o catálogo completo e válido (a trava de ordem compara a categoria inteira).
+if (schemaOk && !explicitos) problemas.push(...coerenciaDePrecos(todos));
 
 if (estrito) problemas.push(...avisos);
 if (problemas.length) {
