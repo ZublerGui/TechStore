@@ -100,7 +100,7 @@ test.describe('celular 390: navegação com o polegar', () => {
     await page.getByRole('navigation', { name: 'Atalhos' }).getByRole('link', { name: 'Monte seu PC' }).click();
     await expect(page.locator('h1')).toHaveText('Monte seu PC');
     await page.getByRole('navigation', { name: 'Atalhos' }).getByRole('link', { name: 'Início' }).click();
-    await expect(page.locator('h1')).toContainText('Menor preço no PIX');
+    await expect(page.locator('h1')).toContainText('Preço pelo desempenho');
     await ctx.close();
   });
 

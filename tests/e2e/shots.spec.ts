@@ -33,16 +33,16 @@ for (const [w, h] of T) {
     await page.setViewportSize({ width: w, height: h });
     await page.goto('/placas-de-video'); await page.waitForLoadState('networkidle'); await foto(page, `placas-de-video-${w}`);
     await page.goto('/produto/amd-ryzen-5-5500'); await page.waitForLoadState('networkidle');
-    await page.locator('table.pcmp__tabela').scrollIntoViewIfNeeded(); await foto(page, `produto-precos-${w}`);
+    await page.locator('table.ipreco__tabela').scrollIntoViewIfNeeded(); await foto(page, `produto-precos-${w}`);
     await page.addInitScript(() => localStorage.setItem('techstore:cart:v1', JSON.stringify({ v: 1, itens: [{ id: 'amd-ryzen-5-5500', qtd: 1 }, { id: 'msi-pro-a620m-b-evo', qtd: 1 }, { id: 'kingston-nv3-1tb', qtd: 1 }] })));
-    await page.goto('/carrinho'); await page.locator('cart-page table').waitFor(); await foto(page, `carrinho-${w}`);
+    await page.goto('/carrinho'); await page.locator('cart-page .cp-menor').waitFor(); await foto(page, `carrinho-${w}`);
     await page.goto('/busca?q=ryzen'); await page.locator('.bsc__item').first().waitFor(); await foto(page, `busca-ryzen-${w}`);
   });
   test(`estados ${w}`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await page.goto('/processadores?marca=AMD&socket=LGA1700'); await page.waitForLoadState('networkidle'); await foto(page, `listagem-vazia-${w}`);
-    await page.goto('/produto/gigabyte-rx-9060-xt-gaming-oc-16g'); await page.waitForLoadState('networkidle');
-    await page.locator('table.pcmp__tabela').scrollIntoViewIfNeeded(); await foto(page, `produto-esgotado-${w}`);
+    await page.goto('/produto/amd-radeon-rx-9060-xt-16gb'); await page.waitForLoadState('networkidle');
+    await page.locator('table.ipreco__tabela').scrollIntoViewIfNeeded(); await foto(page, `produto-gpu-${w}`);
     await page.goto('/carrinho'); await page.waitForLoadState('networkidle'); await foto(page, `carrinho-vazio-${w}`);
     await page.goto('/busca?q=zzzxyz'); await page.waitForLoadState('networkidle'); await foto(page, `busca-sem-resultado-${w}`);
     await page.goto('/nao-existe-xyz'); await foto(page, `404-${w}`);
