@@ -20,12 +20,12 @@ test('processador: só os soquetes da plataforma escolhida', () => {
   }
 });
 
-test('placa-mãe: some a de outro soquete; ordem por menor preço, sem preço por último', () => {
+test('placa-mãe: some a de outro soquete; ordem por menor preço', () => {
   const cpu = pecas.find((p) => p.specs.categoria === 'processadores')!;
   const { opcoes, ocultas } = opcoesDaEtapa('placas-mae', pecas, { plataforma: null, pecas: { processadores: cpu.id } }, porId);
   for (const o of opcoes) assert.equal(socket(o.peca), socket(cpu));
   assert.equal(opcoes.length + ocultas, pecas.filter((p) => p.categoria === 'placas-mae').length);
-  const precos = opcoes.map((o) => o.menor?.precoPix ?? Infinity);
+  const precos = opcoes.map((o) => o.preco);
   assert.deepEqual(precos, [...precos].sort((a, b) => a - b));
 });
 
@@ -39,13 +39,14 @@ test('trocar o processador por outro soquete desfaz a placa-mãe incompatível',
   assert.equal('placas-mae' in r.pecas, false);
 });
 
-test('pular só vale em etapa opcional; total soma o menor preço e lista quem não tem preço', () => {
+test('pular só vale em etapa opcional; total soma o preço no PIX das peças escolhidas', () => {
   const r = revalidar({ plataforma: null, pecas: { 'placas-de-video': null, processadores: null } }, porId);
   assert.equal(r.pecas['placas-de-video'], null);
   assert.equal('processadores' in r.pecas, false);
   const cpu = pecas.find((p) => p.specs.categoria === 'processadores')!;
   const t = totalDaMontagem({ processadores: cpu.id, 'placas-de-video': null }, porId);
-  assert.equal(t.comPreco + t.semPreco.length, 1);
+  assert.equal(t.pecas, 1);
+  assert.equal(t.valor, cpu.preco.pix);
   assert.equal(proximaPendente({ processadores: cpu.id }), 1);
 });
 

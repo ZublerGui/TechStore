@@ -1,7 +1,7 @@
 // Ilhas globais do carrinho (todas as páginas da loja): <cart-add>, <cart-count>, <cart-drawer>.
 import { adicionar, definirQtd, remover, totalDeUnidades } from '../lib/cart/store.ts';
 import { aoMudar, anunciar, carregar, carregarMapa, salvar } from '../lib/cart/browser.ts';
-import { menorTotal } from '../lib/cart/totais.ts';
+import { totalDoCarrinho } from '../lib/cart/totais.ts';
 import type { MapaCarrinho } from '../lib/cart/totais.ts';
 import { formatBRL } from '../lib/catalog/preco.ts';
 import { h, icone } from './dom.ts';
@@ -98,13 +98,13 @@ class CartDrawer extends HTMLElement {
     this.rodape.replaceChildren();
     this.corpo.setAttribute('aria-busy', String(!this.mapa && !this.erro));
     if (itens.length === 0) {
-      this.corpo.append(h('p', { class: 'cart-vazio' }, 'Seu carrinho está vazio.'), h('p', { class: 'cart-vazio-dica' }, 'Adicione peças pelas listagens para comparar os totais nas três lojas.'));
+      this.corpo.append(h('p', { class: 'cart-vazio' }, 'Seu carrinho está vazio.'), h('p', { class: 'cart-vazio-dica' }, 'Adicione peças pelas listagens ou monte um PC completo em Monte seu PC.'));
       return;
     }
     if (this.erro) { this.corpo.append(h('p', { class: 'cart-vazio' }, 'Não foi possível carregar os preços. Recarregue a página.')); return; }
     if (!this.mapa) { this.corpo.append(h('p', { class: 'cart-vazio' }, 'Carregando preços…')); return; }
 
-    const mt = menorTotal(itens, this.mapa);
+    const mt = totalDoCarrinho(itens, this.mapa);
     const acoes = {
       mudar: (id: string, qtd: number) => { salvar(definirQtd(carregar(), id, qtd)); },
       remover: (id: string) => {
@@ -126,9 +126,10 @@ class CartDrawer extends HTMLElement {
     }
     this.corpo.append(lista);
     this.rodape.append(
-      h('p', { class: 'cart-total-rotulo caption' }, 'Menor total possível (cada item na loja mais barata, PIX)'),
+      h('p', { class: 'cart-total-rotulo caption' }, 'Total no PIX'),
       h('p', { class: 'cart-total num' }, formatBRL(mt.total)),
-      ...(mt.semPreco.length ? [h('p', { class: 'cart-aviso' }, `${plural(mt.semPreco.length)} sem preço disponível: preço não encontrado, fora do total.`)] : []),
+      ...(mt.prazo ? [h('p', { class: 'cart-fonte num' }, `ou ${formatBRL(mt.prazo.total)} em ${mt.prazo.parcelas}× de ${formatBRL(mt.prazo.valorParcela)} sem juros`)] : []),
+      ...(mt.descartados ? [h('p', { class: 'cart-aviso' }, `Fora do total (saíram do catálogo): ${plural(mt.descartados)}.`)] : []),
     );
   }
 }

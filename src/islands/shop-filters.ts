@@ -1,9 +1,9 @@
 // <shop-filters>: filtros facetados e ordenação sobre cards já renderizados no build.
-// Estado na URL: ?marca=AMD&marca=Intel&socket=AM5&ate=1500&so-preco=1&ord=maior-preco
+// Estado na URL: ?marca=AMD&marca=Intel&socket=AM5&ate=1500&ord=maior-preco
 // Sem JS a página mostra tudo na ordem "menor preço".
 type Ordem = 'menor-preco' | 'maior-preco' | 'nome';
-interface Card { el: HTMLElement; f: Record<string, string>; preco: number | null; rank: Record<Ordem, number> }
-interface Estado { facetas: Record<string, Set<string>>; ate: number | null; soPreco: boolean; ord: Ordem }
+interface Card { el: HTMLElement; f: Record<string, string>; preco: number; rank: Record<Ordem, number> }
+interface Estado { facetas: Record<string, Set<string>>; ate: number | null; ord: Ordem }
 
 const ORDENS: Ordem[] = ['menor-preco', 'maior-preco', 'nome'];
 
@@ -27,7 +27,7 @@ class ShopFilters extends HTMLElement {
     this.cards = [...this.lista.querySelectorAll<HTMLElement>('[data-card]')].map((el) => ({
       el,
       f: JSON.parse(el.dataset.f ?? '{}'),
-      preco: el.dataset.preco ? Number(el.dataset.preco) : null,
+      preco: Number(el.dataset.preco),
       rank: { 'menor-preco': Number(el.dataset.rankMenorPreco), 'maior-preco': Number(el.dataset.rankMaiorPreco), nome: Number(el.dataset.rankNome) },
     }));
 
@@ -58,14 +58,13 @@ class ShopFilters extends HTMLElement {
   private ler(): Estado {
     const facetas: Record<string, Set<string>> = {};
     for (const el of this.form.elements) {
-      if (el instanceof HTMLInputElement && el.type === 'checkbox' && el.name !== 'so-preco' && el.checked) (facetas[el.name] ??= new Set()).add(el.value);
+      if (el instanceof HTMLInputElement && el.type === 'checkbox' && el.checked) (facetas[el.name] ??= new Set()).add(el.value);
     }
     const ate = this.form.elements.namedItem('ate') as HTMLInputElement | null;
     const ordEl = this.querySelector<HTMLSelectElement>('select[name="ord"]');
     const ord = ORDENS.includes(ordEl?.value as Ordem) ? (ordEl!.value as Ordem) : 'menor-preco';
-    const so = this.form.elements.namedItem('so-preco') as HTMLInputElement | null;
     const v = ate ? Number(ate.value) : NaN;
-    return { facetas, ate: Number.isFinite(v) && v < this.faixaMax ? v : null, soPreco: !!so?.checked, ord };
+    return { facetas, ate: Number.isFinite(v) && v < this.faixaMax ? v : null, ord };
   }
 
   private passa(c: Card, s: Estado, ignorar?: string): boolean {
@@ -74,8 +73,7 @@ class ShopFilters extends HTMLElement {
       const v = c.f[chave];
       if (v === undefined || !aceitos.has(v)) return false;
     }
-    if (s.soPreco && c.preco === null) return false;
-    if (s.ate !== null && (c.preco === null || c.preco > s.ate)) return false;
+    if (s.ate !== null && c.preco > s.ate) return false;
     return true;
   }
 
@@ -94,7 +92,6 @@ class ShopFilters extends HTMLElement {
     }
     // contagens disjuntivas
     for (const el of this.form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')) {
-      if (el.name === 'so-preco') continue;
       const n = this.cards.filter((c) => c.f[el.name] === el.value && this.passa(c, s, el.name)).length;
       const cont = el.closest('label')?.querySelector('.check__count');
       if (cont?.firstChild) cont.firstChild.nodeValue = String(n);
@@ -111,7 +108,6 @@ class ShopFilters extends HTMLElement {
     const q = new URLSearchParams();
     for (const [k, vs] of Object.entries(s.facetas)) for (const v of vs) q.append(k, v);
     if (s.ate !== null) q.set('ate', String(s.ate));
-    if (s.soPreco) q.set('so-preco', '1');
     if (s.ord !== 'menor-preco') q.set('ord', s.ord);
     const qs = q.toString();
     history.replaceState(null, '', qs ? `?${qs}` : location.pathname);

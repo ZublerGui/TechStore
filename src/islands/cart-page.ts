@@ -1,14 +1,13 @@
-// <cart-page>: carrinho completo (itens, totais por loja, menor total, checklist de compatibilidade).
+// <cart-page>: carrinho completo (itens, total no PIX e no cartão, checklist de compatibilidade).
 import { definirQtd, remover } from '../lib/cart/store.ts';
 import { aoMudar, anunciar, carregar, carregarMapa, salvar } from '../lib/cart/browser.ts';
-import { menorTotal, situacaoDoTotal, totaisPorLoja } from '../lib/cart/totais.ts';
+import { totalDoCarrinho } from '../lib/cart/totais.ts';
 import type { MapaCarrinho } from '../lib/cart/totais.ts';
 import { formatBRL } from '../lib/catalog/preco.ts';
-import { LOJAS } from '../lib/catalog/types.ts';
 import type { Produto } from '../lib/catalog/types.ts';
 import { checarSelecao, rotuloStatus, selecaoDeProdutos, statusGeral, TEXTO_NAO_VERIFICAVEL } from '../lib/compat/index.ts';
 import { h, icone } from './dom.ts';
-import { botaoRemover, fontePreco, precoDaLinha, semPreco, stepper } from './cart-render.ts';
+import { botaoRemover, precoDaLinha, stepper } from './cart-render.ts';
 import { url } from '../lib/url.ts';
 
 /** O rótulo já diz "não foi possível checar"; a explicação começa depois dos dois-pontos. */
@@ -34,7 +33,7 @@ class CartPage extends HTMLElement {
     if (itens.length === 0) {
       this.replaceChildren(h('div', { class: 'cp-vazio crop-marks' },
         h('p', { class: 'cp-vazio__titulo' }, 'Seu carrinho está vazio.'),
-        h('p', { class: 'cp-vazio__dica' }, 'Adicione peças nas listagens para comparar o total nas três lojas e checar a compatibilidade.'),
+        h('p', { class: 'cp-vazio__dica' }, 'Adicione peças nas listagens para ver o total e checar a compatibilidade.'),
         h('a', { class: 'btn btn--primario btn--md', href: url('/processadores') }, h('span', { class: 'btn__label' }, 'Ver processadores')),
       ));
       return;
@@ -47,8 +46,7 @@ class CartPage extends HTMLElement {
       mudar: (id: string, qtd: number) => salvar(definirQtd(carregar(), id, qtd)),
       remover: (id: string) => { const n = mapa[id]?.nome ?? 'Item'; salvar(remover(carregar(), id)); anunciar(`${n} removido do carrinho.`); },
     };
-    const mt = menorTotal(itens, mapa);
-    const porLoja = totaisPorLoja(itens, mapa);
+    const mt = totalDoCarrinho(itens, mapa);
 
     // 1. itens
     const lista = h('ul', { class: 'cart-lista', role: 'list' });
@@ -63,36 +61,13 @@ class CartPage extends HTMLElement {
       ));
     }
 
-    // 2. matriz item × loja
-    const cab = h('tr', {}, h('th', { scope: 'col' }, 'Item'), ...LOJAS.map((l) => h('th', { scope: 'col' }, l)));
-    const corpo = porLoja[0]!.linhas.map((_, i) => {
-      const tds = porLoja.map((t) => {
-        const l = t.linhas[i]!;
-        return h('td', { 'data-rotulo': t.loja }, l.preco
-          ? h('div', {}, h('strong', { class: 'num' }, l.item.qtd > 1 ? `${l.item.qtd} × ${formatBRL(l.preco.precoPix)} = ${formatBRL(l.subtotal)}` : formatBRL(l.preco.precoPix)), h('br'), fontePreco(l.preco, true))
-          : semPreco());
-      });
-      return h('tr', {}, h('th', { scope: 'row' }, porLoja[0]!.linhas[i]!.produto.nome), ...tds);
-    });
-    const rodape = h('tr', { class: 'cp-total' }, h('th', { scope: 'row' }, 'Total na loja'),
-      ...porLoja.map((t) => {
-        // nunca exibir R$ 0,00; parcial nunca é somado como se fosse completo
-        const st = situacaoDoTotal(t);
-        if (st.tipo === 'sem-preco') return h('td', { 'data-rotulo': t.loja }, semPreco(), h('br'), h('span', { class: 'cp-inc' }, 'nenhum item com preço nesta loja'));
-        return h('td', { 'data-rotulo': t.loja },
-          h('strong', { class: 'num' }, formatBRL(t.total)), h('br'),
-          h('span', { class: st.tipo === 'completo' ? 'cp-ok' : 'cp-inc' }, st.tipo === 'completo' ? `completo (${st.de} de ${st.de} itens)` : `incompleto (${st.com} de ${st.de} itens com preço)`));
-      }));
-    const tabela = h('table', { class: 'cp-tabela' },
-      h('caption', { class: 'caption' }, 'Total por loja no PIX (cada preço com loja, link e data da consulta)'),
-      h('thead', {}, cab), h('tbody', {}, ...corpo), h('tfoot', {}, rodape));
-
-    // 3. menor total
+    // 2. total (preço próprio da TechStore: PIX e cartão em 10×)
     const menor = h('div', { class: 'cp-menor' },
-      h('p', { class: 'caption' }, 'Menor total possível (cada item na loja mais barata, PIX)'),
+      h('p', { class: 'caption' }, 'Total no PIX'),
       h('p', { class: 'cart-total num' }, formatBRL(mt.total)),
-      h('p', { class: 'cp-nota' }, 'Soma dos menores preços de cada item listados acima, podendo misturar lojas. Frete não incluso.'),
-      ...(mt.semPreco.length ? [h('p', { class: 'cart-aviso' }, `Fora do total (preço não encontrado): ${mt.semPreco.map((l) => l.produto.nome).join(', ')}.`)] : []),
+      ...(mt.prazo ? [h('p', { class: 'cp-nota num' }, `ou ${formatBRL(mt.prazo.total)} no cartão em ${mt.prazo.parcelas}× de ${formatBRL(mt.prazo.valorParcela)} sem juros`)] : []),
+      h('p', { class: 'cp-nota' }, 'Preços da tabela TechStore, definidos pelo desempenho de cada peça. Frete não incluso.'),
+      ...(mt.descartados ? [h('p', { class: 'cart-aviso' }, `Fora do total (saíram do catálogo): ${mt.descartados} ${mt.descartados === 1 ? 'item' : 'itens'}.`)] : []),
     );
 
     // 4. compatibilidade
@@ -118,7 +93,6 @@ class CartPage extends HTMLElement {
       h('div', { class: 'cp-topo' },
         h('section', { class: 'cp-sec', 'aria-labelledby': 'cp-itens' }, h('h2', { id: 'cp-itens', class: 'cp-h2' }, 'Itens'), lista, limpar),
         h('div', { class: 'cp-lateral' }, menor, compat)),
-      h('section', { class: 'cp-sec', 'aria-labelledby': 'cp-lojas' }, h('h2', { id: 'cp-lojas', class: 'cp-h2' }, 'Totais por loja'), tabela),
     );
   }
 }

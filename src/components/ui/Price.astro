@@ -1,68 +1,39 @@
 ---
 /**
- * Price — preço em BRL com loja, data da consulta e origem (seção 8).
- * Formatação só por `formatBRL`/`formatData` de src/lib/catalog/preco.ts (C5).
- *   - `null` → "preço não encontrado" (nunca R$ 0,00).
- *   - Com data → "preço consultado em DD/MM/AAAA" + origem ("via meupc.net" etc.).
- *   - Mais de 7 dias → selo "pode estar desatualizado". O selo sai sempre que há preço com data,
- *     com `data-verificado-em` e `hidden` se ainda não estava velho no build; o ui-runtime
- *     revela pela data do cliente (selo-desatualizado.ts). O espaço fica reservado (sem CLS).
- * Passe `preco` (uma PrecoLoja) ou os campos soltos.
+ * Price — preço próprio da TechStore em BRL (seção 8, revisada em 17/12/2026).
+ * Formatação só por `formatBRL`/`formatData` de src/lib/catalog/preco.ts.
+ *   - `null` → "preço indisponível" (nunca R$ 0,00).
+ *   - `prazo` → linha "ou R$ X em 10× de R$ Y sem juros" (preço cheio no cartão; o PIX tem 10% de desconto).
+ *   - `definidoEm` → "tabela TechStore de DD/MM/AAAA". Não há loja, link externo nem selo de desatualizado:
+ *     o preço é definido pela fórmula de desempenho da categoria (src/lib/catalog/precificacao.ts).
  */
-import type { PrecoLoja } from '../../lib/catalog/types.ts';
-import {
-  formatBRL,
-  formatData,
-  fraseConsulta,
-  origemTexto,
-  precoDesatualizado,
-  TEXTO_SEM_PRECO,
-} from '../../lib/catalog/preco.ts';
-import Badge from './Badge.astro';
+import { formatBRL, formatData, frasePrazo, TEXTO_SEM_PRECO } from '../../lib/catalog/preco.ts';
 
 interface Props {
-  preco?: PrecoLoja | null;
-  valor?: number | null;
-  loja?: string;
-  verificadoEm?: string | null;
-  origem?: PrecoLoja['origem'];
-  /** Ex.: "Menor preço no PIX". A loja entra depois de dois-pontos. */
+  valor: number | null;
+  /** Ex.: "À vista no PIX". */
   rotulo?: string;
+  /** Mostra o parcelamento em 10× sem juros. */
+  prazo?: boolean;
+  /** 'AAAA-MM-DD' da tabela de preços. */
+  definidoEm?: string | null;
   tamanho?: 'sm' | 'md' | 'lg';
-  /** Data de referência 'AAAA-MM-DD' para o selo no build (padrão: hoje no build). Em runtime vale a data do cliente. */
-  hoje?: string;
-  /** Esconde a linha de data/origem (só quando ela aparece em outro lugar, ex. cabeçalho da tabela). */
-  semData?: boolean;
   class?: string;
 }
 
 const p = Astro.props;
-const valor = p.valor !== undefined ? p.valor : (p.preco?.precoPix ?? null);
-const loja = p.loja ?? p.preco?.loja;
-const verificadoEm = p.verificadoEm !== undefined ? p.verificadoEm : (p.preco?.verificadoEm ?? null);
-const origem = p.origem !== undefined ? p.origem : (p.preco?.origem ?? null);
+const valor = p.valor;
 const tamanho = p.tamanho ?? 'md';
 
 const temPreco = typeof valor === 'number' && Number.isFinite(valor);
 const texto = formatBRL(valor);
 // "R$ 1.299,99" → moeda / inteiro / centavos (só visual; o texto continua contínuo para leitores de tela)
 const partes = temPreco ? /^(\D+?)\s*([\d.]+),(\d{2})$/u.exec(texto) : null;
-const frase = fraseConsulta(verificadoEm, origem);
-const origemTxt = origemTexto(origem);
-const comSelo = temPreco && formatData(verificadoEm) !== '';
-const desatualizado = comSelo && precoDesatualizado(verificadoEm, p.hoje);
+const data = formatData(p.definidoEm);
 ---
 
 <div class:list={['price', `price--${tamanho}`, { 'price--vazio': !temPreco }, p.class]}>
-  {
-    (p.rotulo || loja) && (
-      <p class="price__rotulo">
-        {p.rotulo}
-        {p.rotulo && loja && ': '}
-        {loja && <strong class="price__loja">{loja}</strong>}
-      </p>
-    )
-  }
+  {p.rotulo && <p class="price__rotulo">{p.rotulo}</p>}
   {
     temPreco ? (
       <p class="price__valor">
@@ -82,20 +53,12 @@ const desatualizado = comSelo && precoDesatualizado(verificadoEm, p.hoje);
       <p class="price__nada">{TEXTO_SEM_PRECO}</p>
     )
   }
+  {temPreco && p.prazo && <p class="price__prazo">{frasePrazo(valor as number)}</p>}
   {
-    !p.semData && temPreco && frase && (
+    temPreco && data && (
       <p class="price__meta">
-        {frase.replace(formatData(verificadoEm), '')}
-        <time datetime={verificadoEm ?? undefined}>{formatData(verificadoEm)}</time>
-        {origemTxt && <span class="price__origem"> · {origemTxt}</span>}
+        tabela TechStore de <time datetime={p.definidoEm ?? undefined}>{data}</time>
       </p>
-    )
-  }
-  {
-    comSelo && (
-      <Badge variant="alerta" class="price__selo" data-verificado-em={verificadoEm} hidden={!desatualizado}>
-        pode estar desatualizado
-      </Badge>
     )
   }
 </div>
@@ -116,7 +79,6 @@ const desatualizado = comSelo && precoDesatualizado(verificadoEm, p.hoje);
       text-transform: uppercase;
       color: var(--text-muted);
     }
-    .price__loja { color: var(--text); font-weight: 600; }
     .price__valor {
       font-family: var(--font-mono);
       font-weight: 600;
@@ -142,7 +104,12 @@ const desatualizado = comSelo && precoDesatualizado(verificadoEm, p.hoje);
       color: var(--text-muted);
     }
     .price__meta time { color: var(--text); }
-    .price__selo { margin-block-start: 0.2rem; }
+    .price__prazo {
+      font-family: var(--font-mono);
+      font-size: var(--step--1);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
 
     .price--sm .price__valor { font-size: var(--step-1); }
     .price--md .price__valor { font-size: var(--step-3); }

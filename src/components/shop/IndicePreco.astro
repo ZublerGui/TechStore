@@ -1,0 +1,113 @@
+---
+/**
+ * IndicePreco — "como chegamos neste preço" na página de produto (decisão do dono, 17/12/2026).
+ * Mostra o índice de desempenho do produto, a referência da categoria, a fórmula, os ajustes e os vizinhos de
+ * desempenho (um degrau abaixo e um acima), para o cliente ver que preço acompanha o que a peça entrega.
+ */
+import { url } from '../../lib/url.ts';
+import { REGRAS, ROTULO_CATEGORIA, descreverFormula, formatBRL, produtosDaCategoria } from '../../lib/catalog/index.ts';
+import type { Produto } from '../../lib/catalog/index.ts';
+
+interface Props {
+  produto: Produto;
+  class?: string;
+}
+const { produto, class: className } = Astro.props;
+const regra = REGRAS[produto.categoria];
+const lista = [...produtosDaCategoria(produto.categoria)].sort((a, b) => a.indice - b.indice || a.preco.pix - b.preco.pix);
+const pos = lista.findIndex((p) => p.id === produto.id);
+const abaixo = lista.slice(0, pos).reverse().find((p) => p.indice < produto.indice);
+const acima = lista.slice(pos + 1).find((p) => p.indice > produto.indice);
+const maisFracos = lista.filter((p) => p.indice < produto.indice).length;
+const pct = lista.length > 1 ? Math.round((maisFracos / (lista.length - 1)) * 100) : 100;
+const fmtIndice = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const nome = (p: Produto) => `${p.marca} ${p.modelo}`;
+const vizinhos = [
+  { rotulo: 'Um degrau abaixo', p: abaixo },
+  { rotulo: 'Este produto', p: produto },
+  { rotulo: 'Um degrau acima', p: acima },
+].filter((v): v is { rotulo: string; p: Produto } => !!v.p);
+---
+
+<div class:list={['ipreco', className]}>
+  <div class="ipreco__indice">
+    <p class="caption">Índice de desempenho</p>
+    <p class="ipreco__valor num">{fmtIndice(produto.indice)}</p>
+    <p class="ipreco__ref caption">{regra.referencia}</p>
+    <div class="ipreco__barra" aria-hidden="true"><span class="ipreco__fill" data-pct={pct}></span></div>
+    <p class="ipreco__pos">
+      Entrega mais que {maisFracos} de {lista.length - 1} {ROTULO_CATEGORIA[produto.categoria].toLowerCase()} do catálogo.
+    </p>
+  </div>
+
+  <table class="ipreco__tabela">
+    <caption class="caption">Vizinhos de desempenho em {ROTULO_CATEGORIA[produto.categoria].toLowerCase()}</caption>
+    <thead>
+      <tr><th scope="col">Posição</th><th scope="col">Produto</th><th scope="col">Índice</th><th scope="col">PIX</th></tr>
+    </thead>
+    <tbody>
+      {
+        vizinhos.map(({ rotulo, p }) => (
+          <tr class:list={{ 'ipreco__atual': p.id === produto.id }}>
+            <td data-rotulo="Posição">{rotulo}</td>
+            <th scope="row" data-rotulo="Produto">
+              {p.id === produto.id ? nome(p) : <a href={url(`/produto/${p.slug}`)}>{nome(p)}</a>}
+            </th>
+            <td class="num" data-rotulo="Índice">{fmtIndice(p.indice)}</td>
+            <td class="num" data-rotulo="PIX">{formatBRL(p.preco.pix)}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+
+  <dl class="ipreco__regras">
+    <div><dt class="caption">Como o índice é obtido</dt><dd>{regra.indice}</dd></div>
+    <div><dt class="caption">Fórmula de preço</dt><dd class="num">{descreverFormula(produto.categoria)}, arredondado para R$ x9,90.</dd></div>
+    {regra.ajustes.length > 0 && <div><dt class="caption">Ajustes</dt><dd>{regra.ajustes.join(' ')}</dd></div>}
+    <div><dt class="caption">Garantia de ordem</dt><dd>Nenhum produto desta categoria custa mais que outro de índice maior.</dd></div>
+  </dl>
+  <p class="caption ipreco__mais"><a href={url('/sobre-os-precos')}>Como definimos os preços</a></p>
+</div>
+
+<script>
+  // A largura da barra vem do índice; CSP proíbe style="…" no HTML, então vai pelo CSSOM.
+  for (const el of document.querySelectorAll<HTMLElement>('.ipreco__fill[data-pct]')) {
+    el.style.setProperty('--pct', `${Number(el.dataset.pct)}%`);
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .ipreco { display: grid; gap: var(--space-m); container-type: inline-size; }
+    .ipreco__indice { display: grid; gap: var(--space-3xs); max-width: 32rem; }
+    .ipreco__valor { font-family: var(--font-mono); font-size: var(--step-4); font-weight: 600; line-height: 1; color: var(--green); }
+    .ipreco__ref, .ipreco__pos { color: var(--text-muted); }
+    .ipreco__pos { font-size: var(--step--1); }
+    .ipreco__barra { position: relative; height: 0.375rem; margin-block: var(--space-2xs); background: var(--bg-3); border: var(--hairline) solid var(--line); border-radius: var(--radius-xs); overflow: hidden; }
+    .ipreco__fill { position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--pct, 0%); background: linear-gradient(90deg in oklch, var(--green-deep), var(--green)); }
+    .ipreco__tabela { width: 100%; border-collapse: collapse; font-size: var(--step--1); }
+    .ipreco__tabela caption { text-align: start; padding-block-end: var(--space-xs); color: var(--text-muted); }
+    .ipreco__tabela :is(th, td) { padding: var(--space-xs); text-align: start; vertical-align: top; border-block-end: var(--hairline) solid var(--line-strong); }
+    .ipreco__tabela thead th { font-family: var(--font-mono); font-size: var(--step--2); font-weight: 500; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--text-muted); }
+    .ipreco__tabela tbody th { font-weight: 600; }
+    .ipreco__tabela a { display: inline-flex; align-items: center; min-height: var(--alvo-compacto); color: var(--green-hi); }
+    .ipreco__atual { background: color-mix(in oklch, var(--green) 8%, var(--bg-1)); }
+    .ipreco__atual th { color: var(--text); }
+    .ipreco__regras { display: grid; gap: var(--space-xs); margin: 0; }
+    .ipreco__regras div { padding-block: var(--space-2xs); border-block-start: var(--hairline) solid var(--line); }
+    .ipreco__regras dd { margin: var(--space-3xs) 0 0; font-size: var(--step--1); max-width: var(--measure); }
+    .ipreco__mais a { display: inline-flex; align-items: center; min-height: var(--alvo-compacto); color: var(--green-hi); }
+    @container (max-width: 40rem) {
+      .ipreco__tabela thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .ipreco__tabela, .ipreco__tabela tbody, .ipreco__tabela tr, .ipreco__tabela :is(th, td) { display: block; }
+      .ipreco__tabela tr { padding-block: var(--space-xs); border-block-end: var(--hairline) solid var(--line-strong); }
+      .ipreco__tabela :is(th, td) { border: 0; padding-block: var(--space-3xs); }
+      .ipreco__tabela td[data-rotulo]::before {
+        content: attr(data-rotulo) ' · ';
+        font-family: var(--font-mono); font-size: var(--step--2); text-transform: uppercase; letter-spacing: var(--tracking-caps);
+        color: var(--text-muted);
+      }
+    }
+  }
+</style>

@@ -8,7 +8,7 @@ import Select from '../../components/ui/Select.astro';
 import Range from '../../components/ui/Range.astro';
 import Button from '../../components/ui/Button.astro';
 import {
-  CATEGORIAS, ROTULO_CATEGORIA, facetas, faixaDePreco, ordenar, produtosDaCategoria, fraseConsulta, menorPreco,
+  CATEGORIAS, ROTULO_CATEGORIA, facetas, faixaDePreco, fraseTabela, ordenar, produtosDaCategoria, TABELA_DE_PRECOS,
 } from '../../lib/catalog/index.ts';
 import type { Categoria } from '../../lib/catalog/index.ts';
 
@@ -29,14 +29,11 @@ const grupos = facetas(produtos, categoria);
 const faixa = faixaDePreco(produtos, categoria);
 const faixaMin = faixa ? Math.floor(faixa.min) : 0;
 const faixaMax = faixa ? Math.ceil(faixa.max) : 0;
-const comPreco = produtos.filter((p) => menorPreco(p) !== null).length;
-const datas = produtos.flatMap((p) => p.precos.map((x) => x.verificadoEm).filter((d): d is string => !!d)).sort();
-const maisRecente = datas.at(-1) ?? null;
 ---
 
 <ShopLayout
   title={rotulo}
-  descricao={`${rotulo}: compare o menor preço no PIX entre KaBuM, Terabyte e Pichau, com loja, link e data da consulta.`}
+  descricao={`${rotulo}: preços TechStore definidos pelo desempenho de cada peça, no PIX ou em 10× sem juros.`}
   categoriaAtual={categoria}
 >
   <div class="grid-14 cat-cab">
@@ -45,8 +42,7 @@ const maisRecente = datas.at(-1) ?? null;
       <p class="eyebrow">Categoria {numero} de 08</p>
       <h1 class="cat-cab__titulo">{rotulo}</h1>
       <p class="caption">
-        {produtos.length} {produtos.length === 1 ? 'produto' : 'produtos'} · {comPreco} com preço disponível
-        {maisRecente && <> · {fraseConsulta(maisRecente).replace('preço consultado', 'consulta mais recente')}</>}
+        {produtos.length} {produtos.length === 1 ? 'produto' : 'produtos'} · preço pelo índice de desempenho · {fraseTabela(TABELA_DE_PRECOS)}
       </p>
     </div>
   </div>
@@ -69,15 +65,11 @@ const maisRecente = datas.at(-1) ?? null;
         {
           faixa && faixaMax > faixaMin && (
             <fieldset class="faceta">
-              <legend class="faceta__titulo caption">Preço (menor preço PIX)</legend>
+              <legend class="faceta__titulo caption">Preço no PIX</legend>
               <Range name="ate" label="Preço até" min={faixaMin} max={faixaMax} value={faixaMax} unidade="BRL" step={1} />
             </fieldset>
           )
         }
-        <fieldset class="faceta">
-          <legend class="faceta__titulo caption">Disponibilidade</legend>
-          <Checkbox name="so-preco" value="1" label="Só com preço disponível" />
-        </fieldset>
         <div class="filtros__acoes">
           <Button variant="ghost" type="button" tamanho="sm" data-limpar>Limpar filtros</Button>
         </div>

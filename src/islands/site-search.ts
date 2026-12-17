@@ -1,11 +1,11 @@
 // <site-search>: busca no índice estático /busca-indice.json (ignora acento e caixa).
-import { formatBRL, formatData, precoDesatualizado, TEXTO_SEM_PRECO } from '../lib/catalog/preco.ts';
+import { formatBRL } from '../lib/catalog/preco.ts';
 import { ROTULO_CATEGORIA, normalizar } from '../lib/catalog/consulta.ts';
 import type { Categoria } from '../lib/catalog/types.ts';
 import { h, icone } from './dom.ts';
 import { url } from '../lib/url.ts';
 
-interface Entrada { s: string; n: string; c: Categoria; k: string; p: number | null; l: string | null; d: string | null; e?: 1 }
+interface Entrada { s: string; n: string; c: Categoria; k: string; p: number; i: number }
 
 let indice: Promise<Entrada[]> | null = null;
 const carregar = () => (indice ??= fetch(url('/busca-indice.json')).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Entrada[]>; }).catch((e) => { indice = null; throw e; }));
@@ -62,11 +62,7 @@ class SiteSearch extends HTMLElement {
     this.status.textContent = res.length ? `${res.length} ${res.length === 1 ? 'resultado' : 'resultados'} para "${q}"` : `Nenhum resultado para "${q}"`;
     this.vazio.hidden = res.length !== 0;
     for (const e of res.slice(0, 60)) {
-      const preco = e.p !== null
-        ? h('p', { class: 'num bsc__preco' }, h('strong', {}, formatBRL(e.p)), ` · menor preço PIX: ${e.l} · ${e.e ? 'preço estimado' : 'preço consultado'} em ${formatData(e.d)}${e.e ? ' · não confirmado na loja' : ''}`,
-          // data do relógio do cliente (site estático): mais de 7 dias → selo
-          ...(precoDesatualizado(e.d) ? [' ', h('span', { class: 'cart-selo' }, 'pode estar desatualizado')] : []))
-        : h('p', { class: 'num bsc__preco bsc__preco--nulo' }, TEXTO_SEM_PRECO);
+      const preco = h('p', { class: 'num bsc__preco' }, h('strong', {}, formatBRL(e.p)), ` no PIX · índice ${String(e.i).replace('.', ',')}`);
       this.lista.append(h('li', { class: 'bsc__item bsc__item--ico' },
         icone(e.c),
         h('div', { class: 'bsc__corpo' },

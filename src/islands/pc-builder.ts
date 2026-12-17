@@ -1,9 +1,9 @@
 // <pc-builder>: "Monte seu PC" passo a passo. Plataforma → 8 etapas de peças → resumo.
 // A cada etapa só aparecem as peças compatíveis com as anteriores (src/lib/monte/regras.ts); o resumo ao lado
-// soma o menor preço no PIX de cada peça (com loja, link e data) e manda tudo para o carrinho.
+// soma o preço no PIX de cada peça (preço próprio da TechStore) e manda tudo para o carrinho.
 import { adicionar } from '../lib/cart/store.ts';
 import { anunciar, carregar, carregarMapa, salvar } from '../lib/cart/browser.ts';
-import { formatBRL, menorPreco } from '../lib/catalog/preco.ts';
+import { formatBRL, frasePrazo } from '../lib/catalog/preco.ts';
 import type { Produto } from '../lib/catalog/types.ts';
 import { checarSelecao, rotuloStatus, TEXTO_NAO_VERIFICAVEL } from '../lib/compat/index.ts';
 import type { ResultadoCompat } from '../lib/compat/index.ts';
@@ -22,7 +22,6 @@ import type { Escolhas, Opcao, Peca, Plataforma } from '../lib/monte/regras.ts';
 import { resumoSpecs } from '../components/shop/specs.ts';
 import { url } from '../lib/url.ts';
 import { h, icone } from './dom.ts';
-import { fontePreco, semPreco } from './cart-render.ts';
 
 const CHAVE = 'techstore:monte:v1';
 /** Etapa 0 = plataforma; 1..8 = ETAPAS_PECAS; 9 = resumo. */
@@ -198,12 +197,9 @@ class PcBuilder extends HTMLElement {
   private opcao(i: number, o: Opcao, ativa: boolean): HTMLElement {
     const p = o.peca;
     const specs = resumoSpecs(p as Produto);
-    const preco = o.menor
-      ? h('div', { class: 'mpc-preco' },
-        h('p', { class: 'mpc-preco__rot' }, 'Menor preço no PIX: ', h('strong', {}, o.menor.loja)),
-        h('p', { class: 'mpc-preco__valor num' }, formatBRL(o.menor.precoPix)),
-        fontePreco(o.menor))
-      : h('div', { class: 'mpc-preco' }, semPreco());
+    const preco = h('div', { class: 'mpc-preco' },
+      h('p', { class: 'mpc-preco__rot' }, 'No PIX · índice ', h('strong', { class: 'num' }, String(p.indice).replace('.', ','))),
+      h('p', { class: 'mpc-preco__valor num' }, formatBRL(o.preco)));
     const aviso = o.status === 'nao-verificavel'
       ? h('p', { class: 'mpc-aviso cp-st cp-st--nao-verificavel' }, h('strong', {}, TEXTO_NAO_VERIFICAVEL), ` · ${o.avisos.filter((a) => a.status === 'nao-verificavel').map((a) => semRotulo(a.mensagem)).join(' ')}`)
       : o.status === 'compativel'
@@ -245,13 +241,11 @@ class PcBuilder extends HTMLElement {
     const linhas = ETAPAS_PECAS.map((e, i) => {
       const id = this.escolhas.pecas[e.categoria];
       const p = id ? this.porId.get(id) : undefined;
-      const m = p ? menorPreco(p) : null;
-      const valor = p ? (m ? h('span', { class: 'num' }, formatBRL(m.precoPix)) : semPreco()) : h('span', { class: 'mpc-res__vazio' }, id === null ? 'pulada' : '—');
+      const valor = p ? h('span', { class: 'num' }, formatBRL(p.preco.pix)) : h('span', { class: 'mpc-res__vazio' }, id === null ? 'pulada' : '—');
       return h('li', { class: 'mpc-res__linha' },
         h('span', { class: 'mpc-res__cat caption' }, e.titulo),
         p ? botao(h('span', {}, nome(p), h('span', { class: 'sr-only' }, ` (trocar ${e.titulo})`)), 'mpc-res__nome', () => this.irPara(i + 1)) : h('span', { class: 'mpc-res__nome is-vazio' }, ''),
-        valor,
-        p && m ? h('span', { class: 'mpc-res__fonte' }, fontePreco(m)) : null);
+        valor);
     });
     const r = this.compat();
     const incompat = r.some((x) => x.status === 'incompativel');
@@ -260,9 +254,9 @@ class PcBuilder extends HTMLElement {
       this.escolhas.plataforma ? h('p', { class: 'caption' }, `Plataforma: ${this.escolhas.plataforma === 'amd' ? 'AMD' : 'Intel'}`) : null,
       h('ul', { class: 'mpc-res__lista', role: 'list' }, ...linhas),
       h('div', { class: 'mpc-res__total' },
-        h('p', { class: 'mpc-res__rot' }, 'Total no PIX (menor preço de cada peça)'),
-        h('p', { class: 'mpc-res__valor num' }, t.comPreco ? formatBRL(t.valor) : '—'),
-        t.semPreco.length ? h('p', { class: 'mpc-res__nota' }, `Sem preço: ${t.semPreco.map(nome).join(', ')} (preço não encontrado; fora do total).`) : null,
+        h('p', { class: 'mpc-res__rot' }, 'Total no PIX'),
+        h('p', { class: 'mpc-res__valor num' }, t.pecas ? formatBRL(t.valor) : '—'),
+        t.pecas ? h('p', { class: 'mpc-res__nota num' }, frasePrazo(t.valor)) : null,
         incompat ? h('p', { class: 'mpc-res__nota cp-st cp-st--incompativel' }, h('strong', {}, 'incompatível'), ' · veja o resumo') : null),
       botao('Adicionar peças ao carrinho', 'btn btn--primario btn--md btn--bloco', () => this.mandarParaCarrinho(), escolhidas ? {} : { disabled: true }),
       h('p', { class: 'mpc-res__ok', hidden: true, 'data-carrinho-ok': true }, 'Peças no carrinho. ', h('a', { href: url('/carrinho'), class: 'cart-link' }, 'Ver carrinho')),

@@ -19,10 +19,7 @@
   p, h1, h2, h3, h4, h5, h6, li, dd, dt, figcaption { overflow-wrap: break-word; }
   :where(ul, ol)[role='list'] { list-style: none; padding: 0; }
   table { border-collapse: collapse; }
-  [hidden]:not([data-verificado-em]) { display: none !important; }
-  /* Selo "pode estar desatualizado" (ver src/components/ui/selo-desatualizado.ts): escondido
-     ocupa o lugar (sem CLS quando o runtime revela) e sai da árvore de acessibilidade. */
-  [data-verificado-em][hidden] { visibility: hidden !important; }
+  [hidden] { display: none !important; }
 }
 
 /* ═══ base ════════════════════════════════════════════════════════════ */

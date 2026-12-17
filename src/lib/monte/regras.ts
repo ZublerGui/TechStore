@@ -1,13 +1,12 @@
 // "Monte seu PC": etapas, filtro de compatibilidade e total. Funções puras (testáveis com node --test).
 // Regra de ouro (seção 8): dado `null` → "não foi possível checar", nunca "compatível". Só o que é
 // INCOMPATÍVEL some da lista; o não verificável aparece, com o aviso.
-import { menorPreco } from '../catalog/preco.ts';
-import type { Categoria, PrecoLoja, Produto, Socket } from '../catalog/types.ts';
+import type { Categoria, Produto, Socket } from '../catalog/types.ts';
 import { checarCoolerGabinete, checarFonte, checarGpuGabinete, checarMemoria, checarSocket, statusGeral } from '../compat/index.ts';
 import type { ResultadoCompat, Selecao, StatusCompat } from '../compat/index.ts';
 
 /** Fatia do produto que a página usa (a mesma de /carrinho-dados.json). */
-export type Peca = Pick<Produto, 'id' | 'slug' | 'categoria' | 'marca' | 'modelo' | 'specs' | 'precos'>;
+export type Peca = Pick<Produto, 'id' | 'slug' | 'categoria' | 'marca' | 'modelo' | 'specs' | 'indice' | 'preco'>;
 
 export type Plataforma = 'amd' | 'intel';
 export const SOCKETS: Record<Plataforma, readonly Socket[]> = { amd: ['AM4', 'AM5'], intel: ['LGA1700', 'LGA1851'] };
@@ -62,7 +61,8 @@ export function selecaoDe(pecas: Pecas, porId: ReadonlyMap<string, Peca>): Selec
 
 export interface Opcao {
   peca: Peca;
-  menor: (PrecoLoja & { precoPix: number }) | null;
+  /** Preço no PIX (preço próprio da TechStore). */
+  preco: number;
   /** `null` = nada a checar nesta etapa (ainda). */
   status: StatusCompat | null;
   avisos: ResultadoCompat[];
@@ -87,7 +87,7 @@ function cabeNaPlataforma(p: Peca, plataforma: Plataforma | null): boolean {
 
 /**
  * Opções de uma etapa: só a plataforma escolhida (processador) e nada incompatível com as peças anteriores.
- * Ordem: menor preço no PIX primeiro; sem preço por último.
+ * Ordem: menor preço no PIX primeiro (que, pela precificação por desempenho, é também a ordem de desempenho).
  */
 export function opcoesDaEtapa(c: Categoria, pecas: readonly Peca[], escolhas: Escolhas, porId: ReadonlyMap<string, Peca>): { opcoes: Opcao[]; ocultas: number } {
   const s = selecaoDe(anteriores(c, escolhas.pecas), porId);
@@ -102,9 +102,9 @@ export function opcoesDaEtapa(c: Categoria, pecas: readonly Peca[], escolhas: Es
       ocultas++;
       continue;
     }
-    opcoes.push({ peca: p, menor: menorPreco(p), status, avisos });
+    opcoes.push({ peca: p, preco: p.preco.pix, status, avisos });
   }
-  opcoes.sort((a, b) => (a.menor?.precoPix ?? Infinity) - (b.menor?.precoPix ?? Infinity) || a.peca.modelo.localeCompare(b.peca.modelo, 'pt-BR'));
+  opcoes.sort((a, b) => a.preco - b.preco || a.peca.modelo.localeCompare(b.peca.modelo, 'pt-BR'));
   return { opcoes, ocultas };
 }
 
@@ -140,27 +140,23 @@ export function revalidar(escolhas: Escolhas, porId: ReadonlyMap<string, Peca>):
 }
 
 export interface Total {
-  /** Soma do menor preço no PIX de cada peça escolhida que tem preço. */
+  /** Soma do preço no PIX de cada peça escolhida. */
   valor: number;
-  comPreco: number;
-  semPreco: Peca[];
+  /** Quantas peças entraram na soma. */
+  pecas: number;
 }
 
 export function totalDaMontagem(pecas: Pecas, porId: ReadonlyMap<string, Peca>): Total {
   let valor = 0;
-  let comPreco = 0;
-  const semPreco: Peca[] = [];
+  let n = 0;
   for (const e of ETAPAS_PECAS) {
     const id = pecas[e.categoria];
     const p = id ? porId.get(id) : undefined;
     if (!p) continue;
-    const m = menorPreco(p);
-    if (m) {
-      valor += m.precoPix;
-      comPreco++;
-    } else semPreco.push(p);
+    valor += p.preco.pix;
+    n++;
   }
-  return { valor: Math.round(valor * 100) / 100, comPreco, semPreco };
+  return { valor: Math.round(valor * 100) / 100, pecas: n };
 }
 
 /** Próxima etapa sem escolha (índice em ETAPAS_PECAS), ou -1 se todas foram resolvidas. */

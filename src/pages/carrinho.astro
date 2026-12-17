@@ -1,14 +1,14 @@
 ---
-/** L4 — página do carrinho (localStorage; preços vêm de /carrinho-dados.json). Sem checkout: links levam às lojas. */
+/** L4 — página do carrinho (localStorage; preços próprios vêm de /carrinho-dados.json). Ainda sem checkout. */
 import ShopLayout from '../components/shop/ShopLayout.astro';
 ---
 
-<ShopLayout title="Carrinho" descricao="Seu carrinho: total por loja no PIX, menor total possível e checklist de compatibilidade das peças." noindex>
+<ShopLayout title="Carrinho" descricao="Seu carrinho: total no PIX e no cartão em 10× e checklist de compatibilidade das peças." noindex>
   <div class="grid-14 cp">
     <header class="col-full stack">
-      <p class="eyebrow">Sem checkout</p>
+      <p class="eyebrow">Orçamento</p>
       <h1 class="cp__titulo">Carrinho</h1>
-      <p class="caption">Os botões levam às lojas; a compra é feita lá. Confira o preço no site da loja antes de pagar.</p>
+      <p class="caption">O carrinho guarda seu orçamento neste navegador. A finalização de compra online ainda não está disponível.</p>
     </header>
     <div class="col-full">
       <cart-page aria-live="off">

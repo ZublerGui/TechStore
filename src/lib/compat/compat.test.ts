@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { checarSocket, checarMemoria, checarFonte, checarGpuGabinete, checarCoolerGabinete, checarSelecao, selecaoDeProdutos, statusGeral } from './index.ts';
 import type { Produto, Specs } from '../catalog/types.ts';
 
-const mk = (specs: Specs, id = 'x'): Produto => ({ id, slug: id, categoria: specs.categoria, marca: 'M', modelo: id, specs, precos: [], imagens: [], fontesSpecs: [] });
-const cpu = (socket: 'AM4' | 'AM5', tdpW: number | null = null) => mk({ categoria: 'processadores', socket, nucleos: 6, threads: 12, boostGHz: 5, tdpW }, 'cpu');
+const mk = (specs: Specs, id = 'x'): Produto => ({ id, slug: id, categoria: specs.categoria, marca: 'M', modelo: id, specs, indice: 100, preco: { pix: 100, definidoEm: '2026-12-17' }, imagens: [], fontesSpecs: [] });
+const cpu = (socket: 'AM4' | 'AM5', tdpW: number | null = null) => mk({ categoria: 'processadores', socket, arquitetura: 'Zen 4', nucleos: 6, nucleosEficiencia: 0, threads: 12, baseGHz: 4, boostGHz: 5, cacheMB: 32, tdpW, graficoIntegrado: null }, 'cpu');
 const placa = (socket: 'AM4' | 'AM5', memoria: 'DDR4' | 'DDR5') => mk({ categoria: 'placas-mae', socket, chipset: 'X', formato: 'ATX', memoria, wifi: null }, 'placa');
 const ram = (tipo: 'DDR4' | 'DDR5') => mk({ categoria: 'memoria-ram', tipo, capacidadeGB: 16, modulos: 1, velocidadeMTs: 3200, cl: 16 }, 'ram');
 const gpu = (o: Partial<Extract<Specs, { categoria: 'placas-de-video' }>> = {}) =>
