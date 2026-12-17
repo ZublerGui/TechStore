@@ -32,3 +32,5 @@ blob-report/
 .claude/settings.local.json
 tests/.report/
 tests/.results/
+.vercel
+.env*
