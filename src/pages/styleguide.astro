@@ -21,7 +21,7 @@ import { BLUEPRINT_POR_CATEGORIA } from '../components/ui/blueprints.ts';
 import { ROTULO_CATEGORIA } from '../lib/catalog/consulta.ts';
 import { CATEGORIAS } from '../lib/catalog/types.ts';
 import tokensRaw from '../styles/tokens.css?raw';
-import { hojeISO } from '../lib/catalog/preco.ts';
+import { TABELA_DE_PRECOS } from '../lib/catalog/precificacao.ts';
 
 /* ── Parse de tokens.css ───────────────────────────────────────────── */
 interface Token { nome: string; valor: string; nota: string; oklch?: string }
@@ -93,7 +93,7 @@ const pares: { fg: string; bg: string; uso: string; minimo: number; proibido?: b
   { fg: '--on-green', bg: '--green', uso: 'Botão verde (texto preto)', minimo: 4.5 },
   { fg: '--on-green', bg: '--green-hi', uso: 'Botão verde em hover', minimo: 4.5 },
   { fg: '--on-green', bg: '--green-lo', uso: 'Botão verde pressionado', minimo: 4.5 },
-  { fg: '--on-purple', bg: '--purple-cta', uso: 'Botão roxo / badge menor preço', minimo: 4.5 },
+  { fg: '--on-purple', bg: '--purple-cta', uso: 'Botão roxo / badge de destaque', minimo: 4.5 },
   { fg: '--on-purple', bg: '--purple-cta-deep', uso: 'Botão roxo pressionado', minimo: 4.5 },
   { fg: '--on-purple', bg: '--purple', uso: 'PROIBIDO: branco em --purple', minimo: 4.5, proibido: true },
   { fg: '--on-purple', bg: '--green', uso: 'PROIBIDO: branco no verde', minimo: 4.5, proibido: true },
@@ -103,12 +103,6 @@ const pares: { fg: string; bg: string; uso: string; minimo: number; proibido?: b
   { fg: '--purple-hi', bg: '--bg-0', uso: 'Anel de foco alternativo', minimo: 3 },
 ];
 
-const hoje = hojeISO();
-const diasAtras = (n: number) => {
-  const [a, m, d] = hoje.split('-').map(Number) as [number, number, number];
-  const dt = new Date(Date.UTC(a, m - 1, d - n));
-  return dt.toISOString().slice(0, 10);
-};
 const pad = (n: number) => String(n).padStart(2, '0');
 const larguras = [50, 62, 80, 100, 125, 150];
 const pesos = [100, 300, 400, 600, 800, 900];
@@ -416,20 +410,17 @@ const passos = ['-2', '-1', '0', '1', '2', '3', '4', '5', '6'];
     <div class="col-2-11 cluster">
       <Badge>neutro</Badge>
       <Badge variant="verde">compatível</Badge>
-      <Badge variant="roxo">menor preço</Badge>
-      <Badge variant="alerta">pode estar desatualizado</Badge>
+      <Badge variant="roxo">mais desempenho por real</Badge>
       <Badge variant="alerta">não foi possível checar</Badge>
       <Badge variant="perigo">incompatível</Badge>
-      <Badge variant="perigo">esgotado</Badge>
     </div>
 
     <p class="caption col-margin">FIG. 04.3 — PRICE</p>
     <div class="col-2-11 sg-precos sg-demo">
-      <Price valor={2289.99} rotulo="Menor preço no PIX" loja="KaBuM" verificadoEm={hoje} origem="loja-navegador" tamanho="lg" />
-      <Price valor={459.9} loja="Pichau" verificadoEm={diasAtras(3)} origem="agregador-meupc" />
-      <Price valor={649} loja="Terabyte" verificadoEm={diasAtras(52)} origem="loja-cache" />
-      <Price valor={null} loja="Terabyte" />
-      <Price valor={1199.99} loja="KaBuM" verificadoEm={hoje} tamanho="sm" />
+      <Price valor={2319.9} rotulo="À vista no PIX" prazo definidoEm={TABELA_DE_PRECOS} tamanho="lg" />
+      <Price valor={459.9} rotulo="À vista no PIX" prazo />
+      <Price valor={null} />
+      <Price valor={1199.9} tamanho="sm" />
     </div>
 
     <p class="caption col-margin">FIG. 04.4 — CAMPOS</p>

@@ -1,14 +1,13 @@
 ---
 /**
- * ProductCard — card de listagem: blueprint da categoria, nome, 3 specs, menor preço no PIX
- * (loja + "preço consultado em") e ação de adicionar ao carrinho.
+ * ProductCard — card de listagem: blueprint da categoria, nome, specs, índice de desempenho, preço TechStore
+ * no PIX (e em 10×) e ação de adicionar ao carrinho.
  * Os atributos data-* servem à ilha <shop-filters> (filtro/ordenação sem recálculo no cliente).
  */
 import { url } from '../../lib/url.ts';
 import Blueprint from '../ui/Blueprint.astro';
 import Price from '../ui/Price.astro';
-import Badge from '../ui/Badge.astro';
-import { menorPreco, valorFaceta, FACETAS } from '../../lib/catalog/index.ts';
+import { valorFaceta, FACETAS } from '../../lib/catalog/index.ts';
 import type { Produto } from '../../lib/catalog/index.ts';
 import { resumoSpecs } from './specs.ts';
 import CartAddButton from './CartAddButton.astro';
@@ -21,7 +20,6 @@ interface Props {
   nota?: string;
 }
 const { produto, ranks, nota } = Astro.props;
-const menor = menorPreco(produto);
 const facetas: Record<string, string> = {};
 for (const f of FACETAS[produto.categoria]) {
   const v = valorFaceta(produto, f.chave);
@@ -30,15 +28,14 @@ for (const f of FACETAS[produto.categoria]) {
 const img = produto.imagens[0];
 const href = url(`/produto/${produto.slug}`);
 const nome = `${produto.marca} ${produto.modelo}`;
-const semPrecoDisponivel = menor === null;
-const esgotado = semPrecoDisponivel && produto.precos.some((p) => p.disponibilidade === 'esgotado');
+const indice = produto.indice.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 ---
 
 <li
   class="pcard"
   data-card
   data-f={JSON.stringify(facetas)}
-  data-preco={menor ? String(menor.precoPix) : ''}
+  data-preco={String(produto.preco.pix)}
   data-rank-menor-preco={ranks['menor-preco']}
   data-rank-maior-preco={ranks['maior-preco']}
   data-rank-nome={ranks.nome}
@@ -59,12 +56,12 @@ const esgotado = semPrecoDisponivel && produto.precos.some((p) => p.disponibilid
           <div class="pcard__spec"><dt>{s.rotulo}</dt><dd class="num">{s.valor}</dd></div>
         ))}
       </dl>
-      {esgotado && <Badge variant="perigo">esgotado</Badge>}
-      <Price preco={menor} rotulo={menor ? 'Menor preço no PIX' : undefined} tamanho="md" />
+      <p class="pcard__indice caption">Índice <span class="num">{indice}</span></p>
+      <Price valor={produto.preco.pix} rotulo="À vista no PIX" prazo tamanho="md" />
       {nota && <p class="pcard__nota">{nota}</p>}
     </div>
     <div class="pcard__acoes">
-      <CartAddButton produtoId={produto.id} nome={nome} desabilitado={semPrecoDisponivel} bloco={false} />
+      <CartAddButton produtoId={produto.id} nome={nome} bloco={false} />
     </div>
   </article>
 </li>
@@ -93,6 +90,8 @@ const esgotado = semPrecoDisponivel && produto.precos.some((p) => p.disponibilid
       border-color: var(--green-lo);
       box-shadow: 0 0 0 1px var(--green-lo), var(--glow-green);
     }
+    .pcard__indice { color: var(--text-muted); }
+    .pcard__indice .num { color: var(--green); font-weight: 600; }
     .pcard__nota { font-family: var(--font-mono); font-size: var(--step--1); font-variant-numeric: tabular-nums; color: var(--green-hi); }
     .pcard__fig { background: var(--bg-1); border-block-end: var(--hairline) solid var(--line); color: var(--green-lo); }
     .pcard__arte { display: block; aspect-ratio: 16 / 9; overflow: hidden; }

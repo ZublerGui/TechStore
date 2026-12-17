@@ -134,3 +134,4 @@ Ciclo de verificação de cada marco: seção 12 do briefing.
 - [x] Screenshots 390/768/1440 em `docs/qa/` (m1, m2, m3, fase3); créditos em `docs/assets.md`.
 - [x] README.md em pt-BR (rodar, atualizar preços, publicar).
 - [x] Commits dos marcos M1 (fce470e), M2 (41a75c4), M3 (5f58bba) e Fase 3.
+- 17/12/2026 — **Preço próprio por desempenho** (pedido do dono): sai a comparação KaBuM × Terabyte × Pichau. Cada produto tem índice de desempenho e o preço vem da fórmula da categoria (`src/lib/catalog/precificacao.ts`, `docs/precos/metodo.md`), com trava de ordem (mais fraco nunca custa mais) e teste automático. Catálogo gerado por `scripts/gerar-catalogo.ts`: 86 processadores, 36 GPUs por modelo de chip, coolers enxutos (4 ar + 3 AIO). Itens de C3/L3 sobre lojas ficam como histórico.

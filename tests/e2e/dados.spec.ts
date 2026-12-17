@@ -1,47 +1,48 @@
-// Regras de dados (seção 8) conferidas contra o HTML renderizado e contra src/content.
+// Regras de dados (seção 8, revisada em 17/12/2026: preço próprio por desempenho) conferidas contra o HTML
+// renderizado e contra src/content.
 import { test, expect } from '@playwright/test';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
-interface Preco { loja: string; precoPix: number | null; url: string | null; verificadoEm: string | null; disponibilidade: string }
-interface Prod { slug: string; marca: string; modelo: string; specs: Record<string, unknown>; precos: Preco[] }
+interface Prod { slug: string; categoria: string; marca: string; modelo: string; specs: Record<string, unknown>; indice: number; preco: { pix: number; definidoEm: string } }
 const produtos: Prod[] = readdirSync('src/content/produtos').filter((f) => f.endsWith('.json'))
   .flatMap((f) => JSON.parse(readFileSync(`src/content/produtos/${f}`, 'utf8')) as Prod[]);
-const buildTime = new Date(statSync('dist/index.html').mtime);
 const dd = (iso: string) => iso.split('-').reverse().join('/');
-const dias = (iso: string) => Math.floor((buildTime.getTime() - new Date(iso + 'T12:00:00').getTime()) / 86_400_000);
 const brl = (n: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(n).replace(/\s/g, ' ');
+const semEspaco = (t: string) => t.replace(/\s/g, '');
+const LOJAS = /KaBuM|Terabyte|Pichau|meupc/i;
 
-// amostra: um produto de cada categoria + todos com preço antigo/nulo/esgotado
-const cats = new Map<string, Prod>();
-for (const p of produtos) if (!cats.has(String(p.specs.categoria))) cats.set(String(p.specs.categoria), p);
-const interessantes = produtos.filter((p) => p.precos.some((x) => x.disponibilidade !== 'disponivel' && x.verificadoEm) || p.precos.some((x) => x.verificadoEm && dias(x.verificadoEm) > 7));
-const amostra = [...new Set([...cats.values(), ...interessantes.slice(0, 8)])];
+// amostra: o mais fraco e o mais forte de cada categoria
+const amostra = [...new Set(produtos.map((p) => p.categoria))].flatMap((c) => {
+  const l = produtos.filter((p) => p.categoria === c).sort((a, b) => a.indice - b.indice);
+  return [l[0]!, l[l.length - 1]!];
+});
 
 for (const p of amostra) {
-  test(`preços de ${p.slug}: loja + link + data; null = "preço não encontrado"; selo > 7 dias`, async ({ page }) => {
+  test(`preço próprio de ${p.slug}: PIX, 10×, tabela, índice e vizinhos; nenhuma loja`, async ({ page }) => {
     await page.goto(`/produto/${p.slug}`);
-    const tabela = page.locator('table.pcmp__tabela tbody tr');
-    await expect(tabela).toHaveCount(3);
-    for (const pr of p.precos) {
-      const linha = tabela.filter({ has: page.locator('.pcmp__loja', { hasText: new RegExp(`^${pr.loja}$`) }) });
-      await expect(linha).toHaveCount(1);
-      const txt = (await linha.innerText()).replace(/\s+/g, ' ');
-      if (pr.precoPix === null) {
-        expect(txt, `${pr.loja} sem preço`).toMatch(/preço não encontrado|indisponível|esgotado|pré-venda/i);
-        expect(txt).not.toMatch(/R\$\s?0,00/);
-      } else {
-        expect(txt.replace(/\s/g, ''), `${pr.loja} valor`).toContain(brl(pr.precoPix).replace(/\s/g, ''));
-        expect(txt, `${pr.loja} data`).toContain(dd(pr.verificadoEm!));
-        const link = linha.locator(`a[href="${pr.url}"]`);
-        await expect(link, `${pr.loja} link`).toHaveCount(1);
-        await expect(link).toHaveAttribute('target', '_blank');
-        await expect(link).toHaveAttribute('rel', /noopener/);
-        const velho = dias(pr.verificadoEm!) > 7;
-        if (velho) expect(txt, `${pr.loja} desatualizado (${dias(pr.verificadoEm!)} dias)`).toMatch(/desatualizado/i);
-        else expect(txt, `${pr.loja} não deveria ter selo`).not.toMatch(/desatualizado/i);
-      }
+    const compra = page.locator('.prod__compra');
+    const t = (await compra.innerText()).replace(/\s+/g, ' ');
+    expect(semEspaco(t), 'valor no PIX').toContain(semEspaco(brl(p.preco.pix)));
+    expect(t).toMatch(/À vista no PIX/i);
+    expect(t).toMatch(/em 10× de R\$\s?[\d.]+,\d{2} sem juros/);
+    expect(t).toContain(`tabela TechStore de ${dd(p.preco.definidoEm)}`);
+    // como chegamos neste preço: índice, fórmula e vizinhos coerentes (mais forte = mais caro)
+    const bloco = page.locator('.ipreco');
+    await expect(bloco).toContainText(String(p.indice).replace('.', ','));
+    await expect(bloco).toContainText(/Fórmula de preço/);
+    const linhas = await page.locator('.ipreco__tabela tbody tr').evaluateAll((trs) => trs.map((tr) => {
+      const tds = tr.querySelectorAll('td');
+      const num = (s: string) => Number(s.replace(/[^\d,]/g, '').replace(',', '.'));
+      return { indice: num(tds[1]?.textContent ?? ''), pix: num(tds[2]?.textContent ?? '') };
+    }));
+    expect(linhas.length).toBeGreaterThanOrEqual(2);
+    for (let i = 1; i < linhas.length; i++) {
+      expect(linhas[i]!.indice).toBeGreaterThan(linhas[i - 1]!.indice);
+      expect(linhas[i]!.pix, 'vizinho mais forte custa mais').toBeGreaterThan(linhas[i - 1]!.pix);
     }
-    // nenhum R$ 0,00 em lugar algum e todo link de loja com noopener
+    const corpo = await page.locator('main').innerText();
+    expect(corpo).not.toMatch(LOJAS);
+    expect(corpo).not.toMatch(/desatualizado|preço consultado|menor preço/i);
     await expect(page.locator('body')).not.toContainText(/R\$\s?0,00\b/);
     for (const a of await page.locator('a[target="_blank"]').all()) await expect(a).toHaveAttribute('rel', /noopener/);
   });
@@ -58,24 +59,33 @@ test('compatibilidade com dado null nunca diz "compatível"', async ({ page }) =
   }
 });
 
-test('cards de listagem: preço com loja e data; sem preço = "preço não encontrado"', async ({ page }) => {
+test('cards de listagem: preço próprio no PIX e índice; ordem de preço segue o índice', async ({ page }) => {
   await page.goto('/placas-de-video');
   const cards = page.locator('[data-card]');
   const n = await cards.count();
+  expect(n).toBe(produtos.filter((p) => p.categoria === 'placas-de-video').length);
+  const dados: { indice: number; pix: number }[] = [];
   for (let i = 0; i < n; i++) {
     const t = (await cards.nth(i).innerText()).replace(/\s+/g, ' ');
-    if (/R\$/.test(t)) {
-      expect(t, `card ${i} loja`).toMatch(/KaBuM|Terabyte|Pichau/i);
-      expect(t, `card ${i} data`).toMatch(/\d{2}\/\d{2}\/\d{4}/);
-    } else expect(t, `card ${i}`).toMatch(/preço não encontrado/i);
+    expect(t, `card ${i}`).toMatch(/À vista no PIX/i);
+    expect(t, `card ${i}`).not.toMatch(LOJAS);
+    const m = /Índice ([\d.,]+)/i.exec(t);
+    expect(m, `card ${i} índice`).not.toBeNull();
+    dados.push({ indice: Number(m![1]!.replace(',', '.')), pix: Number(await cards.nth(i).getAttribute('data-preco')) });
   }
+  for (const a of dados) for (const b of dados) if (a.indice < b.indice) expect(a.pix, `${a.indice} < ${b.indice}`).toBeLessThan(b.pix);
 });
 
-test('sem marcas proibidas no HTML (NVIDIA/GeForce/logo RTX da loja)', async ({ request }) => {
-  for (const rota of ['/processadores', '/placas-de-video', '/carrinho', '/busca', '/sobre-os-precos']) {
-    const html = await (await request.get(rota)).text();
-    expect(html, rota).not.toMatch(/nvidia|geforce/i);
-    expect(html.match(/<title>[^<]*<\/title>/)?.[0] ?? '', rota).not.toMatch(/rtx/i);
+// "GeForce RTX 4070" é dado de produto (GPU vendida por modelo de chip, decisão de 17/12/2026); a identidade da loja
+// (título das páginas de categoria, cabeçalho, logo e rodapé) nunca usa NVIDIA, GeForce ou RTX.
+test('sem marcas proibidas na identidade da loja (NVIDIA/GeForce/RTX)', async ({ page }) => {
+  for (const rota of ['/', '/processadores', '/placas-de-video', '/carrinho', '/busca', '/sobre-os-precos']) {
+    await page.goto(rota);
+    expect(await page.title(), rota).not.toMatch(/nvidia|geforce|rtx/i);
+    for (const sel of ['.site-header', '.site-footer', '.brand']) {
+      const el = page.locator(sel).first();
+      if (await el.count()) expect(await el.innerHTML(), `${rota} ${sel}`).not.toMatch(/nvidia|geforce|rtx/i);
+    }
   }
 });
 
@@ -83,7 +93,7 @@ for (const w of [390, 768, 1440]) {
   test(`listagem, produto, carrinho e busca em ${w}px: sem rolagem horizontal`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width: w, height: 900 });
-    for (const rota of ['/processadores', '/placas-de-video', '/produto/amd-ryzen-5-5500', '/produto/asus-dual-rtx-5060-oc-8g', '/carrinho', '/busca?q=ryzen', '/404', '/sobre-os-precos']) {
+    for (const rota of ['/processadores', '/placas-de-video', '/produto/amd-ryzen-5-5500', '/produto/nvidia-geforce-rtx-5060', '/carrinho', '/busca?q=ryzen', '/404', '/sobre-os-precos']) {
       await page.goto(rota);
       await page.waitForLoadState('networkidle');
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -116,101 +126,4 @@ test('CLS das listagens e do produto (390 px, rede lenta, CPU 4x, sem cache)', a
     expect(cls, rota).toBeLessThanOrEqual(0.1);
   }
   console.log('CLS 390px:\n' + out.join('\n'));
-});
-
-// Selo "pode estar desatualizado" recalculado no cliente (data-verificado-em), sem rebuild.
-test.describe('selo de desatualizado com relógio do navegador', () => {
-  const rotas = ['/produto/amd-ryzen-5-5500', '/processadores'];
-  const temSelo = (page: import('@playwright/test').Page) => page.locator('body').innerText().then((t) => /desatualizado/i.test(t));
-
-  for (const rota of rotas) {
-    test(`${rota}: com a data em 20/12/2026 o preço de 05/12 ganha o selo`, async ({ page }) => {
-      await page.clock.install({ time: new Date('2026-12-20T12:00:00-03:00') });
-      await page.goto(rota);
-      await expect(page.locator('.price__selo[data-verificado-em]').first()).toBeAttached();
-      await expect(page.locator('.price__selo[data-verificado-em]:visible').first(), 'selo apareceu sem rebuild').toBeVisible();
-    });
-
-    test(`${rota}: com a data em 06/12/2026 (1 dia depois) não há selo`, async ({ page }) => {
-      await page.clock.install({ time: new Date('2026-12-06T12:00:00-03:00') });
-      await page.goto(rota);
-      const selos = page.locator('.price__selo[data-verificado-em]');
-      await expect(selos.first()).toBeAttached();
-      await page.waitForTimeout(500);
-      const recentes = await selos.evaluateAll((els) => els.filter((e) => (Date.now() - new Date((e as HTMLElement).dataset.verificadoEm + 'T12:00:00').getTime()) / 86_400_000 <= 7)
-        .map((e) => (e as HTMLElement).hidden || getComputedStyle(e).display === 'none'));
-      expect(recentes.length, 'selos de preços recentes existem no DOM').toBeGreaterThan(0);
-      expect(recentes.every(Boolean), 'todos os selos de preços recentes estão ocultos').toBe(true);
-    });
-  }
-
-
-  // Selos montados por ilhas (busca, carrinho): classe .cart-selo, texto "pode estar desatualizado"
-  test('busca ?q=fontes: relógio em 20/12 → todos os resultados de 05/12 com selo; em 06/12 só os antigos', async ({ page }) => {
-    await page.clock.install({ time: new Date('2026-12-20T12:00:00-03:00') });
-    await page.goto('/busca?q=fontes');
-    const itens = page.locator('.bsc__item');
-    await expect(itens.first()).toBeVisible();
-    const comPreco = await itens.filter({ hasText: /preço consultado em/ }).count();
-    expect(comPreco).toBeGreaterThan(0);
-    await expect(page.locator('.bsc__item .cart-selo')).toHaveCount(comPreco);
-
-    const p2 = await page.context().newPage();
-    await p2.clock.install({ time: new Date('2026-12-06T12:00:00-03:00') });
-    await p2.goto('/busca?q=fontes');
-    await expect(p2.locator('.bsc__item').first()).toBeVisible();
-    const velhos = await p2.locator('.bsc__item').evaluateAll((els) => els.filter((e) => /\/10\/2026|\/11\/2026|\/09\/2026/.test(e.textContent ?? '') ).length);
-    expect(await p2.locator('.bsc__item .cart-selo').count(), 'em 06/12 só datas > 7 dias').toBe(velhos);
-    await p2.close();
-  });
-
-  test('carrinho: relógio em 20/12 → itens de 05/12 com selo; em 06/12 sem selo', async ({ page }) => {
-    const ids = ['amd-ryzen-5-5500', 'msi-pro-a620m-b-evo'];
-    const semear = (pg: import('@playwright/test').Page) => pg.addInitScript(([k, v]) => localStorage.setItem(k, v), ['techstore:cart:v1', JSON.stringify({ v: 1, itens: ids.map((id) => ({ id, qtd: 1 })) })] as [string, string]);
-    await semear(page);
-    await page.clock.install({ time: new Date('2026-12-20T12:00:00-03:00') });
-    await page.goto('/carrinho');
-    await expect(page.locator('cart-page table.cp-tabela')).toBeVisible();
-    expect(await page.locator('cart-page .cart-selo').count(), 'selos em 20/12').toBeGreaterThan(0);
-
-    const p2 = await page.context().newPage();
-    await semear(p2);
-    await p2.clock.install({ time: new Date('2026-12-06T12:00:00-03:00') });
-    await p2.goto('/carrinho');
-    await expect(p2.locator('cart-page table.cp-tabela')).toBeVisible();
-    await expect(p2.locator('cart-page .cart-selo')).toHaveCount(0);
-    await p2.close();
-  });
-
-
-  test('home, promoções: relógio em 20/12 → todos os selos visíveis; em 06/12 só os de preço antigo', async ({ page }) => {
-    const selos = (pg: import('@playwright/test').Page) => pg.locator('[data-capitulo="promocoes"] .price__selo[data-verificado-em]');
-    await page.clock.install({ time: new Date('2026-12-20T12:00:00-03:00') });
-    await page.goto('/');
-    const n = await selos(page).count();
-    expect(n, 'selos nas promoções').toBeGreaterThan(0);
-    const visiveis = await selos(page).evaluateAll((els) => els.filter((e) => !(e as HTMLElement).hidden && getComputedStyle(e).visibility !== 'hidden').length);
-    expect(visiveis).toBe(n);
-
-    const p2 = await page.context().newPage();
-    await p2.clock.install({ time: new Date('2026-12-06T12:00:00-03:00') });
-    await p2.goto('/');
-    await p2.waitForTimeout(500);
-    const errados = await selos(p2).evaluateAll((els) => els.filter((e) => {
-      const velho = (Date.now() - new Date((e as HTMLElement).dataset.verificadoEm + 'T12:00:00').getTime()) / 86_400_000 > 7;
-      const oculto = (e as HTMLElement).hidden || getComputedStyle(e).visibility === 'hidden';
-      return velho === oculto;
-    }).length);
-    expect(errados, 'selo visível só quando > 7 dias').toBe(0);
-    await p2.close();
-  });
-
-  test('o selo vem de dados antigos reais: 14/10 sempre tem selo, mesmo em 06/12', async ({ page }) => {
-    await page.clock.install({ time: new Date('2026-12-06T12:00:00-03:00') });
-    // produto com preço de 2026-10-14 (cache antigo do catálogo)
-    const antigo = produtos.find((p) => p.precos.some((x) => x.verificadoEm === '2026-10-14'));
-    test.skip(!antigo, 'nenhum preço de 14/10 no catálogo');
-    await page.goto(`/produto/${antigo!.slug}`);
-    await expect.poll(() => temSelo(page)).toBe(true);
-  });
 });

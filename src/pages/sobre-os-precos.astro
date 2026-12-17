@@ -1,137 +1,113 @@
 ---
 /**
- * /sobre-os-precos — transparência sobre a origem, a data e os limites dos preços e das specs. Dono: catalogo.
- * Os números (contagens, datas) vêm do catálogo no build; nenhum preço é escrito à mão aqui.
+ * /sobre-os-precos — como a TechStore define os preços (decisão do dono, 17/12/2026). Dono: catalogo.
+ * Fórmulas, referências e exemplos vêm de src/lib/catalog/precificacao.ts e do catálogo no build; nenhum número
+ * é escrito à mão aqui.
  */
 import ShopLayout from '../components/shop/ShopLayout.astro';
-import { todosProdutos } from '../lib/catalog/dados.ts';
-import { formatData, LIMITE_DESATUALIZADO_DIAS } from '../lib/catalog/preco.ts';
+import { url } from '../lib/url.ts';
+import { todosProdutos, produtosDaCategoria } from '../lib/catalog/dados.ts';
+import { ROTULO_CATEGORIA } from '../lib/catalog/consulta.ts';
+import { formatBRL, formatData } from '../lib/catalog/preco.ts';
+import { ACRESCIMO_CARTAO, PARCELAS, REGRAS, TABELA_DE_PRECOS, descreverFormula } from '../lib/catalog/precificacao.ts';
+import { CATEGORIAS } from '../lib/catalog/types.ts';
 import { MARGEM_FONTE } from '../lib/compat/index.ts';
 
-const produtos = todosProdutos();
-const precos = produtos.flatMap((p) => p.precos);
-const comValor = precos.filter((p) => p.precoPix !== null);
-const datas = comValor.map((p) => p.verificadoEm).filter((d): d is string => d !== null).sort();
-const maisAntiga = datas[0];
-const maisRecente = datas[datas.length - 1];
-const porOrigem = (o: string) => comValor.filter((p) => p.origem === o).length;
+const total = todosProdutos().length;
+const descontoPix = Math.round((1 - 1 / ACRESCIMO_CARTAO) * 100);
+const fmtIndice = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+/** Três exemplos por categoria: o mais fraco, o do meio e o mais forte. */
+const exemplos = (c: (typeof CATEGORIAS)[number]) => {
+  const l = [...produtosDaCategoria(c)].sort((a, b) => a.indice - b.indice);
+  return [l[0], l[Math.floor(l.length / 2)], l[l.length - 1]].filter((p, i, a) => p && a.indexOf(p) === i);
+};
 ---
 
-<ShopLayout title="Sobre os preços" descricao="De onde vêm os preços e as specs da TechStore, como a data da consulta é mostrada e o que significa 'preço não encontrado'.">
+<ShopLayout title="Como definimos os preços" descricao="Como a TechStore define o preço de cada peça: índice de desempenho por categoria, fórmula publicada e garantia de que mais fraco nunca custa mais.">
   <article class="sobre">
     <header class="sobre__topo grid-14">
       <p class="sobre__legenda col-margin">FIG. 00 — METODOLOGIA</p>
       <div class="col-4-14">
-        <h1>Sobre os preços</h1>
-      <p class="sobre__lead">
-        A TechStore não vende nada: ela compara o menor preço no PIX entre KaBuM, Terabyte e Pichau e leva você
-        à página do produto na loja. Esta página explica de onde cada número vem e onde ele pode estar errado.
-      </p>
-    </div>
+        <h1>Como definimos os preços</h1>
+        <p class="sobre__lead">
+          A TechStore tem preço próprio. Não copiamos nem consultamos preço de outras lojas: cada uma das {total} peças
+          do catálogo tem um <strong>índice de desempenho</strong>, e a fórmula da categoria transforma esse índice em
+          preço. Tabela vigente: {formatData(TABELA_DE_PRECOS)}.
+        </p>
+      </div>
     </header>
 
-    <section class="grid-14 sobre__sec" aria-labelledby="s-origem">
+    <section class="grid-14 sobre__sec" aria-labelledby="s-regra">
       <p class="col-margin sobre__num num" aria-hidden="true">01</p>
       <div class="col-4-14">
-        <h2 id="s-origem">De onde vêm os preços</h2>
-      <p>
-        Os preços são dados curados, lidos por pessoas na página de cada loja e guardados no catálogo. Não há
-        coleta automática em produção. Cada preço exibido tem loja, link e data da consulta.
-      </p>
-      <ul>
-        <li><strong>Direto da loja:</strong> lido na página do produto ({porOrigem('loja-navegador')} preços hoje).</li>
-        <li><strong>Cópia armazenada:</strong> lido numa cópia da página, com a data da cópia ({porOrigem('loja-cache')} preços).</li>
-        <li><strong>Via meupc.net:</strong> a Pichau não permite leitura automática; nesse caso o preço vem do agregador meupc.net e aparece marcado como “via meupc.net” ({porOrigem('agregador-meupc')} preços).</li>
-        <li><strong>Estimado:</strong> algumas memórias RAM estavam sem preço em todas as lojas (falta de estoque). Para não deixar a montagem sem valor, estimamos o preço a partir de kits parecidos à venda; ele aparece como “preço estimado” e “não confirmado na loja” ({porOrigem('estimativa')} preços). Confira na loja antes de comprar.</li>
-      </ul>
-      <p>
-        Respeitamos o robots.txt e os termos de cada loja. Se uma página bloqueia a leitura, não tentamos
-        contornar: o preço fica em branco.
-      </p>
-      <p>
-        <strong>Limite atual:</strong> a Terabyte bloqueia a leitura automática, então os preços dela não foram
-        reverificados na última rodada e mantêm a data original (alguns têm semanas). A Pichau vem do meupc.net.
-        Os dados de consumo das peças (TDP/TGP) e o comprimento de placas de vídeo ainda não têm fonte oficial e
-        aparecem em branco.
-      </p>
-    </div>
+        <h2 id="s-regra">A regra</h2>
+        <ul>
+          <li><strong>Mais fraco nunca custa mais.</strong> Dentro de uma categoria, um produto de índice menor sempre custa menos que um de índice maior. Um teste automático confere isso em todo o catálogo antes de cada publicação.</li>
+          <li><strong>Plataforma nova tem prêmio pequeno.</strong> Processadores AM5 e LGA1851 levam +4% sobre o preço base, mas o prêmio é cortado se fosse deixar um processador mais fraco acima de um mais forte.</li>
+          <li><strong>Placa de vídeo é por modelo de GPU.</strong> Um produto por chip (ex.: GeForce RTX 4070, Radeon RX 7800 XT), sem variações de fabricante da placa.</li>
+          <li><strong>Arredondamento:</strong> todo preço termina em R$ x9,90.</li>
+          <li><strong>Pagamento:</strong> o preço exibido é à vista no PIX, com {descontoPix}% de desconto sobre o preço cheio, que pode ser pago no cartão em {PARCELAS}× sem juros.</li>
+        </ul>
+      </div>
     </section>
 
-    <section class="grid-14 sobre__sec" aria-labelledby="s-data">
-      <p class="col-margin sobre__num num" aria-hidden="true">02</p>
-      <div class="col-4-14">
-        <h2 id="s-data">Data e “pode estar desatualizado”</h2>
-      <p>
-        Ao lado de cada preço aparece “preço consultado em DD/MM/AAAA”. Preços com mais de {LIMITE_DESATUALIZADO_DIAS} dias
-        ganham o selo <strong>pode estar desatualizado</strong>. Os preços atuais foram consultados entre
-        {maisAntiga ? ` ${formatData(maisAntiga)} ` : ' — '}e{maisRecente ? ` ${formatData(maisRecente)}` : ' —'}.
-        Preço de loja muda várias vezes por dia: confirme na página da loja antes de comprar.
-      </p>
-    </div>
-    </section>
-
-    <section class="grid-14 sobre__sec" aria-labelledby="s-menor">
-      <p class="col-margin sobre__num num" aria-hidden="true">03</p>
-      <div class="col-4-14">
-        <h2 id="s-menor">Como o “menor preço no PIX” é escolhido</h2>
-      <p>
-        Só entram ofertas <em>disponíveis</em> com preço no PIX conhecido. Produto esgotado, indisponível, em
-        pré-venda ou sem preço lido não disputa o menor preço. Em caso de empate, vale a consulta mais recente.
-      </p>
-    </div>
-    </section>
-
-    <section class="grid-14 sobre__sec" aria-labelledby="s-nao">
-      <p class="col-margin sobre__num num" aria-hidden="true">04</p>
-      <div class="col-4-14">
-        <h2 id="s-nao">“Preço não encontrado”</h2>
-      <p>
-        Quando não conseguimos ler um preço, mostramos “preço não encontrado”. Nunca estimamos, calculamos a
-        partir da parcela nem copiamos o valor de outra loja. Hoje {produtos.length} produtos estão no catálogo
-        e {precos.length - comValor.length} de {precos.length} combinações produto × loja estão sem preço.
-        Valores como “R$ 000,00” exibidos por lojas são placeholders e são ignorados.
-      </p>
-    </div>
-    </section>
-
-    <section class="grid-14 sobre__sec" aria-labelledby="s-parcela">
-      <p class="col-margin sobre__num num" aria-hidden="true">05</p>
-      <div class="col-4-14">
-        <h2 id="s-parcela">Parcelamento</h2>
-      <p>
-        O parcelado é informativo e segue o que a loja exibe na consulta (por exemplo, 10x na KaBuM e 12x na
-        Terabyte e na Pichau). Juros e condições mudam; vale o que estiver na página da loja.
-      </p>
-    </div>
-    </section>
+    {
+      CATEGORIAS.map((c, i) => (
+        <section class="grid-14 sobre__sec" aria-labelledby={`s-${c}`}>
+          <p class="col-margin sobre__num num" aria-hidden="true">{String(i + 2).padStart(2, '0')}</p>
+          <div class="col-4-14">
+            <h2 id={`s-${c}`}>{ROTULO_CATEGORIA[c]}</h2>
+            <dl class="sobre__dl">
+              <div><dt>Índice</dt><dd>{REGRAS[c].indice}</dd></div>
+              <div><dt>Referência</dt><dd>{REGRAS[c].referencia}</dd></div>
+              <div><dt>Preço</dt><dd class="num">{descreverFormula(c)}.</dd></div>
+              {REGRAS[c].ajustes.length > 0 && <div><dt>Ajustes</dt><dd>{REGRAS[c].ajustes.join(' ')}</dd></div>}
+            </dl>
+            <table class="sobre__tabela">
+              <caption>Exemplos: o mais fraco, o do meio e o mais forte</caption>
+              <thead><tr><th scope="col">Produto</th><th scope="col">Índice</th><th scope="col">PIX</th></tr></thead>
+              <tbody>
+                {exemplos(c).map((p) => (
+                  <tr>
+                    <th scope="row"><a href={url(`/produto/${p!.slug}`)}>{p!.marca} {p!.modelo}</a></th>
+                    <td class="num">{fmtIndice(p!.indice)}</td>
+                    <td class="num">{formatBRL(p!.preco.pix)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))
+    }
 
     <section class="grid-14 sobre__sec" aria-labelledby="s-specs">
-      <p class="col-margin sobre__num num" aria-hidden="true">06</p>
+      <p class="col-margin sobre__num num" aria-hidden="true">{String(CATEGORIAS.length + 2).padStart(2, '0')}</p>
       <div class="col-4-14">
         <h2 id="s-specs">Specs e compatibilidade</h2>
-      <p>
-        Consumo (TDP/TGP), comprimento de placas de vídeo e altura de coolers só são exibidos quando confirmados
-        em página oficial do fabricante, cujo link fica registrado no produto. Sem fonte, o valor fica em branco.
-      </p>
-      <p>
-        A checagem de compatibilidade cobre soquete, tipo de memória (DDR4/DDR5), potência da fonte
-        (TDP da CPU + TGP da GPU, com margem de {Math.round((MARGEM_FONTE - 1) * 100)}%, ou a fonte recomendada pelo fabricante, o que for maior),
-        comprimento da placa de vídeo no gabinete e altura do cooler a ar. Quando falta algum dado, o resultado é
-        <strong>“não foi possível checar”</strong>: nunca “compatível” por omissão. É uma ajuda, não uma garantia.
-      </p>
-    </div>
+        <p>
+          Consumo (TDP/TGP), fonte recomendada e altura de coolers vêm de páginas oficiais dos fabricantes, cujo link
+          fica registrado no produto. Sem fonte oficial, o valor fica como “não informado”. O comprimento das placas de
+          vídeo varia conforme o fabricante da placa, por isso não é informado no produto por modelo de GPU.
+        </p>
+        <p>
+          A checagem de compatibilidade cobre soquete, tipo de memória (DDR4/DDR5), potência da fonte
+          (TDP da CPU + TGP da GPU, com margem de {Math.round((MARGEM_FONTE - 1) * 100)}%, ou a fonte recomendada pelo fabricante, o que for maior),
+          comprimento da placa de vídeo no gabinete e altura do cooler a ar. Quando falta algum dado, o resultado é
+          <strong>“não foi possível checar”</strong>: nunca “compatível” por omissão. É uma ajuda, não uma garantia.
+        </p>
+      </div>
     </section>
 
     <section class="grid-14 sobre__sec" aria-labelledby="s-marcas">
-      <p class="col-margin sobre__num num" aria-hidden="true">07</p>
+      <p class="col-margin sobre__num num" aria-hidden="true">{String(CATEGORIAS.length + 3).padStart(2, '0')}</p>
       <div class="col-4-14">
         <h2 id="s-marcas">Marcas e imagens</h2>
-      <p>
-        TechStore é um projeto independente, sem vínculo com as lojas ou com os fabricantes citados. Nomes de lojas
-        e produtos aparecem apenas em texto, como referência. As ilustrações são desenhos técnicos originais; não
-        usamos fotos de lojas ou fabricantes.
-      </p>
-    </div>
+        <p>
+          TechStore é um projeto independente, sem vínculo com os fabricantes citados. Nomes de produtos aparecem
+          apenas em texto. As ilustrações são desenhos técnicos originais; não usamos fotos de fabricantes.
+        </p>
+      </div>
     </section>
   </article>
 </ShopLayout>
@@ -166,5 +142,17 @@ const porOrigem = (o: string) => comValor.filter((p) => p.origem === o).length;
     .sobre ul { padding-inline-start: 1.25rem; }
     .sobre li + li { margin-block-start: var(--space-2xs); }
     .sobre strong { color: var(--green-hi); font-weight: 700; }
+    .sobre__dl { display: grid; gap: var(--space-2xs); margin: 0 0 var(--space-s); max-inline-size: var(--measure); }
+    .sobre__dl div { display: grid; grid-template-columns: 7rem 1fr; gap: var(--space-s); padding-block: var(--space-2xs); border-block-end: var(--hairline) solid var(--line); }
+    .sobre__dl dt { font-family: var(--font-mono); font-size: var(--step--2); text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--text-muted); }
+    .sobre__dl dd { margin: 0; font-size: var(--step--1); line-height: 1.5; }
+    .sobre__tabela { width: 100%; max-inline-size: var(--measure); border-collapse: collapse; font-size: var(--step--1); }
+    .sobre__tabela caption { text-align: start; padding-block-end: var(--space-2xs); font-family: var(--font-mono); font-size: var(--step--2); color: var(--text-muted); }
+    .sobre__tabela :is(th, td) { padding: var(--space-2xs) var(--space-xs); text-align: start; border-block-end: var(--hairline) solid var(--line-strong); }
+    .sobre__tabela thead th { font-family: var(--font-mono); font-size: var(--step--2); font-weight: 500; text-transform: uppercase; color: var(--text-muted); }
+    .sobre__tabela tbody th { font-weight: 600; }
+    .sobre__tabela a { display: inline-flex; align-items: center; min-height: var(--alvo-compacto); color: var(--green-hi); }
+    .sobre__tabela td.num { text-align: end; white-space: nowrap; }
+    @media (max-width: 30em) { .sobre__dl div { grid-template-columns: 1fr; gap: var(--space-3xs); } }
   }
 </style>

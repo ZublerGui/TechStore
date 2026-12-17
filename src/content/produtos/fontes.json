@@ -1,5 +1,33 @@
 [
   {
+    "id": "msi-mag-a550bn",
+    "slug": "msi-mag-a550bn",
+    "categoria": "fontes",
+    "marca": "MSI",
+    "modelo": "MAG A550BN",
+    "specs": {
+      "categoria": "fontes",
+      "potenciaW": 550,
+      "eficiencia": "80 Plus Bronze",
+      "modular": "nao",
+      "conector12V2x6": false
+    },
+    "indice": 55,
+    "preco": {
+      "pix": 409.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/fonte.svg",
+        "alt": "Blueprint de fonte: MSI MAG A550BN",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": []
+  },
+  {
     "id": "msi-mag-a650bnl",
     "slug": "msi-mag-a650bnl",
     "categoria": "fontes",
@@ -8,47 +36,19 @@
     "specs": {
       "categoria": "fontes",
       "potenciaW": 650,
-      "eficiencia": "Bronze",
-      "modular": null,
-      "conector12V2x6": null
+      "eficiencia": "80 Plus Bronze",
+      "modular": "nao",
+      "conector12V2x6": false
     },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": null,
-        "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": 299.99,
-        "parcelado": {
-          "parcelas": 12,
-          "valorParcela": 29.42
-        },
-        "url": "https://www.terabyteshop.com.br/busca?str=fonte+corsair",
-        "verificadoEm": "2026-10-14",
-        "origem": "loja-cache",
-        "disponibilidade": "disponivel",
-        "observacao": "Preço lido na busca da loja; não reverificado: a loja não permite leitura automática"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": 369.99,
-        "parcelado": null,
-        "url": "https://meupc.net/peca/afWsPM/fonte-msi-mag-a650bnl-white-650",
-        "verificadoEm": "2026-12-05",
-        "origem": "agregador-meupc",
-        "disponibilidade": "disponivel"
-      }
-    ],
+    "indice": 65,
+    "preco": {
+      "pix": 469.9,
+      "definidoEm": "2026-12-17"
+    },
     "imagens": [
       {
         "src": "/art/fonte.svg",
-        "alt": "Blueprint de fonte de alimentação: MSI MAG A650BNL",
+        "alt": "Blueprint de fonte: MSI MAG A650BNL",
         "credito": "Ilustração original TechStore",
         "licenca": "Própria"
       }
@@ -64,103 +64,19 @@
     "specs": {
       "categoria": "fontes",
       "potenciaW": 750,
-      "eficiencia": "Bronze",
-      "modular": null,
-      "conector12V2x6": null
+      "eficiencia": "80 Plus Bronze",
+      "modular": "nao",
+      "conector12V2x6": true
     },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": null,
-        "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": 389.99,
-        "parcelado": {
-          "parcelas": 12,
-          "valorParcela": 38.24
-        },
-        "url": "https://www.terabyteshop.com.br/busca?str=fonte+corsair",
-        "verificadoEm": "2026-10-14",
-        "origem": "loja-cache",
-        "disponibilidade": "disponivel",
-        "observacao": "Preço lido na busca da loja; não reverificado: a loja não permite leitura automática"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": 499.99,
-        "parcelado": null,
-        "url": "https://meupc.net/peca/iEjoEb/fonte-msi-mag-a750bn-pcie5-iii-750",
-        "verificadoEm": "2026-12-05",
-        "origem": "agregador-meupc",
-        "disponibilidade": "disponivel"
-      }
-    ],
+    "indice": 77.3,
+    "preco": {
+      "pix": 549.9,
+      "definidoEm": "2026-12-17"
+    },
     "imagens": [
       {
         "src": "/art/fonte.svg",
-        "alt": "Blueprint de fonte de alimentação: MSI MAG A750BN PCIE5",
-        "credito": "Ilustração original TechStore",
-        "licenca": "Própria"
-      }
-    ],
-    "fontesSpecs": []
-  },
-  {
-    "id": "msi-mag-a750gn-pcie5",
-    "slug": "msi-mag-a750gn-pcie5",
-    "categoria": "fontes",
-    "marca": "MSI",
-    "modelo": "MAG A750GN PCIE5",
-    "specs": {
-      "categoria": "fontes",
-      "potenciaW": 750,
-      "eficiencia": "Gold",
-      "modular": null,
-      "conector12V2x6": null
-    },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": null,
-        "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": 529.99,
-        "parcelado": {
-          "parcelas": 12,
-          "valorParcela": 51.96
-        },
-        "url": "https://www.terabyteshop.com.br/busca?str=fonte+corsair",
-        "verificadoEm": "2026-10-14",
-        "origem": "loja-cache",
-        "disponibilidade": "disponivel",
-        "observacao": "Preço lido na busca da loja; não reverificado: a loja não permite leitura automática"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": null,
-        "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      }
-    ],
-    "imagens": [
-      {
-        "src": "/art/fonte.svg",
-        "alt": "Blueprint de fonte de alimentação: MSI MAG A750GN PCIE5",
+        "alt": "Blueprint de fonte: MSI MAG A750BN PCIE5",
         "credito": "Ilustração original TechStore",
         "licenca": "Própria"
       }
@@ -176,47 +92,47 @@
     "specs": {
       "categoria": "fontes",
       "potenciaW": 750,
-      "eficiencia": "Gold",
+      "eficiencia": "80 Plus Gold",
       "modular": null,
       "conector12V2x6": null
     },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": null,
-        "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": 369.99,
-        "parcelado": {
-          "parcelas": 12,
-          "valorParcela": 36.28
-        },
-        "url": "https://www.terabyteshop.com.br/busca?str=fonte+corsair",
-        "verificadoEm": "2026-10-14",
-        "origem": "loja-cache",
-        "disponibilidade": "disponivel",
-        "observacao": "Preço lido na busca da loja; não reverificado: a loja não permite leitura automática"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": 399.99,
-        "parcelado": null,
-        "url": "https://meupc.net/peca/mqAmL6/fonte-cooler-master-mwe-gold-750-v3-750",
-        "verificadoEm": "2026-12-05",
-        "origem": "agregador-meupc",
-        "disponibilidade": "disponivel"
-      }
-    ],
+    "indice": 82.5,
+    "preco": {
+      "pix": 589.9,
+      "definidoEm": "2026-12-17"
+    },
     "imagens": [
       {
         "src": "/art/fonte.svg",
-        "alt": "Blueprint de fonte de alimentação: Cooler Master MWE Gold 750 V3",
+        "alt": "Blueprint de fonte: Cooler Master MWE Gold 750 V3",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": []
+  },
+  {
+    "id": "msi-mag-a750gn-pcie5",
+    "slug": "msi-mag-a750gn-pcie5",
+    "categoria": "fontes",
+    "marca": "MSI",
+    "modelo": "MAG A750GN PCIE5",
+    "specs": {
+      "categoria": "fontes",
+      "potenciaW": 750,
+      "eficiencia": "80 Plus Gold",
+      "modular": "nao",
+      "conector12V2x6": true
+    },
+    "indice": 85,
+    "preco": {
+      "pix": 599.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/fonte.svg",
+        "alt": "Blueprint de fonte: MSI MAG A750GN PCIE5",
         "credito": "Ilustração original TechStore",
         "licenca": "Própria"
       }
@@ -232,47 +148,19 @@
     "specs": {
       "categoria": "fontes",
       "potenciaW": 850,
-      "eficiencia": "Gold",
-      "modular": null,
+      "eficiencia": "80 Plus Gold",
+      "modular": "full",
       "conector12V2x6": null
     },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": null,
-        "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": 599.99,
-        "parcelado": {
-          "parcelas": 12,
-          "valorParcela": 58.83
-        },
-        "url": "https://www.terabyteshop.com.br/busca?str=fonte+corsair",
-        "verificadoEm": "2026-10-14",
-        "origem": "loja-cache",
-        "disponibilidade": "disponivel",
-        "observacao": "Preço lido na busca da loja; não reverificado: a loja não permite leitura automática"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": null,
-        "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      }
-    ],
+    "indice": 99.1,
+    "preco": {
+      "pix": 689.9,
+      "definidoEm": "2026-12-17"
+    },
     "imagens": [
       {
         "src": "/art/fonte.svg",
-        "alt": "Blueprint de fonte de alimentação: SuperFrame Leadex III 850W",
+        "alt": "Blueprint de fonte: SuperFrame Leadex III 850W",
         "credito": "Ilustração original TechStore",
         "licenca": "Própria"
       }
@@ -288,47 +176,19 @@
     "specs": {
       "categoria": "fontes",
       "potenciaW": 1000,
-      "eficiencia": "Cybenetics Gold",
+      "eficiencia": "80 Plus Gold",
       "modular": "full",
-      "conector12V2x6": null
+      "conector12V2x6": true
     },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": null,
-        "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": 1099.99,
-        "parcelado": {
-          "parcelas": 12,
-          "valorParcela": 107.85
-        },
-        "url": "https://www.terabyteshop.com.br/busca?str=fonte+corsair",
-        "verificadoEm": "2026-10-14",
-        "origem": "loja-cache",
-        "disponibilidade": "disponivel",
-        "observacao": "Preço lido na busca da loja; não reverificado: a loja não permite leitura automática"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": 999.99,
-        "parcelado": null,
-        "url": "https://meupc.net/peca/WcKGRC/fonte-corsair-rm1000e-2025-1000",
-        "verificadoEm": "2026-12-05",
-        "origem": "agregador-meupc",
-        "disponibilidade": "disponivel"
-      }
-    ],
+    "indice": 120.1,
+    "preco": {
+      "pix": 829.9,
+      "definidoEm": "2026-12-17"
+    },
     "imagens": [
       {
         "src": "/art/fonte.svg",
-        "alt": "Blueprint de fonte de alimentação: Corsair RM1000e",
+        "alt": "Blueprint de fonte: Corsair RM1000e",
         "credito": "Ilustração original TechStore",
         "licenca": "Própria"
       }

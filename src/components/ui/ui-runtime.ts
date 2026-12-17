@@ -1,6 +1,5 @@
 // Runtime mínimo do design system (carregado uma vez pelo BaseLayout como módulo).
 // CSP: nada de setAttribute('style'); só el.style.prop / setProperty (CSSOM é permitido).
-import { marcarSelosDesatualizados } from './selo-desatualizado.ts';
 
 const root = document.documentElement;
 
@@ -54,19 +53,15 @@ document.addEventListener('input', (e) => {
   if (e.target instanceof HTMLInputElement && e.target.classList.contains('range__input')) atualizarRange(e.target);
 });
 
-/* 5. Selo "pode estar desatualizado" pela data do cliente (o build pode ser antigo). */
-marcarSelosDesatualizados(document);
-
 /* API para ilhas que inserem HTML depois do carregamento. */
 declare global {
   interface Window {
     techstoreUI?: {
       aplicarRefracao: typeof aplicarRefracao;
       atualizarRange: typeof atualizarRange;
-      marcarSelosDesatualizados: typeof marcarSelosDesatualizados;
     };
   }
 }
-window.techstoreUI = { aplicarRefracao, atualizarRange, marcarSelosDesatualizados };
+window.techstoreUI = { aplicarRefracao, atualizarRange };
 
 export {};

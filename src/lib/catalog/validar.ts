@@ -1,6 +1,7 @@
 // Validação do catálogo inteiro (usada por scripts/validate-catalog.ts e pelos testes).
+import { indiceCalculado, inversoesDePreco, tabelaDePrecos } from './precificacao.ts';
 import { fonteOficial, produtosSchema, specsDependentesDeFonte } from './schema.ts';
-import type { Categoria } from './types.ts';
+import type { Categoria, Produto } from './types.ts';
 
 export interface Problema { arquivo: string; caminho: string; mensagem: string }
 
@@ -55,4 +56,32 @@ export function avisosProvisorios(dados: unknown, arquivo: string): Problema[] {
   return r.data
     .filter((p) => specsDependentesDeFonte(p.specs, true).length > 0 && !p.fontesSpecs.some(fonteOficial))
     .map((p) => ({ arquivo, caminho: p.id, mensagem: `${specsDependentesDeFonte(p.specs, true).join(", ")} provisório: sem página oficial do fabricante em fontesSpecs` }));
+}
+
+/**
+ * Coerência da precificação própria (decisão do dono, 17/12/2026), sobre o catálogo inteiro:
+ *  - índice calculado das specs bate com o JSON (categorias com índice calculado);
+ *  - preço do JSON = tabela de preços da fórmula (ninguém edita preço à mão);
+ *  - nenhum produto mais fraco custa igual ou mais que um mais forte da mesma categoria.
+ */
+export function coerenciaDePrecos(produtos: readonly Produto[], arquivoDe: (p: Produto) => string = (p) => `${p.categoria}.json`): Problema[] {
+  const out: Problema[] = [];
+  for (const p of produtos) {
+    const calc = indiceCalculado(p.specs);
+    if (calc !== null && Math.abs(calc - p.indice) > 0.05) {
+      out.push({ arquivo: arquivoDe(p), caminho: `${p.id}.indice`, mensagem: `índice ${p.indice} difere do calculado pelas specs (${calc}); rode node scripts/gerar-catalogo.ts` });
+    }
+  }
+  const tabela = tabelaDePrecos(produtos);
+  for (const p of produtos) {
+    const esperado = tabela.get(p.id);
+    if (esperado !== undefined && Math.abs(esperado - p.preco.pix) > 0.001) {
+      out.push({ arquivo: arquivoDe(p), caminho: `${p.id}.preco.pix`, mensagem: `preço ${p.preco.pix} difere da fórmula (${esperado}); rode node scripts/gerar-catalogo.ts` });
+    }
+  }
+  for (const [fraco, forte] of inversoesDePreco(produtos)) {
+    const a = produtos.find((p) => p.id === fraco)!;
+    out.push({ arquivo: arquivoDe(a), caminho: fraco, mensagem: `custa igual ou mais que ${forte}, que tem índice maior` });
+  }
+  return out;
 }

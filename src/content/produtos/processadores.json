@@ -1,51 +1,208 @@
 [
   {
+    "id": "amd-ryzen-5-4500",
+    "slug": "amd-ryzen-5-4500",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 5 4500",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM4",
+      "arquitetura": "Zen 2",
+      "nucleos": 6,
+      "nucleosEficiencia": 0,
+      "threads": 12,
+      "baseGHz": 3.6,
+      "boostGHz": 4.1,
+      "cacheMB": 8,
+      "tdpW": 65,
+      "graficoIntegrado": null
+    },
+    "indice": 74.4,
+    "preco": {
+      "pix": 469.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 5 4500",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-5-4600g",
+    "slug": "amd-ryzen-5-4600g",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 5 4600G",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM4",
+      "arquitetura": "Zen 2",
+      "nucleos": 6,
+      "nucleosEficiencia": 0,
+      "threads": 12,
+      "baseGHz": 3.7,
+      "boostGHz": 4.2,
+      "cacheMB": 8,
+      "tdpW": 65,
+      "graficoIntegrado": "Radeon Vega 7"
+    },
+    "indice": 81.9,
+    "preco": {
+      "pix": 529.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 5 4600G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-5-3600",
+    "slug": "amd-ryzen-5-3600",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 5 3600",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM4",
+      "arquitetura": "Zen 2",
+      "nucleos": 6,
+      "nucleosEficiencia": 0,
+      "threads": 12,
+      "baseGHz": 3.6,
+      "boostGHz": 4.2,
+      "cacheMB": 32,
+      "tdpW": 65,
+      "graficoIntegrado": null
+    },
+    "indice": 83.2,
+    "preco": {
+      "pix": 539.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 5 3600",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "intel-core-i3-12100f",
+    "slug": "intel-core-i3-12100f",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i3-12100F",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Alder Lake",
+      "nucleos": 4,
+      "nucleosEficiencia": 0,
+      "threads": 8,
+      "baseGHz": 3.3,
+      "boostGHz": 4.3,
+      "cacheMB": 12,
+      "tdpW": 58,
+      "graficoIntegrado": null
+    },
+    "indice": 87.8,
+    "preco": {
+      "pix": 579.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i3-12100F",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "intel-core-i3-12100",
+    "slug": "intel-core-i3-12100",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i3-12100",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Alder Lake",
+      "nucleos": 4,
+      "nucleosEficiencia": 0,
+      "threads": 8,
+      "baseGHz": 3.3,
+      "boostGHz": 4.3,
+      "cacheMB": 12,
+      "tdpW": 60,
+      "graficoIntegrado": "Intel UHD Graphics 730"
+    },
+    "indice": 89.8,
+    "preco": {
+      "pix": 599.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i3-12100",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
     "id": "amd-ryzen-5-5500",
     "slug": "amd-ryzen-5-5500",
     "categoria": "processadores",
     "marca": "AMD",
     "modelo": "Ryzen 5 5500",
-    "codigoFabricante": "100-100000457BOX",
     "specs": {
       "categoria": "processadores",
       "socket": "AM4",
+      "arquitetura": "Zen 3",
       "nucleos": 6,
+      "nucleosEficiencia": 0,
       "threads": 12,
+      "baseGHz": 3.6,
       "boostGHz": 4.2,
-      "tdpW": null
+      "cacheMB": 16,
+      "tdpW": 65,
+      "graficoIntegrado": null
     },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": 599.99,
-        "parcelado": {
-          "parcelas": 10,
-          "valorParcela": 70.58
-        },
-        "url": "https://www.kabum.com.br/produto/320799/processador-amd-ryzen-5-5500-3-6ghz-4-2ghz-max-turbo-cache-19mb-6-nucleos-12-threads-am4-sem-video-integrado-100-100000457box",
-        "verificadoEm": "2026-12-05",
-        "origem": "loja-navegador",
-        "disponibilidade": "disponivel"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": null,
-        "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": 599.99,
-        "parcelado": null,
-        "url": "https://meupc.net/peca/dMww78/processador-amd-ryzen-5-5500-100100000457box",
-        "verificadoEm": "2026-12-05",
-        "origem": "agregador-meupc",
-        "disponibilidade": "disponivel"
-      }
-    ],
+    "indice": 91.4,
+    "preco": {
+      "pix": 609.9,
+      "definidoEm": "2026-12-17"
+    },
     "imagens": [
       {
         "src": "/art/cpu.svg",
@@ -55,431 +212,367 @@
       }
     ],
     "fontesSpecs": [
-      "https://www.kabum.com.br/produto/320799/processador-amd-ryzen-5-5500-3-6ghz-4-2ghz-max-turbo-cache-19mb-6-nucleos-12-threads-am4-sem-video-integrado-100-100000457box"
+      "https://www.amd.com/en/products/specifications/processors.html"
     ]
   },
   {
-    "id": "amd-ryzen-5-7600",
-    "slug": "amd-ryzen-5-7600",
+    "id": "intel-core-i3-13100f",
+    "slug": "intel-core-i3-13100f",
     "categoria": "processadores",
-    "marca": "AMD",
-    "modelo": "Ryzen 5 7600",
-    "codigoFabricante": "100-100001015BOX",
+    "marca": "Intel",
+    "modelo": "Core i3-13100F",
     "specs": {
       "categoria": "processadores",
-      "socket": "AM5",
-      "nucleos": 6,
-      "threads": 12,
-      "boostGHz": 5.1,
-      "tdpW": null
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 4,
+      "nucleosEficiencia": 0,
+      "threads": 8,
+      "baseGHz": 3.4,
+      "boostGHz": 4.5,
+      "cacheMB": 12,
+      "tdpW": 58,
+      "graficoIntegrado": null
     },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": 1299.99,
-        "parcelado": {
-          "parcelas": 10,
-          "valorParcela": 152.94
-        },
-        "url": "https://www.kabum.com.br/produto/405799/processador-amd-ryzen-5-7600-3-8ghz-5-1ghz-max-turbo-cache-38mb-6-nucleos-12-threads-am5-com-video-integrado-100-100001015box",
-        "verificadoEm": "2026-12-05",
-        "origem": "loja-navegador",
-        "disponibilidade": "disponivel"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": null,
-        "parcelado": null,
-        "url": "https://www.terabyteshop.com.br/produto/23415/processador-amd-ryzen-5-7600-38ghz-51ghz-turbo-6-cores-12-threads-am5-com-cooler-amd-wraith-stealth-100-100001015box",
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": 1199.99,
-        "parcelado": {
-          "parcelas": 12,
-          "valorParcela": 117.65
-        },
-        "url": "https://www.pichau.com.br/processador-amd-ryzen-5-7600-6-core-12-threads-3-8ghz-5-1ghz-turbo-cache-38mb-am5-100-100001015box",
-        "verificadoEm": "2026-12-05",
-        "origem": "agregador-meupc",
-        "disponibilidade": "disponivel"
-      }
-    ],
+    "indice": 93.7,
+    "preco": {
+      "pix": 639.9,
+      "definidoEm": "2026-12-17"
+    },
     "imagens": [
       {
         "src": "/art/cpu.svg",
-        "alt": "Blueprint de processador: AMD Ryzen 5 7600",
+        "alt": "Blueprint de processador: Intel Core i3-13100F",
         "credito": "Ilustração original TechStore",
         "licenca": "Própria"
       }
     ],
     "fontesSpecs": [
-      "https://www.kabum.com.br/produto/405799/processador-amd-ryzen-5-7600-3-8ghz-5-1ghz-max-turbo-cache-38mb-6-nucleos-12-threads-am5-com-video-integrado-100-100001015box"
+      "https://www.intel.com/content/www/us/en/ark.html"
     ]
   },
   {
-    "id": "amd-ryzen-5-8600g",
-    "slug": "amd-ryzen-5-8600g",
+    "id": "intel-core-i3-13100",
+    "slug": "intel-core-i3-13100",
     "categoria": "processadores",
-    "marca": "AMD",
-    "modelo": "Ryzen 5 8600G",
-    "codigoFabricante": "100-100001237BOX",
+    "marca": "Intel",
+    "modelo": "Core i3-13100",
     "specs": {
       "categoria": "processadores",
-      "socket": "AM5",
-      "nucleos": 6,
-      "threads": 12,
-      "boostGHz": 5,
-      "tdpW": null
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 4,
+      "nucleosEficiencia": 0,
+      "threads": 8,
+      "baseGHz": 3.4,
+      "boostGHz": 4.5,
+      "cacheMB": 12,
+      "tdpW": 60,
+      "graficoIntegrado": "Intel UHD Graphics 730"
     },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": 1512.09,
-        "parcelado": {
-          "parcelas": 10,
-          "valorParcela": 177.89
-        },
-        "url": "https://www.kabum.com.br/produto/520365/processador-amd-ryzen-5-8600g-4-3-ghz-5-0ghz-max-turbo-cache-22mb-6-nucleos-12-threads-am5-com-video-integrado-100-100001237box",
-        "verificadoEm": "2026-12-05",
-        "origem": "loja-navegador",
-        "disponibilidade": "disponivel",
-        "observacao": "Vendedor não confirmado"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": null,
-        "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": 1299.99,
-        "parcelado": null,
-        "url": "https://meupc.net/peca/mT794S/processador-amd-ryzen-5-8600g-100100001237box",
-        "verificadoEm": "2026-12-05",
-        "origem": "agregador-meupc",
-        "disponibilidade": "disponivel"
-      }
-    ],
+    "indice": 95.7,
+    "preco": {
+      "pix": 659.9,
+      "definidoEm": "2026-12-17"
+    },
     "imagens": [
       {
         "src": "/art/cpu.svg",
-        "alt": "Blueprint de processador: AMD Ryzen 5 8600G",
+        "alt": "Blueprint de processador: Intel Core i3-13100",
         "credito": "Ilustração original TechStore",
         "licenca": "Própria"
       }
     ],
     "fontesSpecs": [
-      "https://www.kabum.com.br/produto/520365/processador-amd-ryzen-5-8600g-4-3-ghz-5-0ghz-max-turbo-cache-22mb-6-nucleos-12-threads-am5-com-video-integrado-100-100001237box"
+      "https://www.intel.com/content/www/us/en/ark.html"
     ]
   },
   {
-    "id": "amd-ryzen-5-9600x",
-    "slug": "amd-ryzen-5-9600x",
+    "id": "intel-core-i3-14100f",
+    "slug": "intel-core-i3-14100f",
     "categoria": "processadores",
-    "marca": "AMD",
-    "modelo": "Ryzen 5 9600X",
-    "codigoFabricante": "100-100001405WOF",
+    "marca": "Intel",
+    "modelo": "Core i3-14100F",
     "specs": {
       "categoria": "processadores",
-      "socket": "AM5",
-      "nucleos": 6,
-      "threads": 12,
-      "boostGHz": 5.4,
-      "tdpW": null
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 4,
+      "nucleosEficiencia": 0,
+      "threads": 8,
+      "baseGHz": 3.5,
+      "boostGHz": 4.7,
+      "cacheMB": 12,
+      "tdpW": 58,
+      "graficoIntegrado": null
     },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": 1499.99,
-        "parcelado": {
-          "parcelas": 10,
-          "valorParcela": 176.46
-        },
-        "url": "https://www.kabum.com.br/produto/609956/processador-amd-ryzen-5-9600x-3-9-ghz-5-4-ghz-max-turbo-cache-38mb-6-nucleos-12-threads-am5-com-video-integrado-100-100001405wof",
-        "verificadoEm": "2026-12-05",
-        "origem": "loja-navegador",
-        "disponibilidade": "disponivel"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": null,
-        "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": null,
-        "parcelado": null,
-        "url": "https://meupc.net/peca/zY1gSF/cpu-amd-ryzen-5-9600x-100-100001405wof",
-        "verificadoEm": "2026-12-05",
-        "origem": "agregador-meupc",
-        "disponibilidade": "esgotado"
-      }
-    ],
+    "indice": 97.4,
+    "preco": {
+      "pix": 669.9,
+      "definidoEm": "2026-12-17"
+    },
     "imagens": [
       {
         "src": "/art/cpu.svg",
-        "alt": "Blueprint de processador: AMD Ryzen 5 9600X",
+        "alt": "Blueprint de processador: Intel Core i3-14100F",
         "credito": "Ilustração original TechStore",
         "licenca": "Própria"
       }
     ],
     "fontesSpecs": [
-      "https://www.kabum.com.br/produto/609956/processador-amd-ryzen-5-9600x-3-9-ghz-5-4-ghz-max-turbo-cache-38mb-6-nucleos-12-threads-am5-com-video-integrado-100-100001405wof"
+      "https://www.intel.com/content/www/us/en/ark.html"
     ]
   },
   {
-    "id": "amd-ryzen-7-7800x3d",
-    "slug": "amd-ryzen-7-7800x3d",
+    "id": "amd-ryzen-7-3700x",
+    "slug": "amd-ryzen-7-3700x",
     "categoria": "processadores",
     "marca": "AMD",
-    "modelo": "Ryzen 7 7800X3D",
-    "codigoFabricante": "100-100000910WOF",
+    "modelo": "Ryzen 7 3700X",
     "specs": {
       "categoria": "processadores",
-      "socket": "AM5",
+      "socket": "AM4",
+      "arquitetura": "Zen 2",
       "nucleos": 8,
+      "nucleosEficiencia": 0,
       "threads": 16,
-      "boostGHz": 5,
-      "tdpW": null
+      "baseGHz": 3.6,
+      "boostGHz": 4.4,
+      "cacheMB": 32,
+      "tdpW": 65,
+      "graficoIntegrado": null
     },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": 1999.99,
-        "parcelado": {
-          "parcelas": 10,
-          "valorParcela": 235.29
-        },
-        "url": "https://www.kabum.com.br/produto/426262/processador-amd-ryzen-7-7800x3d-4-2ghz-5-0ghz-max-turbo-cache-104mb-8-nucleos-16-threads-am5-com-video-integrado-100-100000910wof",
-        "verificadoEm": "2026-12-05",
-        "origem": "loja-navegador",
-        "disponibilidade": "disponivel"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": null,
-        "parcelado": null,
-        "url": "https://www.terabyteshop.com.br/produto/24769/processador-amd-ryzen-7-7800x3d-42ghz-50ghz-turbo-8-cores-16-threads-am5-sem-cooler-100-100000910wof?p=1360309",
-        "verificadoEm": "2026-12-05",
-        "origem": "loja-navegador",
-        "disponibilidade": "indisponivel",
-        "observacao": "Não reverificado: a loja não permite leitura automática"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": 1999.99,
-        "parcelado": null,
-        "url": "https://meupc.net/peca/xRu5B7/processador-amd-ryzen-7-7800x3d-100100000910wof",
-        "verificadoEm": "2026-12-05",
-        "origem": "agregador-meupc",
-        "disponibilidade": "disponivel"
-      }
-    ],
+    "indice": 98.5,
+    "preco": {
+      "pix": 679.9,
+      "definidoEm": "2026-12-17"
+    },
     "imagens": [
       {
         "src": "/art/cpu.svg",
-        "alt": "Blueprint de processador: AMD Ryzen 7 7800X3D",
+        "alt": "Blueprint de processador: AMD Ryzen 7 3700X",
         "credito": "Ilustração original TechStore",
         "licenca": "Própria"
       }
     ],
     "fontesSpecs": [
-      "https://www.kabum.com.br/produto/426262/processador-amd-ryzen-7-7800x3d-4-2ghz-5-0ghz-max-turbo-cache-104mb-8-nucleos-16-threads-am5-com-video-integrado-100-100000910wof"
+      "https://www.amd.com/en/products/specifications/processors.html"
     ]
   },
   {
-    "id": "amd-ryzen-7-9800x3d",
-    "slug": "amd-ryzen-7-9800x3d",
+    "id": "intel-core-i3-14100",
+    "slug": "intel-core-i3-14100",
     "categoria": "processadores",
-    "marca": "AMD",
-    "modelo": "Ryzen 7 9800X3D",
-    "codigoFabricante": "100-100001084WOF",
+    "marca": "Intel",
+    "modelo": "Core i3-14100",
     "specs": {
       "categoria": "processadores",
-      "socket": "AM5",
-      "nucleos": 8,
-      "threads": 16,
-      "boostGHz": 5.2,
-      "tdpW": null
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 4,
+      "nucleosEficiencia": 0,
+      "threads": 8,
+      "baseGHz": 3.5,
+      "boostGHz": 4.7,
+      "cacheMB": 12,
+      "tdpW": 60,
+      "graficoIntegrado": "Intel UHD Graphics 730"
     },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": 2289.99,
-        "parcelado": {
-          "parcelas": 10,
-          "valorParcela": 254.44
-        },
-        "url": "https://www.kabum.com.br/produto/662405/processador-amd-ryzen-7-9800x3d-4-7ghz-5-2ghz-max-turbo-cache-104mb-8-nucleos-16-threads-am5-com-video-integrado-100-100001084wof",
-        "verificadoEm": "2026-12-05",
-        "origem": "loja-navegador",
-        "disponibilidade": "disponivel"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": 2999.99,
-        "parcelado": {
-          "parcelas": 12,
-          "valorParcela": 294.12
-        },
-        "url": "https://www.terabyteshop.com.br/produto/32518/processador-amd-ryzen-7-9800x3d-47ghz-52ghz-turbo-8-cores-16-threads-am5-sem-cooler-100-1000001084wof",
-        "verificadoEm": "2026-12-05",
-        "origem": "loja-navegador",
-        "disponibilidade": "disponivel"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": 2289.99,
-        "parcelado": {
-          "parcelas": 12,
-          "valorParcela": 224.51
-        },
-        "url": "https://www.pichau.com.br/processador-amd-ryzen-7-9800x3d-8-core-16-threads-4-7ghz-5-2ghz-turbo-cache-104mb-am5-100-100001084wof",
-        "verificadoEm": "2026-12-05",
-        "origem": "agregador-meupc",
-        "disponibilidade": "disponivel"
-      }
-    ],
+    "indice": 99.4,
+    "preco": {
+      "pix": 689.9,
+      "definidoEm": "2026-12-17"
+    },
     "imagens": [
       {
         "src": "/art/cpu.svg",
-        "alt": "Blueprint de processador: AMD Ryzen 7 9800X3D",
+        "alt": "Blueprint de processador: Intel Core i3-14100",
         "credito": "Ilustração original TechStore",
         "licenca": "Própria"
       }
     ],
     "fontesSpecs": [
-      "https://www.kabum.com.br/produto/662405/processador-amd-ryzen-7-9800x3d-4-7ghz-5-2ghz-max-turbo-cache-104mb-8-nucleos-16-threads-am5-com-video-integrado-100-100001084wof"
+      "https://www.intel.com/content/www/us/en/ark.html"
     ]
   },
   {
-    "id": "amd-ryzen-9-9900x",
-    "slug": "amd-ryzen-9-9900x",
+    "id": "amd-ryzen-5-5600",
+    "slug": "amd-ryzen-5-5600",
     "categoria": "processadores",
     "marca": "AMD",
-    "modelo": "Ryzen 9 9900X",
-    "codigoFabricante": "100-100000662WOF",
+    "modelo": "Ryzen 5 5600",
     "specs": {
       "categoria": "processadores",
-      "socket": "AM5",
-      "nucleos": 12,
-      "threads": 24,
-      "boostGHz": 5.6,
-      "tdpW": null
+      "socket": "AM4",
+      "arquitetura": "Zen 3",
+      "nucleos": 6,
+      "nucleosEficiencia": 0,
+      "threads": 12,
+      "baseGHz": 3.5,
+      "boostGHz": 4.4,
+      "cacheMB": 32,
+      "tdpW": 65,
+      "graficoIntegrado": null
     },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": 2399.99,
-        "parcelado": {
-          "parcelas": 10,
-          "valorParcela": 282.35
-        },
-        "url": "https://www.kabum.com.br/produto/609952/processador-amd-ryzen-9-9900x-4-4-ghz-5-6-ghz-max-turbo-cache-76mb-12-nucleos-24-threads-am5-com-video-integrado-100-100000662wof",
-        "verificadoEm": "2026-12-05",
-        "origem": "loja-navegador",
-        "disponibilidade": "disponivel"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": null,
-        "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": 2199.99,
-        "parcelado": null,
-        "url": "https://meupc.net/peca/7xGy9N/cpu-amd-ryzen-9-9900x-100-100000662wof",
-        "verificadoEm": "2026-12-05",
-        "origem": "agregador-meupc",
-        "disponibilidade": "disponivel"
-      }
-    ],
+    "indice": 100,
+    "preco": {
+      "pix": 699.9,
+      "definidoEm": "2026-12-17"
+    },
     "imagens": [
       {
         "src": "/art/cpu.svg",
-        "alt": "Blueprint de processador: AMD Ryzen 9 9900X",
+        "alt": "Blueprint de processador: AMD Ryzen 5 5600",
         "credito": "Ilustração original TechStore",
         "licenca": "Própria"
       }
     ],
     "fontesSpecs": [
-      "https://www.kabum.com.br/produto/609952/processador-amd-ryzen-9-9900x-4-4-ghz-5-6-ghz-max-turbo-cache-76mb-12-nucleos-24-threads-am5-com-video-integrado-100-100000662wof"
+      "https://www.amd.com/en/products/specifications/processors.html"
     ]
   },
   {
-    "id": "amd-ryzen-9-9950x3d",
-    "slug": "amd-ryzen-9-9950x3d",
+    "id": "amd-ryzen-5-5600g",
+    "slug": "amd-ryzen-5-5600g",
     "categoria": "processadores",
     "marca": "AMD",
-    "modelo": "Ryzen 9 9950X3D",
-    "codigoFabricante": "100-100000719WOF",
+    "modelo": "Ryzen 5 5600G",
     "specs": {
       "categoria": "processadores",
-      "socket": "AM5",
-      "nucleos": 16,
-      "threads": 32,
-      "boostGHz": 5.7,
-      "tdpW": null
+      "socket": "AM4",
+      "arquitetura": "Zen 3",
+      "nucleos": 6,
+      "nucleosEficiencia": 0,
+      "threads": 12,
+      "baseGHz": 3.9,
+      "boostGHz": 4.4,
+      "cacheMB": 16,
+      "tdpW": 65,
+      "graficoIntegrado": "Radeon Vega 7"
     },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": 4499.99,
-        "parcelado": {
-          "parcelas": 10,
-          "valorParcela": 529.41
-        },
-        "url": "https://www.kabum.com.br/produto/708039/processador-amd-ryzen-9-9950x3d-4-4-ghz-5-7-ghz-max-turbo-cache-144mb-16-nucleos-32-threads-am5-com-video-integrado-100-100000719wof",
-        "verificadoEm": "2026-12-05",
-        "origem": "loja-navegador",
-        "disponibilidade": "disponivel"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": null,
-        "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": 4199.99,
-        "parcelado": null,
-        "url": "https://meupc.net/peca/clcVe7/cpu-amd-ryzen-9-9950x3d-100-100000719wof",
-        "verificadoEm": "2026-12-05",
-        "origem": "agregador-meupc",
-        "disponibilidade": "disponivel"
-      }
-    ],
+    "indice": 101.2,
+    "preco": {
+      "pix": 709.9,
+      "definidoEm": "2026-12-17"
+    },
     "imagens": [
       {
         "src": "/art/cpu.svg",
-        "alt": "Blueprint de processador: AMD Ryzen 9 9950X3D",
+        "alt": "Blueprint de processador: AMD Ryzen 5 5600G",
         "credito": "Ilustração original TechStore",
         "licenca": "Própria"
       }
     ],
     "fontesSpecs": [
-      "https://www.kabum.com.br/produto/708039/processador-amd-ryzen-9-9950x3d-4-4-ghz-5-7-ghz-max-turbo-cache-144mb-16-nucleos-32-threads-am5-com-video-integrado-100-100000719wof"
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-5-5600x",
+    "slug": "amd-ryzen-5-5600x",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 5 5600X",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM4",
+      "arquitetura": "Zen 3",
+      "nucleos": 6,
+      "nucleosEficiencia": 0,
+      "threads": 12,
+      "baseGHz": 3.7,
+      "boostGHz": 4.6,
+      "cacheMB": 32,
+      "tdpW": 65,
+      "graficoIntegrado": null
+    },
+    "indice": 104,
+    "preco": {
+      "pix": 739.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 5 5600X",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-5-5600gt",
+    "slug": "amd-ryzen-5-5600gt",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 5 5600GT",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM4",
+      "arquitetura": "Zen 3",
+      "nucleos": 6,
+      "nucleosEficiencia": 0,
+      "threads": 12,
+      "baseGHz": 3.6,
+      "boostGHz": 4.6,
+      "cacheMB": 16,
+      "tdpW": 65,
+      "graficoIntegrado": "Radeon Vega 7"
+    },
+    "indice": 105,
+    "preco": {
+      "pix": 749.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 5 5600GT",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-5-5600xt",
+    "slug": "amd-ryzen-5-5600xt",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 5 5600XT",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM4",
+      "arquitetura": "Zen 3",
+      "nucleos": 6,
+      "nucleosEficiencia": 0,
+      "threads": 12,
+      "baseGHz": 3.7,
+      "boostGHz": 4.7,
+      "cacheMB": 32,
+      "tdpW": 65,
+      "graficoIntegrado": null
+    },
+    "indice": 106,
+    "preco": {
+      "pix": 759.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 5 5600XT",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
     ]
   },
   {
@@ -488,47 +581,24 @@
     "categoria": "processadores",
     "marca": "Intel",
     "modelo": "Core i5-12400F",
-    "codigoFabricante": "BX8071512400F",
     "specs": {
       "categoria": "processadores",
       "socket": "LGA1700",
+      "arquitetura": "Alder Lake",
       "nucleos": 6,
+      "nucleosEficiencia": 0,
       "threads": 12,
+      "baseGHz": 2.5,
       "boostGHz": 4.4,
-      "tdpW": null
+      "cacheMB": 18,
+      "tdpW": 65,
+      "graficoIntegrado": null
     },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": 899.99,
-        "parcelado": {
-          "parcelas": 10,
-          "valorParcela": 105.88
-        },
-        "url": "https://www.kabum.com.br/produto/283718/processador-intel-core-i5-12400f-2-5ghz-4-4ghz-max-turbo-cache-18mb-6-nucleos-12-threads-lga-1700-sem-video-integrado-bx8071512400f",
-        "verificadoEm": "2026-12-05",
-        "origem": "loja-navegador",
-        "disponibilidade": "disponivel"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": null,
-        "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": null,
-        "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      }
-    ],
+    "indice": 106.1,
+    "preco": {
+      "pix": 769.9,
+      "definidoEm": "2026-12-17"
+    },
     "imagens": [
       {
         "src": "/art/cpu.svg",
@@ -538,7 +608,511 @@
       }
     ],
     "fontesSpecs": [
-      "https://www.kabum.com.br/produto/283718/processador-intel-core-i5-12400f-2-5ghz-4-4ghz-max-turbo-cache-18mb-6-nucleos-12-threads-lga-1700-sem-video-integrado-bx8071512400f"
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "intel-core-i5-12400",
+    "slug": "intel-core-i5-12400",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i5-12400",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Alder Lake",
+      "nucleos": 6,
+      "nucleosEficiencia": 0,
+      "threads": 12,
+      "baseGHz": 2.5,
+      "boostGHz": 4.4,
+      "cacheMB": 18,
+      "tdpW": 65,
+      "graficoIntegrado": "Intel UHD Graphics 730"
+    },
+    "indice": 108.1,
+    "preco": {
+      "pix": 789.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i5-12400",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-5-8500g",
+    "slug": "amd-ryzen-5-8500g",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 5 8500G",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 4",
+      "nucleos": 6,
+      "nucleosEficiencia": 4,
+      "threads": 12,
+      "baseGHz": 3.5,
+      "boostGHz": 5,
+      "cacheMB": 16,
+      "tdpW": 65,
+      "graficoIntegrado": "Radeon 740M"
+    },
+    "indice": 109.5,
+    "preco": {
+      "pix": 829.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 5 8500G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-5-8400f",
+    "slug": "amd-ryzen-5-8400f",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 5 8400F",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 4",
+      "nucleos": 6,
+      "nucleosEficiencia": 0,
+      "threads": 12,
+      "baseGHz": 4.2,
+      "boostGHz": 4.7,
+      "cacheMB": 16,
+      "tdpW": 65,
+      "graficoIntegrado": null
+    },
+    "indice": 111.4,
+    "preco": {
+      "pix": 839.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 5 8400F",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-7-5700",
+    "slug": "amd-ryzen-7-5700",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 7 5700",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM4",
+      "arquitetura": "Zen 3",
+      "nucleos": 8,
+      "nucleosEficiencia": 0,
+      "threads": 16,
+      "baseGHz": 3.7,
+      "boostGHz": 4.6,
+      "cacheMB": 16,
+      "tdpW": 65,
+      "graficoIntegrado": null
+    },
+    "indice": 112.5,
+    "preco": {
+      "pix": 849.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 7 5700",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-9-3900x",
+    "slug": "amd-ryzen-9-3900x",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 9 3900X",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM4",
+      "arquitetura": "Zen 2",
+      "nucleos": 12,
+      "nucleosEficiencia": 0,
+      "threads": 24,
+      "baseGHz": 3.8,
+      "boostGHz": 4.6,
+      "cacheMB": 64,
+      "tdpW": 105,
+      "graficoIntegrado": null
+    },
+    "indice": 117.1,
+    "preco": {
+      "pix": 909.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 9 3900X",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-7-5700x",
+    "slug": "amd-ryzen-7-5700x",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 7 5700X",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM4",
+      "arquitetura": "Zen 3",
+      "nucleos": 8,
+      "nucleosEficiencia": 0,
+      "threads": 16,
+      "baseGHz": 3.4,
+      "boostGHz": 4.6,
+      "cacheMB": 32,
+      "tdpW": 65,
+      "graficoIntegrado": null
+    },
+    "indice": 117.9,
+    "preco": {
+      "pix": 919.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 7 5700X",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-7-5700g",
+    "slug": "amd-ryzen-7-5700g",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 7 5700G",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM4",
+      "arquitetura": "Zen 3",
+      "nucleos": 8,
+      "nucleosEficiencia": 0,
+      "threads": 16,
+      "baseGHz": 3.8,
+      "boostGHz": 4.6,
+      "cacheMB": 16,
+      "tdpW": 65,
+      "graficoIntegrado": "Radeon Vega 8"
+    },
+    "indice": 118.5,
+    "preco": {
+      "pix": 929.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 7 5700G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-7-5800x",
+    "slug": "amd-ryzen-7-5800x",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 7 5800X",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM4",
+      "arquitetura": "Zen 3",
+      "nucleos": 8,
+      "nucleosEficiencia": 0,
+      "threads": 16,
+      "baseGHz": 3.8,
+      "boostGHz": 4.7,
+      "cacheMB": 32,
+      "tdpW": 105,
+      "graficoIntegrado": null
+    },
+    "indice": 120.1,
+    "preco": {
+      "pix": 949.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 7 5800X",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-7-5700x3d",
+    "slug": "amd-ryzen-7-5700x3d",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 7 5700X3D",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM4",
+      "arquitetura": "Zen 3",
+      "nucleos": 8,
+      "nucleosEficiencia": 0,
+      "threads": 16,
+      "baseGHz": 3,
+      "boostGHz": 4.1,
+      "cacheMB": 96,
+      "tdpW": 105,
+      "graficoIntegrado": null
+    },
+    "indice": 121.7,
+    "preco": {
+      "pix": 979.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 7 5700X3D",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-5-8600g",
+    "slug": "amd-ryzen-5-8600g",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 5 8600G",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 4",
+      "nucleos": 6,
+      "nucleosEficiencia": 0,
+      "threads": 12,
+      "baseGHz": 4.3,
+      "boostGHz": 5,
+      "cacheMB": 16,
+      "tdpW": 65,
+      "graficoIntegrado": "Radeon 760M"
+    },
+    "indice": 123.6,
+    "preco": {
+      "pix": 1039.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 5 8600G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-5-7500f",
+    "slug": "amd-ryzen-5-7500f",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 5 7500F",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 4",
+      "nucleos": 6,
+      "nucleosEficiencia": 0,
+      "threads": 12,
+      "baseGHz": 3.7,
+      "boostGHz": 5,
+      "cacheMB": 32,
+      "tdpW": 65,
+      "graficoIntegrado": null
+    },
+    "indice": 123.7,
+    "preco": {
+      "pix": 1049.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 5 7500F",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "intel-core-i5-13400f",
+    "slug": "intel-core-i5-13400f",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i5-13400F",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 10,
+      "nucleosEficiencia": 4,
+      "threads": 16,
+      "baseGHz": 2.5,
+      "boostGHz": 4.6,
+      "cacheMB": 20,
+      "tdpW": 65,
+      "graficoIntegrado": null
+    },
+    "indice": 127,
+    "preco": {
+      "pix": 1059.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i5-13400F",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-5-7600",
+    "slug": "amd-ryzen-5-7600",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 5 7600",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 4",
+      "nucleos": 6,
+      "nucleosEficiencia": 0,
+      "threads": 12,
+      "baseGHz": 3.8,
+      "boostGHz": 5.1,
+      "cacheMB": 32,
+      "tdpW": 65,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 127.9,
+    "preco": {
+      "pix": 1069.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 5 7600",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "intel-core-i5-13400",
+    "slug": "intel-core-i5-13400",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i5-13400",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 10,
+      "nucleosEficiencia": 4,
+      "threads": 16,
+      "baseGHz": 2.5,
+      "boostGHz": 4.6,
+      "cacheMB": 20,
+      "tdpW": 65,
+      "graficoIntegrado": "Intel UHD Graphics 730"
+    },
+    "indice": 129,
+    "preco": {
+      "pix": 1079.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i5-13400",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
     ]
   },
   {
@@ -547,50 +1121,24 @@
     "categoria": "processadores",
     "marca": "Intel",
     "modelo": "Core i5-14400F",
-    "codigoFabricante": "BX8071514400F",
     "specs": {
       "categoria": "processadores",
       "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
       "nucleos": 10,
+      "nucleosEficiencia": 4,
       "threads": 16,
+      "baseGHz": 2.5,
       "boostGHz": 4.7,
-      "tdpW": null
+      "cacheMB": 20,
+      "tdpW": 65,
+      "graficoIntegrado": null
     },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": 1299.99,
-        "parcelado": {
-          "parcelas": 10,
-          "valorParcela": 152.94
-        },
-        "url": "https://www.kabum.com.br/produto/904658/processador-intel-core-i5-14400f-2-5ghz-4-70-ghz-max-turbo-cache-20mb-10-nucleos-16-threads-lga-1700-sem-video-integrado-bx8071514400f",
-        "verificadoEm": "2026-12-05",
-        "origem": "loja-navegador",
-        "disponibilidade": "disponivel"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": 999.99,
-        "parcelado": {
-          "parcelas": 12,
-          "valorParcela": 98.04
-        },
-        "url": "https://www.terabyteshop.com.br/produto/27612/processador-intel-core-i5-14400f-35-ghz-47ghz-turbo-14-geracao-10-cores-16-threads-lga-1700-bx8071514400f",
-        "verificadoEm": "2026-10-11",
-        "origem": "loja-cache",
-        "disponibilidade": "disponivel"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": null,
-        "parcelado": null,
-        "url": "https://meupc.net/peca/Emvw64/processador-intel-core-i5-14400f-bx8071514400f",
-        "verificadoEm": "2026-12-05",
-        "origem": "agregador-meupc",
-        "disponibilidade": "esgotado"
-      }
-    ],
+    "indice": 129.4,
+    "preco": {
+      "pix": 1089.9,
+      "definidoEm": "2026-12-17"
+    },
     "imagens": [
       {
         "src": "/art/cpu.svg",
@@ -600,66 +1148,7 @@
       }
     ],
     "fontesSpecs": [
-      "https://www.kabum.com.br/produto/904658/processador-intel-core-i5-14400f-2-5ghz-4-70-ghz-max-turbo-cache-20mb-10-nucleos-16-threads-lga-1700-sem-video-integrado-bx8071514400f"
-    ]
-  },
-  {
-    "id": "intel-core-i5-14600kf",
-    "slug": "intel-core-i5-14600kf",
-    "categoria": "processadores",
-    "marca": "Intel",
-    "modelo": "Core i5-14600KF",
-    "codigoFabricante": "BX8071514600KF",
-    "specs": {
-      "categoria": "processadores",
-      "socket": "LGA1700",
-      "nucleos": 14,
-      "threads": 20,
-      "boostGHz": 5.3,
-      "tdpW": null
-    },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": 1199.99,
-        "parcelado": {
-          "parcelas": 10,
-          "valorParcela": 141.17
-        },
-        "url": "https://www.kabum.com.br/produto/497579/processador-intel-core-i5-14600kf-3-5ghz-5-3-ghz-max-turbo-cache-24mb-14-nucleos-20-threads-lga-1700-sem-video-integrado-bx8071514600kf",
-        "verificadoEm": "2026-12-05",
-        "origem": "loja-navegador",
-        "disponibilidade": "disponivel"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": null,
-        "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": null,
-        "parcelado": null,
-        "url": "https://meupc.net/peca/hFV94D/processador-intel-core-i5-14600kf-bx8071514600kf",
-        "verificadoEm": "2026-12-05",
-        "origem": "agregador-meupc",
-        "disponibilidade": "esgotado"
-      }
-    ],
-    "imagens": [
-      {
-        "src": "/art/cpu.svg",
-        "alt": "Blueprint de processador: Intel Core i5-14600KF",
-        "credito": "Ilustração original TechStore",
-        "licenca": "Própria"
-      }
-    ],
-    "fontesSpecs": [
-      "https://www.kabum.com.br/produto/497579/processador-intel-core-i5-14600kf-3-5ghz-5-3-ghz-max-turbo-cache-24mb-14-nucleos-20-threads-lga-1700-sem-video-integrado-bx8071514600kf"
+      "https://www.intel.com/content/www/us/en/ark.html"
     ]
   },
   {
@@ -668,47 +1157,24 @@
     "categoria": "processadores",
     "marca": "Intel",
     "modelo": "Core Ultra 5 225F",
-    "codigoFabricante": "BX80768225F",
     "specs": {
       "categoria": "processadores",
       "socket": "LGA1851",
+      "arquitetura": "Arrow Lake",
       "nucleos": 10,
+      "nucleosEficiencia": 4,
       "threads": 10,
+      "baseGHz": 3.3,
       "boostGHz": 4.9,
-      "tdpW": null
+      "cacheMB": 20,
+      "tdpW": 65,
+      "graficoIntegrado": null
     },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": 699.99,
-        "parcelado": {
-          "parcelas": 10,
-          "valorParcela": 82.35
-        },
-        "url": "https://www.kabum.com.br/produto/697000/processador-intel-core-ultra-5-225f-3-3ghz-4-9ghz-turbo-cache-20mb-10-nucleos-10-threads-lga-1851-sem-video-integrado-bx80768225f",
-        "verificadoEm": "2026-12-05",
-        "origem": "loja-navegador",
-        "disponibilidade": "disponivel"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": null,
-        "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": 499.99,
-        "parcelado": null,
-        "url": "https://meupc.net/peca/7TdJJu/cpu-intel-core-ultra-5-225f-bx80768225f",
-        "verificadoEm": "2026-12-05",
-        "origem": "agregador-meupc",
-        "disponibilidade": "disponivel"
-      }
-    ],
+    "indice": 130.8,
+    "preco": {
+      "pix": 1099.9,
+      "definidoEm": "2026-12-17"
+    },
     "imagens": [
       {
         "src": "/art/cpu.svg",
@@ -718,7 +1184,691 @@
       }
     ],
     "fontesSpecs": [
-      "https://www.kabum.com.br/produto/697000/processador-intel-core-ultra-5-225f-3-3ghz-4-9ghz-turbo-cache-20mb-10-nucleos-10-threads-lga-1851-sem-video-integrado-bx80768225f"
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "intel-core-i5-12600kf",
+    "slug": "intel-core-i5-12600kf",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i5-12600KF",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Alder Lake",
+      "nucleos": 10,
+      "nucleosEficiencia": 4,
+      "threads": 16,
+      "baseGHz": 3.7,
+      "boostGHz": 4.9,
+      "cacheMB": 20,
+      "tdpW": 125,
+      "graficoIntegrado": null
+    },
+    "indice": 131,
+    "preco": {
+      "pix": 1109.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i5-12600KF",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "intel-core-i5-14400",
+    "slug": "intel-core-i5-14400",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i5-14400",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 10,
+      "nucleosEficiencia": 4,
+      "threads": 16,
+      "baseGHz": 2.5,
+      "boostGHz": 4.7,
+      "cacheMB": 20,
+      "tdpW": 65,
+      "graficoIntegrado": "Intel UHD Graphics 730"
+    },
+    "indice": 131.4,
+    "preco": {
+      "pix": 1119.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i5-14400",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-7-5800x3d",
+    "slug": "amd-ryzen-7-5800x3d",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 7 5800X3D",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM4",
+      "arquitetura": "Zen 3",
+      "nucleos": 8,
+      "nucleosEficiencia": 0,
+      "threads": 16,
+      "baseGHz": 3.4,
+      "boostGHz": 4.5,
+      "cacheMB": 96,
+      "tdpW": 105,
+      "graficoIntegrado": null
+    },
+    "indice": 132.1,
+    "preco": {
+      "pix": 1129.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 7 5800X3D",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-5-7600x",
+    "slug": "amd-ryzen-5-7600x",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 5 7600X",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 4",
+      "nucleos": 6,
+      "nucleosEficiencia": 0,
+      "threads": 12,
+      "baseGHz": 4.7,
+      "boostGHz": 5.3,
+      "cacheMB": 32,
+      "tdpW": 105,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 132.3,
+    "preco": {
+      "pix": 1139.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 5 7600X",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "intel-core-ultra-5-225",
+    "slug": "intel-core-ultra-5-225",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core Ultra 5 225",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1851",
+      "arquitetura": "Arrow Lake",
+      "nucleos": 10,
+      "nucleosEficiencia": 4,
+      "threads": 10,
+      "baseGHz": 3.3,
+      "boostGHz": 4.9,
+      "cacheMB": 20,
+      "tdpW": 65,
+      "graficoIntegrado": "Intel Graphics"
+    },
+    "indice": 132.8,
+    "preco": {
+      "pix": 1149.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core Ultra 5 225",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "intel-core-i5-12600k",
+    "slug": "intel-core-i5-12600k",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i5-12600K",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Alder Lake",
+      "nucleos": 10,
+      "nucleosEficiencia": 4,
+      "threads": 16,
+      "baseGHz": 3.7,
+      "boostGHz": 4.9,
+      "cacheMB": 20,
+      "tdpW": 125,
+      "graficoIntegrado": "Intel UHD Graphics 770"
+    },
+    "indice": 133,
+    "preco": {
+      "pix": 1159.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i5-12600K",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-7-8700f",
+    "slug": "amd-ryzen-7-8700f",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 7 8700F",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 4",
+      "nucleos": 8,
+      "nucleosEficiencia": 0,
+      "threads": 16,
+      "baseGHz": 4.1,
+      "boostGHz": 5,
+      "cacheMB": 16,
+      "tdpW": 65,
+      "graficoIntegrado": null
+    },
+    "indice": 133.4,
+    "preco": {
+      "pix": 1219.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 7 8700F",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-5-9600",
+    "slug": "amd-ryzen-5-9600",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 5 9600",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 5",
+      "nucleos": 6,
+      "nucleosEficiencia": 0,
+      "threads": 12,
+      "baseGHz": 3.8,
+      "boostGHz": 5.2,
+      "cacheMB": 32,
+      "tdpW": 65,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 136.2,
+    "preco": {
+      "pix": 1269.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 5 9600",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-9-5900x",
+    "slug": "amd-ryzen-9-5900x",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 9 5900X",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM4",
+      "arquitetura": "Zen 3",
+      "nucleos": 12,
+      "nucleosEficiencia": 0,
+      "threads": 24,
+      "baseGHz": 3.7,
+      "boostGHz": 4.8,
+      "cacheMB": 64,
+      "tdpW": 105,
+      "graficoIntegrado": null
+    },
+    "indice": 139.4,
+    "preco": {
+      "pix": 1279.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 9 5900X",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "intel-core-i7-12700f",
+    "slug": "intel-core-i7-12700f",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i7-12700F",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Alder Lake",
+      "nucleos": 12,
+      "nucleosEficiencia": 4,
+      "threads": 20,
+      "baseGHz": 2.1,
+      "boostGHz": 4.9,
+      "cacheMB": 25,
+      "tdpW": 65,
+      "graficoIntegrado": null
+    },
+    "indice": 140.4,
+    "preco": {
+      "pix": 1299.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i7-12700F",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-5-9600x",
+    "slug": "amd-ryzen-5-9600x",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 5 9600X",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 5",
+      "nucleos": 6,
+      "nucleosEficiencia": 0,
+      "threads": 12,
+      "baseGHz": 3.9,
+      "boostGHz": 5.4,
+      "cacheMB": 32,
+      "tdpW": 65,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 140.7,
+    "preco": {
+      "pix": 1339.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 5 9600X",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-7-8700g",
+    "slug": "amd-ryzen-7-8700g",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 7 8700G",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 4",
+      "nucleos": 8,
+      "nucleosEficiencia": 0,
+      "threads": 16,
+      "baseGHz": 4.2,
+      "boostGHz": 5.1,
+      "cacheMB": 16,
+      "tdpW": 65,
+      "graficoIntegrado": "Radeon 780M"
+    },
+    "indice": 141.7,
+    "preco": {
+      "pix": 1349.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 7 8700G",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "intel-core-i7-12700kf",
+    "slug": "intel-core-i7-12700kf",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i7-12700KF",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Alder Lake",
+      "nucleos": 12,
+      "nucleosEficiencia": 4,
+      "threads": 20,
+      "baseGHz": 3.6,
+      "boostGHz": 5,
+      "cacheMB": 25,
+      "tdpW": 125,
+      "graficoIntegrado": null
+    },
+    "indice": 142.9,
+    "preco": {
+      "pix": 1359.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i7-12700KF",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "intel-core-i7-12700k",
+    "slug": "intel-core-i7-12700k",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i7-12700K",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Alder Lake",
+      "nucleos": 12,
+      "nucleosEficiencia": 4,
+      "threads": 20,
+      "baseGHz": 3.6,
+      "boostGHz": 5,
+      "cacheMB": 25,
+      "tdpW": 125,
+      "graficoIntegrado": "Intel UHD Graphics 770"
+    },
+    "indice": 144.9,
+    "preco": {
+      "pix": 1399.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i7-12700K",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "intel-core-i5-13600kf",
+    "slug": "intel-core-i5-13600kf",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i5-13600KF",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 14,
+      "nucleosEficiencia": 8,
+      "threads": 20,
+      "baseGHz": 3.5,
+      "boostGHz": 5.1,
+      "cacheMB": 24,
+      "tdpW": 125,
+      "graficoIntegrado": null
+    },
+    "indice": 147.7,
+    "preco": {
+      "pix": 1459.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i5-13600KF",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-7-7700",
+    "slug": "amd-ryzen-7-7700",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 7 7700",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 4",
+      "nucleos": 8,
+      "nucleosEficiencia": 0,
+      "threads": 16,
+      "baseGHz": 3.8,
+      "boostGHz": 5.3,
+      "cacheMB": 32,
+      "tdpW": 65,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 149.3,
+    "preco": {
+      "pix": 1489.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 7 7700",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "intel-core-i5-13600k",
+    "slug": "intel-core-i5-13600k",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i5-13600K",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 14,
+      "nucleosEficiencia": 8,
+      "threads": 20,
+      "baseGHz": 3.5,
+      "boostGHz": 5.1,
+      "cacheMB": 24,
+      "tdpW": 125,
+      "graficoIntegrado": "Intel UHD Graphics 770"
+    },
+    "indice": 149.7,
+    "preco": {
+      "pix": 1499.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i5-13600K",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "intel-core-ultra-5-245kf",
+    "slug": "intel-core-ultra-5-245kf",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core Ultra 5 245KF",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1851",
+      "arquitetura": "Arrow Lake",
+      "nucleos": 14,
+      "nucleosEficiencia": 8,
+      "threads": 14,
+      "baseGHz": 4.2,
+      "boostGHz": 5.2,
+      "cacheMB": 24,
+      "tdpW": 125,
+      "graficoIntegrado": null
+    },
+    "indice": 150.4,
+    "preco": {
+      "pix": 1549.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core Ultra 5 245KF",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-7-7700x",
+    "slug": "amd-ryzen-7-7700x",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 7 7700X",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 4",
+      "nucleos": 8,
+      "nucleosEficiencia": 0,
+      "threads": 16,
+      "baseGHz": 4.5,
+      "boostGHz": 5.4,
+      "cacheMB": 32,
+      "tdpW": 105,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 151.7,
+    "preco": {
+      "pix": 1559.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 7 7700X",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
     ]
   },
   {
@@ -727,47 +1877,24 @@
     "categoria": "processadores",
     "marca": "Intel",
     "modelo": "Core Ultra 5 245K",
-    "codigoFabricante": "BX80768245K",
     "specs": {
       "categoria": "processadores",
       "socket": "LGA1851",
+      "arquitetura": "Arrow Lake",
       "nucleos": 14,
+      "nucleosEficiencia": 8,
       "threads": 14,
+      "baseGHz": 4.2,
       "boostGHz": 5.2,
-      "tdpW": null
+      "cacheMB": 24,
+      "tdpW": 125,
+      "graficoIntegrado": "Intel Graphics"
     },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": 799.99,
-        "parcelado": {
-          "parcelas": 10,
-          "valorParcela": 94.11
-        },
-        "url": "https://www.kabum.com.br/produto/645180/processador-intel-core-ultra-5-245k-4-2ghz-5-2ghz-turbo-cache-24mb-14-nucleos-14-threads-lga-1851-com-video-integrado-bx80768245k",
-        "verificadoEm": "2026-12-05",
-        "origem": "loja-navegador",
-        "disponibilidade": "disponivel"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": null,
-        "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": 999.99,
-        "parcelado": null,
-        "url": "https://meupc.net/peca/w6Uqdw/cpu-intel-core-ultra-5-245k-bx80768245k",
-        "verificadoEm": "2026-12-05",
-        "origem": "agregador-meupc",
-        "disponibilidade": "disponivel"
-      }
-    ],
+    "indice": 152.4,
+    "preco": {
+      "pix": 1569.9,
+      "definidoEm": "2026-12-17"
+    },
     "imagens": [
       {
         "src": "/art/cpu.svg",
@@ -777,7 +1904,655 @@
       }
     ],
     "fontesSpecs": [
-      "https://www.kabum.com.br/produto/645180/processador-intel-core-ultra-5-245k-4-2ghz-5-2ghz-turbo-cache-24mb-14-nucleos-14-threads-lga-1851-com-video-integrado-bx80768245k"
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "intel-core-i5-14600kf",
+    "slug": "intel-core-i5-14600kf",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i5-14600KF",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 14,
+      "nucleosEficiencia": 8,
+      "threads": 20,
+      "baseGHz": 3.5,
+      "boostGHz": 5.3,
+      "cacheMB": 24,
+      "tdpW": 125,
+      "graficoIntegrado": null
+    },
+    "indice": 152.7,
+    "preco": {
+      "pix": 1579.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i5-14600KF",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "intel-core-i5-14600k",
+    "slug": "intel-core-i5-14600k",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i5-14600K",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 14,
+      "nucleosEficiencia": 8,
+      "threads": 20,
+      "baseGHz": 3.5,
+      "boostGHz": 5.3,
+      "cacheMB": 24,
+      "tdpW": 125,
+      "graficoIntegrado": "Intel UHD Graphics 770"
+    },
+    "indice": 154.7,
+    "preco": {
+      "pix": 1619.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i5-14600K",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-9-5900xt",
+    "slug": "amd-ryzen-9-5900xt",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 9 5900XT",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM4",
+      "arquitetura": "Zen 3",
+      "nucleos": 16,
+      "nucleosEficiencia": 0,
+      "threads": 32,
+      "baseGHz": 3.3,
+      "boostGHz": 4.8,
+      "cacheMB": 64,
+      "tdpW": 105,
+      "graficoIntegrado": null
+    },
+    "indice": 154.8,
+    "preco": {
+      "pix": 1629.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 9 5900XT",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "intel-core-i9-12900kf",
+    "slug": "intel-core-i9-12900kf",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i9-12900KF",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Alder Lake",
+      "nucleos": 16,
+      "nucleosEficiencia": 8,
+      "threads": 24,
+      "baseGHz": 3.2,
+      "boostGHz": 5.2,
+      "cacheMB": 30,
+      "tdpW": 125,
+      "graficoIntegrado": null
+    },
+    "indice": 156,
+    "preco": {
+      "pix": 1659.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i9-12900KF",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-9-5950x",
+    "slug": "amd-ryzen-9-5950x",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 9 5950X",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM4",
+      "arquitetura": "Zen 3",
+      "nucleos": 16,
+      "nucleosEficiencia": 0,
+      "threads": 32,
+      "baseGHz": 3.4,
+      "boostGHz": 4.9,
+      "cacheMB": 64,
+      "tdpW": 105,
+      "graficoIntegrado": null
+    },
+    "indice": 157.5,
+    "preco": {
+      "pix": 1699.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 9 5950X",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "intel-core-i9-12900k",
+    "slug": "intel-core-i9-12900k",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i9-12900K",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Alder Lake",
+      "nucleos": 16,
+      "nucleosEficiencia": 8,
+      "threads": 24,
+      "baseGHz": 3.2,
+      "boostGHz": 5.2,
+      "cacheMB": 30,
+      "tdpW": 125,
+      "graficoIntegrado": "Intel UHD Graphics 770"
+    },
+    "indice": 158,
+    "preco": {
+      "pix": 1709.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i9-12900K",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "intel-core-i7-13700f",
+    "slug": "intel-core-i7-13700f",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i7-13700F",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 16,
+      "nucleosEficiencia": 8,
+      "threads": 24,
+      "baseGHz": 2.1,
+      "boostGHz": 5.2,
+      "cacheMB": 30,
+      "tdpW": 65,
+      "graficoIntegrado": null
+    },
+    "indice": 159.7,
+    "preco": {
+      "pix": 1759.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i7-13700F",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-7-9700x",
+    "slug": "amd-ryzen-7-9700x",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 7 9700X",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 5",
+      "nucleos": 8,
+      "nucleosEficiencia": 0,
+      "threads": 16,
+      "baseGHz": 3.8,
+      "boostGHz": 5.5,
+      "cacheMB": 32,
+      "tdpW": 65,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 161.3,
+    "preco": {
+      "pix": 1869.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 7 9700X",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-7-7800x3d",
+    "slug": "amd-ryzen-7-7800x3d",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 7 7800X3D",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 4",
+      "nucleos": 8,
+      "nucleosEficiencia": 0,
+      "threads": 16,
+      "baseGHz": 4.2,
+      "boostGHz": 5,
+      "cacheMB": 96,
+      "tdpW": 120,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 162.5,
+    "preco": {
+      "pix": 1889.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 7 7800X3D",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "intel-core-i7-13700kf",
+    "slug": "intel-core-i7-13700kf",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i7-13700KF",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 16,
+      "nucleosEficiencia": 8,
+      "threads": 24,
+      "baseGHz": 3.4,
+      "boostGHz": 5.4,
+      "cacheMB": 30,
+      "tdpW": 125,
+      "graficoIntegrado": null
+    },
+    "indice": 165,
+    "preco": {
+      "pix": 1899.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i7-13700KF",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "intel-core-i7-13700k",
+    "slug": "intel-core-i7-13700k",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i7-13700K",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 16,
+      "nucleosEficiencia": 8,
+      "threads": 24,
+      "baseGHz": 3.4,
+      "boostGHz": 5.4,
+      "cacheMB": 30,
+      "tdpW": 125,
+      "graficoIntegrado": "Intel UHD Graphics 770"
+    },
+    "indice": 167,
+    "preco": {
+      "pix": 1959.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i7-13700K",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-9-7900",
+    "slug": "amd-ryzen-9-7900",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 9 7900",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 4",
+      "nucleos": 12,
+      "nucleosEficiencia": 0,
+      "threads": 24,
+      "baseGHz": 3.7,
+      "boostGHz": 5.4,
+      "cacheMB": 64,
+      "tdpW": 65,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 171.8,
+    "preco": {
+      "pix": 2139.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 9 7900",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "intel-core-ultra-7-265f",
+    "slug": "intel-core-ultra-7-265f",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core Ultra 7 265F",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1851",
+      "arquitetura": "Arrow Lake",
+      "nucleos": 20,
+      "nucleosEficiencia": 12,
+      "threads": 20,
+      "baseGHz": 2.4,
+      "boostGHz": 5.3,
+      "cacheMB": 30,
+      "tdpW": 65,
+      "graficoIntegrado": null
+    },
+    "indice": 172.2,
+    "preco": {
+      "pix": 2149.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core Ultra 7 265F",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "intel-core-i7-14700f",
+    "slug": "intel-core-i7-14700f",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i7-14700F",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 20,
+      "nucleosEficiencia": 12,
+      "threads": 28,
+      "baseGHz": 2.1,
+      "boostGHz": 5.4,
+      "cacheMB": 33,
+      "tdpW": 65,
+      "graficoIntegrado": null
+    },
+    "indice": 173.1,
+    "preco": {
+      "pix": 2159.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i7-14700F",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-7-9800x3d",
+    "slug": "amd-ryzen-7-9800x3d",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 7 9800X3D",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 5",
+      "nucleos": 8,
+      "nucleosEficiencia": 0,
+      "threads": 16,
+      "baseGHz": 4.7,
+      "boostGHz": 5.2,
+      "cacheMB": 96,
+      "tdpW": 120,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 176.1,
+    "preco": {
+      "pix": 2319.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 7 9800X3D",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-9-7900x",
+    "slug": "amd-ryzen-9-7900x",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 9 7900X",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 4",
+      "nucleos": 12,
+      "nucleosEficiencia": 0,
+      "threads": 24,
+      "baseGHz": 4.7,
+      "boostGHz": 5.6,
+      "cacheMB": 64,
+      "tdpW": 170,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 177.2,
+    "preco": {
+      "pix": 2329.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 9 7900X",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "intel-core-ultra-7-265kf",
+    "slug": "intel-core-ultra-7-265kf",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core Ultra 7 265KF",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1851",
+      "arquitetura": "Arrow Lake",
+      "nucleos": 20,
+      "nucleosEficiencia": 12,
+      "threads": 20,
+      "baseGHz": 3.9,
+      "boostGHz": 5.5,
+      "cacheMB": 30,
+      "tdpW": 125,
+      "graficoIntegrado": null
+    },
+    "indice": 177.6,
+    "preco": {
+      "pix": 2339.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core Ultra 7 265KF",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "intel-core-i7-14700kf",
+    "slug": "intel-core-i7-14700kf",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i7-14700KF",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 20,
+      "nucleosEficiencia": 12,
+      "threads": 28,
+      "baseGHz": 3.4,
+      "boostGHz": 5.6,
+      "cacheMB": 33,
+      "tdpW": 125,
+      "graficoIntegrado": null
+    },
+    "indice": 178.5,
+    "preco": {
+      "pix": 2349.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i7-14700KF",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
     ]
   },
   {
@@ -786,47 +2561,24 @@
     "categoria": "processadores",
     "marca": "Intel",
     "modelo": "Core Ultra 7 265K",
-    "codigoFabricante": "BX80768265K",
     "specs": {
       "categoria": "processadores",
       "socket": "LGA1851",
+      "arquitetura": "Arrow Lake",
       "nucleos": 20,
+      "nucleosEficiencia": 12,
       "threads": 20,
+      "baseGHz": 3.9,
       "boostGHz": 5.5,
-      "tdpW": null
+      "cacheMB": 30,
+      "tdpW": 125,
+      "graficoIntegrado": "Intel Graphics"
     },
-    "precos": [
-      {
-        "loja": "KaBuM",
-        "precoPix": 1999.99,
-        "parcelado": {
-          "parcelas": 10,
-          "valorParcela": 235.29
-        },
-        "url": "https://www.kabum.com.br/produto/645178/processador-intel-core-ultra-7-265k-3-9ghz-5-5ghz-turbo-cache-30mb-20-nucleos-20-threads-lga-1851-com-video-integrado-bx80768265k",
-        "verificadoEm": "2026-12-05",
-        "origem": "loja-navegador",
-        "disponibilidade": "disponivel"
-      },
-      {
-        "loja": "Terabyte",
-        "precoPix": null,
-        "parcelado": null,
-        "url": null,
-        "verificadoEm": null,
-        "origem": null,
-        "disponibilidade": "nao-encontrado"
-      },
-      {
-        "loja": "Pichau",
-        "precoPix": 1999.99,
-        "parcelado": null,
-        "url": "https://meupc.net/peca/exIeit/cpu-intel-core-ultra-7-265k-bx80768265k",
-        "verificadoEm": "2026-12-05",
-        "origem": "agregador-meupc",
-        "disponibilidade": "disponivel"
-      }
-    ],
+    "indice": 179.6,
+    "preco": {
+      "pix": 2409.9,
+      "definidoEm": "2026-12-17"
+    },
     "imagens": [
       {
         "src": "/art/cpu.svg",
@@ -836,7 +2588,511 @@
       }
     ],
     "fontesSpecs": [
-      "https://www.kabum.com.br/produto/645178/processador-intel-core-ultra-7-265k-3-9ghz-5-5ghz-turbo-cache-30mb-20-nucleos-20-threads-lga-1851-com-video-integrado-bx80768265k"
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "intel-core-i7-14700k",
+    "slug": "intel-core-i7-14700k",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i7-14700K",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 20,
+      "nucleosEficiencia": 12,
+      "threads": 28,
+      "baseGHz": 3.4,
+      "boostGHz": 5.6,
+      "cacheMB": 33,
+      "tdpW": 125,
+      "graficoIntegrado": "Intel UHD Graphics 770"
+    },
+    "indice": 180.5,
+    "preco": {
+      "pix": 2419.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i7-14700K",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-9-9900x",
+    "slug": "amd-ryzen-9-9900x",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 9 9900X",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 5",
+      "nucleos": 12,
+      "nucleosEficiencia": 0,
+      "threads": 24,
+      "baseGHz": 4.4,
+      "boostGHz": 5.6,
+      "cacheMB": 64,
+      "tdpW": 120,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 185.2,
+    "preco": {
+      "pix": 2699.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 9 9900X",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-7-9850x3d",
+    "slug": "amd-ryzen-7-9850x3d",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 7 9850X3D",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 5",
+      "nucleos": 8,
+      "nucleosEficiencia": 0,
+      "threads": 16,
+      "baseGHz": 4.7,
+      "boostGHz": 5.6,
+      "cacheMB": 96,
+      "tdpW": 120,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 188.1,
+    "preco": {
+      "pix": 2829.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 7 9850X3D",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "intel-core-i9-13900kf",
+    "slug": "intel-core-i9-13900kf",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i9-13900KF",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 24,
+      "nucleosEficiencia": 16,
+      "threads": 32,
+      "baseGHz": 3,
+      "boostGHz": 5.8,
+      "cacheMB": 36,
+      "tdpW": 125,
+      "graficoIntegrado": null
+    },
+    "indice": 192.2,
+    "preco": {
+      "pix": 2899.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i9-13900KF",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "intel-core-i9-13900k",
+    "slug": "intel-core-i9-13900k",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i9-13900K",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 24,
+      "nucleosEficiencia": 16,
+      "threads": 32,
+      "baseGHz": 3,
+      "boostGHz": 5.8,
+      "cacheMB": 36,
+      "tdpW": 125,
+      "graficoIntegrado": "Intel UHD Graphics 770"
+    },
+    "indice": 194.2,
+    "preco": {
+      "pix": 2989.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i9-13900K",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "intel-core-ultra-9-285k",
+    "slug": "intel-core-ultra-9-285k",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core Ultra 9 285K",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1851",
+      "arquitetura": "Arrow Lake",
+      "nucleos": 24,
+      "nucleosEficiencia": 16,
+      "threads": 24,
+      "baseGHz": 3.7,
+      "boostGHz": 5.7,
+      "cacheMB": 36,
+      "tdpW": 125,
+      "graficoIntegrado": "Intel Graphics"
+    },
+    "indice": 196.4,
+    "preco": {
+      "pix": 3149.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core Ultra 9 285K",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "intel-core-i9-14900kf",
+    "slug": "intel-core-i9-14900kf",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i9-14900KF",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 24,
+      "nucleosEficiencia": 16,
+      "threads": 32,
+      "baseGHz": 3.2,
+      "boostGHz": 6,
+      "cacheMB": 36,
+      "tdpW": 125,
+      "graficoIntegrado": null
+    },
+    "indice": 197.8,
+    "preco": {
+      "pix": 3159.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i9-14900KF",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-9-7950x",
+    "slug": "amd-ryzen-9-7950x",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 9 7950X",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 4",
+      "nucleos": 16,
+      "nucleosEficiencia": 0,
+      "threads": 32,
+      "baseGHz": 4.5,
+      "boostGHz": 5.7,
+      "cacheMB": 64,
+      "tdpW": 170,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 198.7,
+    "preco": {
+      "pix": 3249.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 9 7950X",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "intel-core-i9-14900k",
+    "slug": "intel-core-i9-14900k",
+    "categoria": "processadores",
+    "marca": "Intel",
+    "modelo": "Core i9-14900K",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "LGA1700",
+      "arquitetura": "Raptor Lake",
+      "nucleos": 24,
+      "nucleosEficiencia": 16,
+      "threads": 32,
+      "baseGHz": 3.2,
+      "boostGHz": 6,
+      "cacheMB": 36,
+      "tdpW": 125,
+      "graficoIntegrado": "Intel UHD Graphics 770"
+    },
+    "indice": 199.8,
+    "preco": {
+      "pix": 3259.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: Intel Core i9-14900K",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.intel.com/content/www/us/en/ark.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-9-7900x3d",
+    "slug": "amd-ryzen-9-7900x3d",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 9 7900X3D",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 4",
+      "nucleos": 12,
+      "nucleosEficiencia": 0,
+      "threads": 24,
+      "baseGHz": 4.4,
+      "boostGHz": 5.6,
+      "cacheMB": 128,
+      "tdpW": 120,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 200.2,
+    "preco": {
+      "pix": 3409.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 9 7900X3D",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-9-9900x3d",
+    "slug": "amd-ryzen-9-9900x3d",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 9 9900X3D",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 5",
+      "nucleos": 12,
+      "nucleosEficiencia": 0,
+      "threads": 24,
+      "baseGHz": 4.4,
+      "boostGHz": 5.5,
+      "cacheMB": 128,
+      "tdpW": 120,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 206.2,
+    "preco": {
+      "pix": 3739.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 9 9900X3D",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-9-9950x",
+    "slug": "amd-ryzen-9-9950x",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 9 9950X",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 5",
+      "nucleos": 16,
+      "nucleosEficiencia": 0,
+      "threads": 32,
+      "baseGHz": 4.3,
+      "boostGHz": 5.7,
+      "cacheMB": 64,
+      "tdpW": 170,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 207.5,
+    "preco": {
+      "pix": 3809.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 9 9950X",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-9-7950x3d",
+    "slug": "amd-ryzen-9-7950x3d",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 9 7950X3D",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 4",
+      "nucleos": 16,
+      "nucleosEficiencia": 0,
+      "threads": 32,
+      "baseGHz": 4.2,
+      "boostGHz": 5.7,
+      "cacheMB": 128,
+      "tdpW": 120,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 222.1,
+    "preco": {
+      "pix": 4769.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 9 7950X3D",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
+    ]
+  },
+  {
+    "id": "amd-ryzen-9-9950x3d",
+    "slug": "amd-ryzen-9-9950x3d",
+    "categoria": "processadores",
+    "marca": "AMD",
+    "modelo": "Ryzen 9 9950X3D",
+    "specs": {
+      "categoria": "processadores",
+      "socket": "AM5",
+      "arquitetura": "Zen 5",
+      "nucleos": 16,
+      "nucleosEficiencia": 0,
+      "threads": 32,
+      "baseGHz": 4.3,
+      "boostGHz": 5.7,
+      "cacheMB": 128,
+      "tdpW": 170,
+      "graficoIntegrado": "Radeon Graphics"
+    },
+    "indice": 232.2,
+    "preco": {
+      "pix": 5579.9,
+      "definidoEm": "2026-12-17"
+    },
+    "imagens": [
+      {
+        "src": "/art/cpu.svg",
+        "alt": "Blueprint de processador: AMD Ryzen 9 9950X3D",
+        "credito": "Ilustração original TechStore",
+        "licenca": "Própria"
+      }
+    ],
+    "fontesSpecs": [
+      "https://www.amd.com/en/products/specifications/processors.html"
     ]
   }
 ]

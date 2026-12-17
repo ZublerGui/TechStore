@@ -1,5 +1,4 @@
 // Consultas sobre o catálogo (C5): listagem, facetas, filtros, busca e ordenação. Funções puras.
-import { menorPreco } from './preco.ts';
 import type { Categoria, Produto } from './types.ts';
 
 export const ROTULO_CATEGORIA: Record<Categoria, string> = {
@@ -33,10 +32,10 @@ export interface DefFaceta { chave: string; rotulo: string; sufixo?: string }
 
 /** Facetas por categoria (a ordem é a ordem de exibição). Valores sempre texto, na URL e na UI. */
 export const FACETAS: Record<Categoria, readonly DefFaceta[]> = {
-  processadores: [{ chave: 'marca', rotulo: 'Marca' }, { chave: 'socket', rotulo: 'Soquete' }, { chave: 'nucleos', rotulo: 'Núcleos' }],
+  processadores: [{ chave: 'marca', rotulo: 'Marca' }, { chave: 'socket', rotulo: 'Soquete' }, { chave: 'arquitetura', rotulo: 'Arquitetura' }, { chave: 'nucleos', rotulo: 'Núcleos' }],
   'placas-mae': [{ chave: 'marca', rotulo: 'Marca' }, { chave: 'socket', rotulo: 'Soquete' }, { chave: 'chipset', rotulo: 'Chipset' }, { chave: 'formato', rotulo: 'Formato' }, { chave: 'memoria', rotulo: 'Memória' }],
   'memoria-ram': [{ chave: 'marca', rotulo: 'Marca' }, { chave: 'tipo', rotulo: 'Tipo' }, { chave: 'capacidadeGB', rotulo: 'Capacidade', sufixo: ' GB' }, { chave: 'velocidadeMTs', rotulo: 'Velocidade', sufixo: ' MT/s' }],
-  'placas-de-video': [{ chave: 'marca', rotulo: 'Marca' }, { chave: 'chip', rotulo: 'Chip' }, { chave: 'vramGB', rotulo: 'VRAM', sufixo: ' GB' }],
+  'placas-de-video': [{ chave: 'marca', rotulo: 'Marca' }, { chave: 'vramGB', rotulo: 'VRAM', sufixo: ' GB' }, { chave: 'tipoMemoria', rotulo: 'Memória' }],
   armazenamento: [{ chave: 'marca', rotulo: 'Marca' }, { chave: 'interface', rotulo: 'Interface' }, { chave: 'capacidadeGB', rotulo: 'Capacidade', sufixo: ' GB' }],
   fontes: [{ chave: 'marca', rotulo: 'Marca' }, { chave: 'potenciaW', rotulo: 'Potência', sufixo: ' W' }, { chave: 'eficiencia', rotulo: 'Eficiência' }],
   coolers: [{ chave: 'marca', rotulo: 'Marca' }, { chave: 'tipo', rotulo: 'Tipo' }],
@@ -54,11 +53,9 @@ export function valorFaceta(produto: Produto, chave: string): string | null {
 export interface Filtros {
   /** chave da faceta → valores aceitos. Dentro da mesma faceta é OU; entre facetas é E. */
   facetas?: Record<string, readonly string[]>;
-  /** Faixa do menor preço (reais, inclusiva). Produto sem preço disponível sai se houver faixa. */
+  /** Faixa de preço no PIX (reais, inclusiva). */
   precoMin?: number;
   precoMax?: number;
-  /** Só produtos com `menorPreco` não nulo. */
-  somenteComPreco?: boolean;
 }
 
 function passa(produto: Produto, f: Filtros, ignorar?: string): boolean {
@@ -67,13 +64,9 @@ function passa(produto: Produto, f: Filtros, ignorar?: string): boolean {
     const v = valorFaceta(produto, chave);
     if (v === null || !aceitos.includes(v)) return false;
   }
-  const temFaixa = f.precoMin !== undefined || f.precoMax !== undefined;
-  if (temFaixa || f.somenteComPreco) {
-    const m = menorPreco(produto);
-    if (m === null) return false;
-    if (f.precoMin !== undefined && m.precoPix < f.precoMin) return false;
-    if (f.precoMax !== undefined && m.precoPix > f.precoMax) return false;
-  }
+  const v = produto.preco.pix;
+  if (f.precoMin !== undefined && v < f.precoMin) return false;
+  if (f.precoMax !== undefined && v > f.precoMax) return false;
   return true;
 }
 
@@ -115,9 +108,9 @@ export function facetas(produtos: readonly Produto[], categoria: Categoria, filt
   });
 }
 
-/** Menor e maior "menor preço" da categoria (para o controle de faixa). `null` se ninguém tem preço. */
+/** Menor e maior preço da categoria (para o controle de faixa). `null` se a categoria está vazia. */
 export function faixaDePreco(produtos: readonly Produto[], categoria: Categoria): { min: number; max: number } | null {
-  const precos = porCategoria(produtos, categoria).map((p) => menorPreco(p)?.precoPix).filter((v): v is number => v !== undefined);
+  const precos = porCategoria(produtos, categoria).map((p) => p.preco.pix);
   return precos.length ? { min: Math.min(...precos), max: Math.max(...precos) } : null;
 }
 
@@ -125,19 +118,14 @@ export function faixaDePreco(produtos: readonly Produto[], categoria: Categoria)
 
 export type Ordem = 'menor-preco' | 'maior-preco' | 'nome';
 
-/** Ordena sem mutar. Produto sem preço disponível vai sempre para o fim nas ordens por preço. */
+/** Ordena sem mutar. Empate de preço: nome. */
 export function ordenar(produtos: readonly Produto[], ordem: Ordem): Produto[] {
   const nome = (p: Produto) => `${p.marca} ${p.modelo}`;
   const cmpNome = (a: Produto, b: Produto) => nome(a).localeCompare(nome(b), 'pt-BR', { numeric: true });
   return [...produtos].sort((a, b) => {
     if (ordem === 'nome') return cmpNome(a, b);
-    const pa = menorPreco(a)?.precoPix ?? null;
-    const pb = menorPreco(b)?.precoPix ?? null;
-    if (pa === null && pb === null) return cmpNome(a, b);
-    if (pa === null) return 1;
-    if (pb === null) return -1;
-    if (pa === pb) return cmpNome(a, b);
-    return ordem === 'menor-preco' ? pa - pb : pb - pa;
+    const d = ordem === 'menor-preco' ? a.preco.pix - b.preco.pix : b.preco.pix - a.preco.pix;
+    return d || cmpNome(a, b);
   });
 }
 
@@ -145,7 +133,7 @@ export function ordenar(produtos: readonly Produto[], ordem: Ordem): Produto[] {
 
 function textoBuscavel(p: Produto): string {
   const s = p.specs as unknown as Record<string, unknown>;
-  const extras = ['chip', 'chipset', 'socket', 'tipo', 'interface', 'formato'].map((k) => (typeof s[k] === 'string' ? (s[k] as string) : ''));
+  const extras = ['chip', 'chipset', 'socket', 'tipo', 'interface', 'formato', 'arquitetura'].map((k) => (typeof s[k] === 'string' ? (s[k] as string) : ''));
   return normalizar([p.marca, p.modelo, p.codigoFabricante ?? '', ROTULO_CATEGORIA[p.categoria], ...extras].join(' '));
 }
 

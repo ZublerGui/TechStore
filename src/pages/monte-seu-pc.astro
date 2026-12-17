@@ -2,7 +2,7 @@
 /**
  * Monte seu PC — escolha guiada peça por peça (plataforma → processador → … → gabinete → resumo), com filtro de
  * compatibilidade a cada etapa e o total no PIX ao lado. A lógica vive em src/lib/monte/regras.ts; a ilha
- * <pc-builder> monta a interface com os dados de /carrinho-dados.json (preço sempre com loja, link e data).
+ * <pc-builder> monta a interface com os dados de /carrinho-dados.json (preço próprio da TechStore e índice de desempenho).
  */
 import ShopLayout from '../components/shop/ShopLayout.astro';
 import Button from '../components/ui/Button.astro';
@@ -12,7 +12,7 @@ import { CATEGORIAS, ROTULO_CATEGORIA } from '../lib/catalog/index.ts';
 
 <ShopLayout
   title="Monte seu PC"
-  descricao="Monte seu PC peça por peça: só aparecem as peças compatíveis com o que você já escolheu, com o menor preço no PIX entre KaBuM, Terabyte e Pichau."
+  descricao="Monte seu PC peça por peça: só aparecem as peças compatíveis com o que você já escolheu, com o preço TechStore no PIX de cada uma."
 >
   <div class="grid-14 mpc">
     <header class="col-full mpc-topo">
@@ -207,7 +207,6 @@ import { CATEGORIAS, ROTULO_CATEGORIA } from '../lib/catalog/index.ts';
     .mpc-res__nome:focus-visible { outline: 2px solid var(--green-hi); outline-offset: 2px; }
     .mpc-res__nome.is-vazio { text-decoration: none; cursor: default; }
     .mpc-res__vazio { color: var(--text-muted); }
-    .mpc-res__fonte { grid-column: 1 / -1; }
     .mpc-res__total { display: grid; gap: 0.15rem; padding-block-start: var(--space-2xs); }
     .mpc-res__rot { font-size: var(--step--1); color: var(--text-muted); }
     /* Martian Mono ≈ 0,7 em por dígito: 11,5cqi cabe "R$ 99.999,99" (12 caracteres) dentro da coluna, em qualquer

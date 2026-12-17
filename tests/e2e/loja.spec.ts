@@ -49,9 +49,9 @@ test.describe('fluxo de compra', () => {
     await page.locator('[data-card]:visible a[href^="/produto/"]:not([aria-hidden])').first().click();
     await expect(page).toHaveURL(/\/produto\//);
     await expect(page.locator('h1')).toBeVisible();
-    await expect(page.locator('table.pcmp__tabela tbody tr')).toHaveCount(3);
-    await expect(page.locator('body')).toContainText(/Menor preço no PIX/);
-    await expect(page.locator('body')).toContainText(/preço consultado em \d{2}\/\d{2}\/\d{4}/);
+    await expect(page.locator('.prod__compra')).toContainText(/À vista no PIX/);
+    await expect(page.locator('.prod__compra')).toContainText(/tabela TechStore de \d{2}\/\d{2}\/\d{4}/);
+    await expect(page.locator('.ipreco__tabela tbody tr').first()).toBeVisible();
     for (const a of await page.locator('a[target="_blank"]').all()) await expect(a).toHaveAttribute('rel', /noopener/);
 
     // adicionar ao carrinho
@@ -66,7 +66,9 @@ test.describe('fluxo de compra', () => {
     // carrinho (página)
     await page.goto('/carrinho');
     await expect(page.locator('cart-page')).toContainText(BRL);
-    await expect(page.locator('cart-page')).toContainText(/KaBuM|Terabyte|Pichau/);
+    await expect(page.locator('cart-page')).toContainText(/Total no PIX/);
+    await expect(page.locator('cart-page')).toContainText(/10× de R\$/);
+    await expect(page.locator('cart-page')).not.toContainText(/KaBuM|Terabyte|Pichau/);
     await page.reload();
     await expect(page.locator('cart-count').first()).toHaveText('1');
     await expect(page.locator('cart-page')).toContainText(BRL);
@@ -105,33 +107,28 @@ test.describe('fluxo de compra', () => {
   });
 });
 
-test.describe('carrinho com lojas sem preço', () => {
-  const semear = async (page: Page, ids: string[]) => {
-    await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [CART_KEY, JSON.stringify({ v: 1, itens: ids.map((id) => ({ id, qtd: 1 })) })] as [string, string]);
+test.describe('carrinho com preço próprio', () => {
+  const semear = async (page: Page, itens: { id: string; qtd: number }[]) => {
+    await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [CART_KEY, JSON.stringify({ v: 1, itens })] as [string, string]);
     await page.goto('/carrinho');
-    await expect(page.locator('cart-page table.cp-tabela')).toBeVisible();
+    await expect(page.locator('cart-page .cp-menor')).toBeVisible();
   };
-  const totalDa = (page: Page, loja: string) => page.locator(`cart-page tfoot td[data-rotulo="${loja}"]`);
 
-  test('só placas-mãe: Terabyte e Pichau sem preço em nenhum item', async ({ page }) => {
-    await semear(page, ['msi-pro-a620m-b-evo', 'asus-b650m-ayw-wi-fi']);
-    for (const loja of ['Terabyte', 'Pichau']) {
-      const td = totalDa(page, loja);
-      await expect(td).toContainText(/preço não encontrado/i);
-      await expect(td).not.toContainText(/R\$/);
-    }
-    await expect(totalDa(page, 'KaBuM')).toContainText(BRL);
-    await expect(totalDa(page, 'KaBuM')).toContainText(/completo \(2 de 2/);
+  test('total no PIX = soma de preço × quantidade; parcelado em 10×', async ({ page }) => {
+    await semear(page, [{ id: 'amd-ryzen-5-5600', qtd: 2 }, { id: 'msi-pro-a620m-b-evo', qtd: 1 }]);
+    const dados = await (await page.request.get('/carrinho-dados.json')).json() as Record<string, { preco: { pix: number } }>;
+    const esperado = dados['amd-ryzen-5-5600']!.preco.pix * 2 + dados['msi-pro-a620m-b-evo']!.preco.pix;
+    const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(esperado).replace(/\s/g, '');
+    const total = (await page.locator('cart-page .cp-menor .cart-total').innerText()).replace(/\s/g, '');
+    expect(total).toBe(brl);
+    await expect(page.locator('cart-page .cp-menor')).toContainText(/10× de R\$/);
     await expect(page.locator('body')).not.toContainText(/R\$\s?0,00/);
   });
 
-  test('loja parcial aparece como incompleta e nunca como completa', async ({ page }) => {
-    await semear(page, ['kingston-a400-480gb', 'kingston-nv3-1tb']); // o segundo não tem Terabyte
-    const td = totalDa(page, 'Terabyte');
-    await expect(td).toContainText(/incompleto \(1 de 2 itens com preço\)/i);
-    await expect(td).not.toContainText(/^completo|completo \(/i);
-    await expect(page.locator('body')).not.toContainText(/R\$\s?0,00/);
-    await expect(page.locator('cart-page tbody td[data-rotulo="Terabyte"]').filter({ hasText: /preço não encontrado/i })).toHaveCount(1);
+  test('item salvo que saiu do catálogo fica fora do total, com aviso', async ({ page }) => {
+    await semear(page, [{ id: 'asus-dual-rtx-5060-oc-8g', qtd: 1 }, { id: 'kingston-nv3-1tb', qtd: 1 }]);
+    await expect(page.locator('cart-page .cart-item')).toHaveCount(1);
+    await expect(page.locator('cart-page')).toContainText(/saíram do catálogo/);
   });
 });
 
@@ -141,7 +138,7 @@ test.describe('busca', () => {
     const itens = page.locator('[data-resultados] .bsc__item');
     await expect(itens.first()).toBeVisible();
     await expect(page.locator('[data-status]')).toContainText(/resultados? para "ryzen"/);
-    await expect(itens.first()).toContainText(/preço consultado em \d{2}\/\d{2}\/\d{4}/);
+    await expect(itens.first()).toContainText(/R\$\s?[\d.]+,\d{2} no PIX · índice [\d,]+/);
     await itens.first().locator('a.bsc__nome').click();
     await expect(page).toHaveURL(/\/produto\//);
   });

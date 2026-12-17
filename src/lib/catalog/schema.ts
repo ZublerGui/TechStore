@@ -1,7 +1,7 @@
 // Schema Zod do catálogo (C1). Espelha `types.ts` e acrescenta as regras de negócio da seção 8.
 // Usado por `src/content.config.ts` (collections) e por `scripts/validate-catalog.ts`.
 import { z } from 'astro/zod';
-import { CATEGORIAS, LOJAS } from './types.ts';
+import { CATEGORIAS } from './types.ts';
 import type { Categoria, Produto } from './types.ts';
 
 const socket = z.enum(['AM4', 'AM5', 'LGA1700', 'LGA1851']);
@@ -17,33 +17,18 @@ const dataISO = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'data deve ser AAAA-MM-D
 
 const urlHttp = z.url().refine((u) => /^https?:\/\//.test(u), 'URL deve ser http(s)');
 
-export const precoLojaSchema = z.object({
-  loja: z.enum(LOJAS as [string, ...string[]]),
-  // "R$ 000,00" é placeholder da Terabyte e nunca entra: preço presente é sempre > 0.
-  precoPix: z.number().positive().nullable(),
-  parcelado: z.object({ parcelas: natural, valorParcela: z.number().positive() }).strict().nullable(),
-  url: urlHttp.nullable(),
-  verificadoEm: dataISO.nullable(),
-  origem: z.enum(['loja-navegador', 'loja-cache', 'agregador-meupc', 'estimativa']).nullable(),
-  disponibilidade: z.enum(['disponivel', 'esgotado', 'indisponivel', 'pre-venda', 'nao-encontrado']),
-  vendedor: z.string().min(1).optional(),
-  observacao: z.string().min(1).optional(),
-}).strict().superRefine((p, ctx) => {
-  if (p.precoPix !== null) {
-    if (!p.url) ctx.addIssue({ code: 'custom', path: ['url'], message: 'preço com valor exige url' });
-    if (!p.verificadoEm) ctx.addIssue({ code: 'custom', path: ['verificadoEm'], message: 'preço com valor exige verificadoEm' });
-    if (!p.origem) ctx.addIssue({ code: 'custom', path: ['origem'], message: 'preço com valor exige origem' });
-    if (p.disponibilidade === 'nao-encontrado') {
-      ctx.addIssue({ code: 'custom', path: ['disponibilidade'], message: 'preço com valor não pode ser "nao-encontrado"' });
-    }
-  }
-  if (p.disponibilidade === 'disponivel' && p.precoPix === null) {
-    ctx.addIssue({ code: 'custom', path: ['disponibilidade'], message: '"disponivel" exige precoPix' });
-  }
-});
+/** Preço próprio da TechStore (decisão do dono, 17/12/2026): sem loja, URL ou origem externa. */
+export const precoProprioSchema = z.object({
+  pix: z.number().positive().refine((v) => Math.abs(Math.round(v * 100) - v * 100) < 1e-6, 'preço com no máximo 2 casas'),
+  definidoEm: dataISO,
+}).strict();
 
 export const specsSchema = z.discriminatedUnion('categoria', [
-  z.object({ categoria: z.literal('processadores'), socket, nucleos: natural, threads: natural, boostGHz: z.number().positive(), tdpW: nullableNatural }).strict(),
+  z.object({
+    categoria: z.literal('processadores'), socket, arquitetura: z.string().min(1), nucleos: natural,
+    nucleosEficiencia: z.number().int().nonnegative(), threads: natural, baseGHz: z.number().positive(), boostGHz: z.number().positive(),
+    cacheMB: natural, tdpW: nullableNatural, graficoIntegrado: z.string().min(1).nullable(),
+  }).strict().refine((s) => s.nucleosEficiencia < s.nucleos && s.threads >= s.nucleos && s.boostGHz >= s.baseGHz, 'núcleos/threads/clocks incoerentes'),
   z.object({ categoria: z.literal('placas-mae'), socket, chipset: z.string().min(1), formato: z.enum(['ATX', 'mATX', 'ITX']), memoria: memoriaDDR, wifi: z.boolean().nullable() }).strict(),
   z.object({ categoria: z.literal('memoria-ram'), tipo: memoriaDDR, capacidadeGB: natural, modulos: natural, velocidadeMTs: natural, cl: natural }).strict(),
   z.object({ categoria: z.literal('placas-de-video'), chip: z.string().min(1), vramGB: natural, tipoMemoria: z.string().min(1), tgpW: nullableNatural, comprimentoMm: nullableNatural, fonteRecomendadaW: nullableNatural }).strict(),
@@ -53,8 +38,8 @@ export const specsSchema = z.discriminatedUnion('categoria', [
   z.object({ categoria: z.literal('gabinetes'), formato: z.string().min(1), gpuMaxMm: nullableNatural, coolerMaxMm: nullableNatural, fansInclusos: z.number().int().nonnegative().nullable() }).strict(),
 ]);
 
-/** Hosts que são lojas/agregadores: não contam como fonte oficial de spec. */
-const HOSTS_LOJA = ['kabum.com.br', 'terabyteshop.com.br', 'pichau.com.br', 'meupc.net'];
+/** Hosts que são lojas/agregadores: nunca entram em fontesSpecs (a TechStore não usa dado de loja). */
+export const HOSTS_LOJA = ['kabum.com.br', 'terabyteshop.com.br', 'pichau.com.br', 'meupc.net', 'mercadolivre.com.br', 'amazon.com.br'];
 export function fonteOficial(url: string): boolean {
   try {
     const host = new URL(url).hostname.replace(/^www\./, '');
@@ -64,7 +49,7 @@ export function fonteOficial(url: string): boolean {
   }
 }
 
-/** Specs sensíveis de peso para a compatibilidade: só com página oficial do fabricante em fontesSpecs. As dimensões de cooler/gabinete (provisórias da KaBuM até o C4) só geram aviso, ainda não erro. */
+/** Specs sensíveis de peso para a compatibilidade: só com página oficial do fabricante em fontesSpecs. Com `dimensoes`, inclui alturas de cooler e espaços do gabinete (erro no validate estrito). */
 export function specsDependentesDeFonte(s: z.infer<typeof specsSchema>, dimensoes = false): string[] {
   switch (s.categoria) {
     case 'processadores': return s.tdpW !== null ? ['tdpW'] : [];
@@ -84,7 +69,8 @@ export const produtoSchema = z.object({
   modelo: z.string().min(1),
   codigoFabricante: z.string().min(1).optional(),
   specs: specsSchema,
-  precos: z.array(precoLojaSchema),
+  indice: z.number().positive(),
+  preco: precoProprioSchema,
   imagens: z.array(z.object({
     src: z.string().startsWith('/art/'),
     alt: z.string().min(1),
@@ -96,11 +82,9 @@ export const produtoSchema = z.object({
   if (p.specs.categoria !== p.categoria) {
     ctx.addIssue({ code: 'custom', path: ['specs', 'categoria'], message: `specs.categoria (${p.specs.categoria}) difere de categoria (${p.categoria})` });
   }
-  const lojas = p.precos.map((x) => x.loja);
-  const ok = p.precos.length === LOJAS.length && LOJAS.every((l) => lojas.filter((x) => x === l).length === 1);
-  if (!ok) {
-    ctx.addIssue({ code: 'custom', path: ['precos'], message: `produto deve ter exatamente as 3 lojas (${LOJAS.join(', ')}); veio: [${lojas.join(', ')}]` });
-  }
+  p.fontesSpecs.forEach((u, i) => {
+    if (!fonteOficial(u)) ctx.addIssue({ code: 'custom', path: ['fontesSpecs', i], message: `página de loja não é fonte de spec: ${u}` });
+  });
   const sensiveis = specsDependentesDeFonte(p.specs);
   if (sensiveis.length && !p.fontesSpecs.some(fonteOficial)) {
     ctx.addIssue({ code: 'custom', path: ['fontesSpecs'], message: `${sensiveis.join(', ')} preenchido sem URL oficial (fabricante) em fontesSpecs` });

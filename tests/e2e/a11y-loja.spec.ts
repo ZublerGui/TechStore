@@ -90,11 +90,12 @@ test('drawer: foco entra, Tab não escapa, Esc fecha e devolve o foco', async ({
   await expect(page.locator('[data-cart-open]').first()).toBeFocused();
 });
 
-test('tabela de preços: caption, th com scope, links com nome e aviso de nova aba', async ({ page }) => {
+test('tabela de vizinhos de preço: caption, th com scope, links com nome e aviso de nova aba', async ({ page }) => {
   await page.goto('/produto/amd-ryzen-5-5500');
-  const t = page.locator('table.pcmp__tabela');
+  const t = page.locator('table.ipreco__tabela');
   await expect(t.locator('caption')).toHaveCount(1);
   expect(await t.locator('thead th[scope="col"]').count()).toBeGreaterThanOrEqual(4);
+  expect(await t.locator('tbody th[scope="row"]').count()).toBeGreaterThanOrEqual(2);
   for (const a of await t.locator('a[target="_blank"]').all()) {
     await expect(a).toContainText(/nova aba/i);
     const nome = ((await a.getAttribute('aria-label')) ?? (await a.innerText())).trim();
@@ -145,7 +146,7 @@ test('carrinho com itens: botões − e + (.cart-qbtn) com 44×44 px em 390 px e
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(([k, v]) => localStorage.setItem(k, v), ['techstore:cart:v1', JSON.stringify({ v: 1, itens: [{ id: 'amd-ryzen-5-5500', qtd: 1 }, { id: 'msi-pro-a620m-b-evo', qtd: 2 }] })] as [string, string]);
   await page.goto('/carrinho');
-  await expect(page.locator('cart-page table.cp-tabela')).toBeVisible();
+  await expect(page.locator('cart-page .cp-menor')).toBeVisible();
   const btns = page.locator('.cart-qbtn');
   const n = await btns.count();
   expect(n).toBeGreaterThanOrEqual(4);

@@ -18,12 +18,13 @@ test('home: só abertura, explosão e promoções; sem brilho de fundo nem núme
   expect(caps).toEqual(['abertura', 'explosao', 'promocoes']);
   await expect(page.locator('[data-story-brilho], .story-brilho, .barra-leitura')).toHaveCount(0);
   await expect(page.locator('main .chapter-num')).toHaveCount(0);
-  // promoções: cada card tem o menor preço com loja e data, e a economia
+  // mais desempenho por real: um card por categoria, com preço no PIX, índice e custo por ponto
   const cards = page.locator('#promocoes .pcard');
-  expect(await cards.count()).toBeGreaterThan(0);
-  await expect(cards.first().locator('.price__loja')).toBeVisible();
-  await expect(cards.first().locator('.price__meta time')).toHaveText(/^\d{2}\/\d{2}\/\d{4}$/);
-  await expect(cards.first().locator('.pcard__nota')).toHaveText(/^Economia de R\$/);
+  await expect(cards).toHaveCount(8);
+  await expect(cards.first().locator('.price__valor')).toBeVisible();
+  await expect(cards.first().locator('.pcard__indice')).toHaveText(/Índice [\d,]+/);
+  await expect(cards.first().locator('.pcard__nota')).toHaveText(/^R\$\s?[\d.,]+ por ponto de índice$/);
+  await expect(page.locator('main')).not.toContainText(/KaBuM|Terabyte|Pichau/);
 });
 
 test('cabeçalho: botão "Monte seu PC" ao lado de Buscar e Carrinho', async ({ page }) => {
