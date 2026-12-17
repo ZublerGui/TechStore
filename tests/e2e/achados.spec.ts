@@ -44,7 +44,8 @@ for (const w of [390, 1440]) {
     await semear(page);
     await page.setViewportSize({ width: w, height: 900 });
     await page.goto('/processadores');
-    await page.locator('[data-cart-open]').first().click();
+    // em 390 px o gatilho visível é o da barra inferior (o do cabeçalho fica oculto)
+    await page.locator('[data-cart-open]:visible').first().click();
     await expect(page.locator('cart-drawer dialog')).toBeVisible();
     const btn = page.locator('cart-drawer .cart-qbtn:disabled').first();
     await expect(btn).toBeVisible();

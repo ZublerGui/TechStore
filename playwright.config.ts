@@ -26,7 +26,7 @@ export default defineConfig({
     // GPU real (ANGLE/D3D11) para o modo completo natural do 3D (fase3.spec.ts). Sem GPU, os testes se auto-pulam.
     {
       name: 'chromium-gpu',
-      testMatch: /fase3\.spec\.ts/,
+      testMatch: /(fase3|mobile)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] } },
     },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },

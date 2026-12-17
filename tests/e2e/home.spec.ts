@@ -10,13 +10,14 @@ async function reqs(page: Page, url: string) {
 }
 const pesados = (u: string[]) => u.filter((p) => /stage\.|completo\.|gsap|three|gpu\.glb|\/sequences\//i.test(p));
 
-test('mobile (390 px) usa lite: sem stage/GSAP/glb/sequência na rede', async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
+test('mobile (390 px) anima (16/12/2026): GSAP chega, 3D só depois de rolar (nada pesado na carga)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   const u = await reqs(page, '/');
-  await expect(page.locator('html')).toHaveAttribute('data-motion', 'lite');
-  expect(await page.locator('html').getAttribute('data-motion-motivos')).toContain('estreito');
-  expect(pesados(u), pesados(u).join('\n')).toEqual([]);
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'completo');
+  expect(await page.locator('html').getAttribute('data-motion-motivos')).toBeNull();
+  // sem scroll: nem three nem o modelo (a busca vem primeiro; o 3D começa no 1º scroll)
+  expect(u.filter((p) => /stage\.|gpu\.glb/.test(p)), 'sem 3D antes do scroll').toEqual([]);
   await ctx.close();
 });
 

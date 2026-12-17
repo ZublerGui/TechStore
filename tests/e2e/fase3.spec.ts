@@ -33,7 +33,8 @@ test('resize 1920x1080 → 1280x720 → 1920x1080 mantém modo completo e pins',
   const gl = await temGL(page);
   if (gl) await expect(page.locator('[data-capitulo="explosao"]')).toHaveClass(/is-3d/, { timeout: 15_000 });
   const antes = await pins(page);
-  expect(antes).toBeGreaterThanOrEqual(1);
+  // sem GPU (SwiftShader no headless) o motion fica no poster por desenho (16/12/2026): sem palco para contar
+  if (gl) expect(antes).toBeGreaterThanOrEqual(1);
   for (const [w, h] of [[1280, 720], [1920, 1080], [1366, 768], [1280, 720]] as const) {
     await page.setViewportSize({ width: w, height: h });
     await page.waitForTimeout(700);
@@ -172,52 +173,44 @@ test.describe('botões de vidro', () => {
   });
 });
 
-// Regra de modo (decisão do usuário): lite = (≤ 768 px com pointer coarse/hover none) OU (≤ 599 px), além de ≤ 4 núcleos,
-// ≤ 4 GB e reduced-motion. Desktop com mouse anima a partir de 600 px.
-test.describe('regra de modo lite por largura e ponteiro', () => {
-  const casos: [string, number, number, 'completo' | 'lite'][] = [
-    ['390 com mouse', 390, 844, 'lite'],
-    ['500 com mouse', 500, 800, 'lite'],
-    ['599 com mouse', 599, 800, 'lite'],
-    ['600 com mouse', 600, 800, 'completo'],
-    ['650 com mouse', 650, 800, 'completo'],
-    ['768 com mouse', 768, 1024, 'completo'],
-    ['1024 com mouse', 1024, 768, 'completo'],
+// Regra de modo (pedido do dono, 16/12/2026): a largura da tela não rebaixa mais. Celular, tablet e desktop animam;
+// lite só com reduced-motion, ≤ 2 GB ou ≤ 2 núcleos (com deviceMemory informado). O palco 3D depende de WebGL2 com GPU.
+test.describe('regra de modo: toda largura anima', () => {
+  const casos: [string, number, number][] = [
+    ['390 com mouse', 390, 844],
+    ['500 com mouse', 500, 800],
+    ['600 com mouse', 600, 800],
+    ['768 com mouse', 768, 1024],
+    ['1024 com mouse', 1024, 768],
   ];
-  for (const [nome, w, h, esperado] of casos) {
-    test(`${nome}: modo ${esperado}`, async ({ page }) => {
+  for (const [nome, w, h] of casos) {
+    test(`${nome}: modo completo`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/');
       await page.waitForLoadState('networkidle');
-      await expect(page.locator('html')).toHaveAttribute('data-motion', esperado);
-      const motivos = (await page.locator('html').getAttribute('data-motion-motivos')) ?? '';
-      if (esperado === 'lite') expect(motivos).toContain('estreito');
-      else expect(motivos).not.toContain('estreito');
-      const pinsN = await page.locator('section.is-palco').count();
-      if (esperado === 'lite') expect(pinsN, 'lite sem pin').toBe(0);
-      else expect(pinsN, 'completo com pin').toBeGreaterThanOrEqual(1);
+      await expect(page.locator('html')).toHaveAttribute('data-motion', 'completo');
+      if (await temGL(page)) await expect(page.locator('section.is-palco')).toHaveCount(1, { timeout: 15_000 });
     });
   }
 
-  test('768 com toque (tablet emulado): continua lite', async ({ browser }) => {
+  test('768 com toque (tablet emulado): completo', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('html')).toHaveAttribute('data-motion', 'lite');
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'completo');
     expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches || matchMedia('(hover: none)').matches)).toBe(true);
-    expect(await page.locator('section.is-palco').count()).toBe(0);
     await ctx.close();
   });
 
-  test('resize 1280 → 650 → 500 → 1280 troca de modo sem recarregar', async ({ page }) => {
+test('resize 1280 → 650 → 500 → 1280 continua completo sem recarregar', async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
     await page.waitForLoadState('networkidle');
     await page.evaluate(() => { (window as unknown as { __marca: number }).__marca = Math.random(); });
     const marca = await page.evaluate(() => (window as unknown as { __marca: number }).__marca);
-    const passos: [number, string][] = [[650, 'completo'], [500, 'lite'], [1280, 'completo']];
+    const passos: [number, string][] = [[650, 'completo'], [500, 'completo'], [1280, 'completo']];
     await expect(page.locator('html')).toHaveAttribute('data-motion', 'completo');
     for (const [w, esperado] of passos) {
       await page.setViewportSize({ width: w, height: 800 });
@@ -225,7 +218,7 @@ test.describe('regra de modo lite por largura e ponteiro', () => {
       await page.waitForTimeout(400);
       const pinsN = await page.locator('section.is-palco').count();
       if (esperado === 'lite') expect(pinsN, `sem pin em ${w}px`).toBe(0);
-      else expect(pinsN, `com pin em ${w}px`).toBeGreaterThanOrEqual(1);
+      else if (await temGL(page)) expect(pinsN, `com pin em ${w}px`).toBeGreaterThanOrEqual(1);
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(over, `overflow em ${w}px`).toBeLessThanOrEqual(0);
     }
