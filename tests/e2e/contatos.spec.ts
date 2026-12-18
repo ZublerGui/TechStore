@@ -126,6 +126,14 @@ test('ativação: nome obrigatório, conta criada no servidor e lembrada no apar
   await page.reload();
   await expect(page.locator('.ct-grade')).toBeVisible();
   await expect(page.locator('.ct-conta summary')).toContainText('Gui Zubler');
+  // cache local velho com a mesma versão do servidor: ao abrir a página, vale o servidor
+  await page.evaluate(() => {
+    const k = 'techstore:contatos:v2';
+    const e = JSON.parse(localStorage.getItem(k)!);
+    localStorage.setItem(k, JSON.stringify({ ...e, conta: { nome: 'Velho' } }));
+  });
+  await page.reload();
+  await expect(page.locator('.ct-conta summary')).toContainText('Gui Zubler');
 });
 
 test('contato: valida o número, convite do bot, fila e entrega quando ele abre o convite; nada de WhatsApp', async ({ page }) => {
