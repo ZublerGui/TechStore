@@ -16,7 +16,7 @@
     "check": "astro check",
     "gerar:catalogo": "node scripts/gerar-catalogo.ts",
     "validate:catalog": "node scripts/validate-catalog.ts",
-    "test:unit": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\"",
+    "test:unit": "node --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\" \"api/**/*.test.ts\"",
     "test:e2e": "playwright test",
     "telegram:configurar": "node --env-file=.env.local scripts/telegram-configurar.ts",
     "astro": "astro",

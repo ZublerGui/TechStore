@@ -5,7 +5,7 @@ import { Servico } from '../../src/lib/contatos/servico.ts';
 import type { Armazem } from '../../src/lib/contatos/servico.ts';
 import { criarTelegram } from '../../src/lib/contatos/telegram.ts';
 
-function armazemRedis(r: Redis): Armazem {
+export function armazemRedis(r: Redis): Armazem {
   return {
     async get(k) { return (await r.get<string>(k)) ?? null; },
     async set(k, v, ex) { await (ex ? r.set(k, v, { ex }) : r.set(k, v)); },
@@ -18,7 +18,16 @@ function armazemRedis(r: Redis): Armazem {
     async hget(k, f) { return (await r.hget<string>(k, f)) ?? null; },
     async hset(k, f, v) { await r.hset(k, { [f]: v }); },
     async hdel(k, ...f) { if (f.length) await r.hdel(k, ...f); },
-    async hgetall(k) { return (await r.hgetall<Record<string, string>>(k)) ?? {}; },
+    async hgetall(k) {
+      // sem desserialização automática o Upstash devolve [campo, valor, campo, valor…]
+      const v = (await r.hgetall(k)) as unknown;
+      if (Array.isArray(v)) {
+        const o: Record<string, string> = {};
+        for (let i = 0; i + 1 < v.length; i += 2) o[String(v[i])] = String(v[i + 1]);
+        return o;
+      }
+      return (v as Record<string, string> | null) ?? {};
+    },
     async hlen(k) { return r.hlen(k); },
   };
 }
