@@ -1,9 +1,9 @@
 // Inteligência de compra do Contatos: proposta x preço TechStore, alertas de golpe, checklist de compra segura,
-// perguntas rápidas por categoria e textos prontos para o WhatsApp. Funções puras, sem DOM.
+// perguntas rápidas por categoria e textos que vão para o contato no Telegram. Funções puras, sem DOM.
 import { formatBRL } from '../catalog/preco.ts';
 import { normalizar } from '../catalog/consulta.ts';
 import type { Categoria } from '../catalog/types.ts';
-import type { Autor, Mensagem } from './estado.ts';
+import type { Autor, Contato, Mensagem, TipoMensagem } from './estado.ts';
 
 // ---- proposta ----------------------------------------------------------------------------------
 
@@ -120,14 +120,26 @@ const REGRAS_ALERTA: readonly (Alerta & { padrao: RegExp })[] = [
 ];
 
 /** Alertas encontrados nas mensagens DO CONTATO (o que você escreve não dispara alerta). Um por tipo. */
-export function detectarAlertas(mensagens: readonly Pick<Mensagem, 'autor' | 'texto'>[]): Alerta[] {
+export function detectarAlertas(mensagens: readonly (Pick<Mensagem, 'autor' | 'texto'> & { tipo?: TipoMensagem })[]): Alerta[] {
   const achados = new Map<string, Alerta>();
   for (const m of mensagens) {
-    if (m.autor !== 'contato') continue;
+    if (m.autor !== 'contato' || m.tipo === 'sistema') continue;
     const t = normalizar(m.texto);
     for (const { padrao, ...alerta } of REGRAS_ALERTA) if (!achados.has(alerta.id) && padrao.test(t)) achados.set(alerta.id, alerta);
   }
   return REGRAS_ALERTA.filter((r) => achados.has(r.id)).map(({ padrao: _p, ...a }) => a);
+}
+
+export const ALERTA_NUMERO: Alerta = {
+  id: 'numero',
+  nivel: 'alto',
+  titulo: 'Número diferente do cadastrado',
+  dica: 'O número que ele confirmou no Telegram não é o que você cadastrou. Confirme quem é antes de pagar.',
+};
+
+/** Alertas do contato: o número confirmado no Telegram (se não bate) + os das mensagens dele. */
+export function alertasDoContato(c: Pick<Contato, 'verificado'>, conversa: readonly Mensagem[]): Alerta[] {
+  return [...(c.verificado === 'nao' ? [ALERTA_NUMERO] : []), ...detectarAlertas(conversa)];
 }
 
 // ---- checklist de compra segura ----------------------------------------------------------------
@@ -188,7 +200,12 @@ export function textoProduto(p: PecaTexto, autor: Autor, link?: string): string 
 export function textoProposta(p: PecaTexto, valor: number, autor: Autor): string {
   return autor === 'eu'
     ? `Minha proposta pela ${p.nome}: ${formatBRL(valor)} no PIX.\nNova, na TechStore, ela sai por ${formatBRL(p.pix)}.`
-    : `Proposta do vendedor pela ${p.nome}: ${formatBRL(valor)} no PIX.`;
+    : `Contraproposta pela ${p.nome}: ${formatBRL(valor)} no PIX.`;
+}
+
+/** Resposta do contato aos botões da proposta no Telegram. */
+export function textoResposta(aceite: boolean, valor: number, nome: string): string {
+  return aceite ? `Aceitou a proposta de ${formatBRL(valor)} pela ${nome}.` : `Recusou a proposta de ${formatBRL(valor)} pela ${nome}.`;
 }
 
 export function textoLista(titulo: string, pecas: readonly PecaTexto[]): string {
@@ -202,17 +219,30 @@ export interface PecaNegociada {
   produtoId: string;
   /** Última proposta feita na conversa (de qualquer lado). */
   ultimaProposta?: { valor: number; autor: Autor; em: string };
+  /** Proposta sua que o contato aceitou pelos botões do Telegram (a mais recente). */
+  acordo?: { valor: number; em: string };
 }
 
 /** Peças citadas na conversa (produto, proposta ou lista), na ordem em que apareceram, com a última proposta. */
 export function pecasEmNegociacao(conversa: readonly Mensagem[]): PecaNegociada[] {
   const porId = new Map<string, PecaNegociada>();
   const ordem = [...conversa].sort((a, b) => a.em.localeCompare(b.em));
+  const propostas = new Map<string, { produtoId: string; valor: number }>();
   for (const m of ordem) {
+    if (m.tipo === 'resposta' && m.respostaA) {
+      const p = propostas.get(m.respostaA);
+      const alvo = p ? porId.get(p.produtoId) : undefined;
+      if (p && alvo) {
+        if (m.aceite) alvo.acordo = { valor: p.valor, em: m.em };
+        else if (alvo.acordo?.valor === p.valor) delete alvo.acordo;
+      }
+      continue;
+    }
     const ids = m.tipo === 'lista' ? (m.itens ?? []) : m.produtoId ? [m.produtoId] : [];
     for (const id of ids) if (!porId.has(id)) porId.set(id, { produtoId: id });
     if (m.tipo === 'proposta' && m.produtoId && m.valor !== undefined) {
       porId.get(m.produtoId)!.ultimaProposta = { valor: m.valor, autor: m.autor, em: m.em };
+      propostas.set(m.id, { produtoId: m.produtoId, valor: m.valor });
     }
   }
   return [...porId.values()];
