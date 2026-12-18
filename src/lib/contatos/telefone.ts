@@ -1,4 +1,4 @@
-// Telefone dos contatos (formato do WhatsApp: só dígitos com o código do país). Funções puras.
+// Telefone dos contatos (só dígitos com o código do país). Funções puras.
 
 /**
  * Normaliza o que a pessoa digitou para dígitos com código do país.
@@ -33,9 +33,17 @@ export function formatarTelefone(d: string): string {
   return `+${d}`;
 }
 
-/** Link oficial de conversa do WhatsApp (abre o app ou o WhatsApp Web), com a mensagem já escrita. */
-export function linkWhatsApp(telefone: string, texto?: string): string {
-  const base = `https://wa.me/${telefone.replace(/\D+/g, '')}`;
-  const t = texto?.trim();
-  return t ? `${base}?text=${encodeURIComponent(t)}` : base;
+/**
+ * O número que o contato confirmou no Telegram é o mesmo do cadastro? O Telegram manda só dígitos (às vezes com "+").
+ * No Brasil, aceita a diferença do 9º dígito do celular (cadastro antigo sem o 9): compara DDD + 8 últimos dígitos.
+ */
+export function mesmoTelefone(cadastrado: string, doTelegram: string): boolean {
+  const a = cadastrado.replace(/\D+/g, '');
+  const b = doTelegram.replace(/\D+/g, '');
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const br = /^55(\d{2})9?(\d{8})$/;
+  const ma = br.exec(a);
+  const mb = br.exec(b);
+  return !!ma && !!mb && ma[1] === mb[1] && ma[2] === mb[2];
 }

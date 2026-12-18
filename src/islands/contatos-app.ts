@@ -1,8 +1,8 @@
-// <contatos-app>: contatos e conversas de compra de hardware (página /contatos).
-// Lista de contatos (nome + WhatsApp) → conversa → painel da compra (peças em negociação, compatibilidade,
-// checklist de compra segura e alertas de golpe). Tudo fica no localStorage desta pessoa; o envio de verdade é pelo
-// WhatsApp (link wa.me com a mensagem pronta). As respostas do contato são registradas aqui ("Quem escreveu: Contato")
-// para o painel analisar a negociação.
+// <contatos-app>: conversas de compra de hardware dentro do site (página /contatos).
+// Lista de contatos → conversa → painel da compra (peças, propostas x preço TechStore, compatibilidade, alertas de
+// golpe e checklist). As mensagens saem pelo bot do Telegram da TechStore e as respostas do contato (texto, fotos,
+// vídeos, botões da proposta) voltam para cá: o site consulta a API a cada poucos segundos enquanto está aberto.
+// Nada redireciona para outro app; o contato só abre, uma vez, o convite do bot.
 import { carregar as carregarCarrinho, carregarMapa, salvar as salvarCarrinho } from '../lib/cart/browser.ts';
 import { adicionar as adicionarAoCarrinho } from '../lib/cart/store.ts';
 import type { MapaCarrinho, ProdutoCarrinho } from '../lib/cart/totais.ts';
@@ -11,30 +11,30 @@ import { formatBRL } from '../lib/catalog/preco.ts';
 import { CATEGORIAS } from '../lib/catalog/types.ts';
 import type { Categoria, Produto } from '../lib/catalog/types.ts';
 import { checarSelecao, rotuloStatus, selecaoDeProdutos, statusGeral } from '../lib/compat/index.ts';
+import { ClienteContatos, criarConta, ErroApi, linkConvite } from '../lib/contatos/cliente.ts';
 import {
-  adicionarContato,
-  adicionarMensagem,
-  alternarChecklist,
-  CHAVE_CONTATOS,
+  CHAVE_ANTIGA,
+  CHAVE_CACHE,
+  CHAVE_CONTA,
   contatoPorTelefone,
   contatosOrdenados,
   conversaDe,
   estadoVazio,
   lerEstado,
+  naoLidas,
+  NOME_CONTA_MAX,
   NOME_MAX,
   PAPEIS,
-  removerContato,
-  removerMensagem,
   ROTULO_PAPEL,
   serializarEstado,
   TEXTO_MAX,
   ultimaMensagem,
 } from '../lib/contatos/estado.ts';
-import type { Autor, Contato, Estado, Mensagem, Papel } from '../lib/contatos/estado.ts';
+import type { Contato, Estado, Mensagem, Papel } from '../lib/contatos/estado.ts';
 import {
+  alertasDoContato,
   avaliarProposta,
   CHECKLIST_COMPRA,
-  detectarAlertas,
   lerValor,
   pecasEmNegociacao,
   perguntasRapidas,
@@ -44,22 +44,24 @@ import {
   textoProposta,
 } from '../lib/contatos/negociacao.ts';
 import type { Alerta } from '../lib/contatos/negociacao.ts';
-import { formatarTelefone, linkWhatsApp, normalizarTelefone } from '../lib/contatos/telefone.ts';
+import { formatarTelefone, normalizarTelefone } from '../lib/contatos/telefone.ts';
 import { lerEscolhas } from '../lib/monte/regras.ts';
 import { resumoSpecs } from '../components/shop/specs.ts';
 import { url } from '../lib/url.ts';
 import { h, icone } from './dom.ts';
 
 const CHAVE_MONTE = 'techstore:monte:v1';
+const CHAVE_VISTO = 'techstore:contatos:visto:v1';
+const SYNC_MS = 3000;
+const SYNC_ERRO_MS = 15000;
 type Ferramenta = 'peca' | 'proposta' | null;
 type Vista = 'lista' | 'conversa';
 
 const hora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const dia = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-const novoId = (): string =>
-  typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 const iniciais = (nome: string) =>
   (nome.match(/\p{L}[\p{L}\p{N}]*/gu) ?? []).slice(0, 2).map((p) => p.charAt(0).toUpperCase()).join('') || '?';
+const primeiroNome = (nome: string) => nome.split(/\s+/)[0] ?? nome;
 const linkProduto = (p: ProdutoCarrinho) => `${location.origin}${url(`/produto/${p.slug}`)}`;
 const comoProduto = (p: ProdutoCarrinho) => p as unknown as Produto;
 
@@ -91,10 +93,14 @@ const ICO = {
   proposta: 'M4 12h10M10 6l6 6-6 6M19 5v14',
   carrinho: 'M3 4h2.5l2.2 11h10.6L20.5 7H7M9.5 19h.01M17 19h.01',
   monte: 'M6 3h12v18H6zM9 7h6M12 12a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5',
-  whats: 'M4 20l1.3-3.9A8 8 0 1 1 8 19z M9 9c0 3 3 6 6 6l1.2-1.4-2-1-1 .8c-1-.4-2.2-1.6-2.6-2.6l.8-1-1-2z',
   lixo: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
   enviar: 'M4 12 20 4l-6 16-3-7z',
   alerta: 'M12 3 2 20h20zM12 9v5M12 17v.5',
+  copiar: 'M8 8h11v11H8zM5 16V5h11',
+  compartilhar: 'M12 4v11M7 9l5-5 5 5M5 14v6h14v-6',
+  convite: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  ok: 'M5 12.5 10 17l9-10',
+  chave: 'M8 15a4 4 0 1 1 3.9-5H21v3h-2v2h-3v-2h-4.1A4 4 0 0 1 8 15z',
 };
 
 function botao(rotulo: string, classe: string, fn: (e: MouseEvent) => void, attrs: Record<string, string | boolean | undefined> = {}, icoD?: string): HTMLButtonElement {
@@ -103,17 +109,40 @@ function botao(rotulo: string, classe: string, fn: (e: MouseEvent) => void, attr
   return b;
 }
 
+const lerJson = <T>(chave: string, padrao: T): T => {
+  try {
+    const v = localStorage.getItem(chave);
+    return v ? (JSON.parse(v) as T) : padrao;
+  } catch {
+    return padrao;
+  }
+};
+const gravar = (chave: string, v: unknown) => {
+  try {
+    localStorage.setItem(chave, typeof v === 'string' ? v : JSON.stringify(v));
+  } catch {
+    /* armazenamento cheio/bloqueado: vale só nesta aba */
+  }
+};
+
 class ContatosApp extends HTMLElement {
+  private cliente: ClienteContatos | null = null;
+  private token: string | null = null;
+  private bot: string | null = null;
   private estado: Estado = estadoVazio();
   private mapa: MapaCarrinho = {};
   private semCatalogo = false;
   private ativo: string | null = null;
   private vista: Vista = 'lista';
-  private autor: Autor = 'eu';
   private ferramenta: Ferramenta = null;
   private propostaPeca: string | null = null;
   private buscaContato = '';
   private confirmarRemocao = false;
+  private visto: Record<string, string> = {};
+  private midias = new Map<string, Promise<string>>();
+  private timer: number | undefined;
+  private offline = false;
+  private ocupado = false;
 
   // regiões fixas
   private grade!: HTMLDivElement;
@@ -123,54 +152,234 @@ class ContatosApp extends HTMLElement {
   private btnNovo!: HTMLButtonElement;
   private paneConversa!: HTMLElement;
   private panePainel!: HTMLElement;
+  private aviso!: HTMLElement;
+  private rodapeConta!: HTMLElement;
   private status!: HTMLElement;
   // regiões da conversa ativa
   private log: HTMLOListElement | null = null;
   private texto: HTMLTextAreaElement | null = null;
   private areaFerramenta: HTMLElement | null = null;
   private rapidas: HTMLElement | null = null;
+  private logAssinatura = '';
 
   async connectedCallback() {
-    this.estado = this.ler();
-    this.ativo = contatosOrdenados(this.estado)[0]?.id ?? null;
-    this.montarEsqueleto();
-    this.renderTudo();
-    window.addEventListener('storage', (e) => {
-      if (e.key !== CHAVE_CONTATOS && e.key !== null) return;
-      this.estado = this.ler();
-      if (this.ativo && !this.estado.contatos.some((c) => c.id === this.ativo)) this.ativo = null;
-      this.renderTudo();
-    });
+    try {
+      localStorage.removeItem(CHAVE_ANTIGA);
+    } catch {
+      /* sem armazenamento */
+    }
+    this.token = lerJson<{ token?: string }>(CHAVE_CONTA, {}).token ?? null;
+    this.visto = lerJson<Record<string, string>>(CHAVE_VISTO, {});
+    this.status = h('p', { class: 'sr-only', role: 'status', 'aria-live': 'polite' });
     try {
       this.mapa = await carregarMapa();
     } catch {
       this.semCatalogo = true;
     }
-    this.renderTudo();
+    if (!this.token) {
+      this.renderAtivacao();
+      return;
+    }
+    this.iniciar();
   }
 
-  // ---- estado ----------------------------------------------------------------------------------
+  disconnectedCallback() {
+    window.clearTimeout(this.timer);
+  }
 
-  private ler(): Estado {
+  // ---- conta -----------------------------------------------------------------------------------
+
+  private renderAtivacao(erroMsg = '') {
+    const nome = h('input', { id: 'ct-conta-nome', class: 'control', required: true, maxlength: NOME_CONTA_MAX, autocomplete: 'name', placeholder: 'ex.: Guilherme', 'aria-describedby': 'ct-conta-dica ct-conta-erro' });
+    const erro = h('p', { class: 'field__error', id: 'ct-conta-erro', hidden: !erroMsg }, erroMsg);
+    const enviar = h('button', { type: 'submit', class: 'btn btn--primario' }, h('span', { class: 'btn__label' }, 'Ativar meus Contatos'));
+    const form = h(
+      'form',
+      { class: 'ct-ativar__form', novalidate: true, 'aria-label': 'Ativar Contatos' },
+      h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'ct-conta-nome' }, 'Como você quer aparecer para os contatos?'), nome, h('p', { class: 'field__hint', id: 'ct-conta-dica' }, 'É o nome que aparece em cima das suas mensagens.'), erro),
+      enviar,
+    );
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const n = nome.value.trim();
+      if (!n) {
+        nome.setAttribute('aria-invalid', 'true');
+        erro.textContent = 'Informe um nome.';
+        erro.hidden = false;
+        nome.focus();
+        return;
+      }
+      enviar.disabled = true;
+      try {
+        const r = await criarConta(n);
+        this.salvarToken(r.token);
+        this.bot = r.bot;
+        this.aplicar(r.estado);
+        this.iniciar();
+        this.avisar('Contatos ativado.');
+      } catch (er) {
+        enviar.disabled = false;
+        this.renderAtivacao(er instanceof Error ? er.message : 'Não foi possível ativar agora.');
+      }
+    });
+
+    const chave = h('input', { id: 'ct-chave', class: 'control num', autocomplete: 'off', spellcheck: false, 'aria-describedby': 'ct-chave-erro' });
+    const erroChave = h('p', { class: 'field__error', id: 'ct-chave-erro', hidden: true });
+    const formChave = h(
+      'form',
+      { class: 'ct-ativar__chave', novalidate: true, 'aria-label': 'Entrar com chave de acesso' },
+      h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'ct-chave' }, 'Chave de acesso'), chave, erroChave),
+      h('button', { type: 'submit', class: 'btn btn--ghost btn--sm' }, h('span', { class: 'btn__label' }, 'Entrar')),
+    );
+    formChave.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const t = chave.value.trim();
+      try {
+        const r = await new ClienteContatos(t).estado();
+        this.salvarToken(t);
+        if (r) { this.bot = r.bot; this.aplicar(r.estado); }
+        this.iniciar();
+      } catch (er) {
+        chave.setAttribute('aria-invalid', 'true');
+        erroChave.textContent = er instanceof ErroApi && er.status === 401 ? 'Chave não encontrada.' : er instanceof Error ? er.message : 'Erro.';
+        erroChave.hidden = false;
+        chave.focus();
+      }
+    });
+
+    this.replaceChildren(
+      h(
+        'section',
+        { class: 'ct-ativar ct-pane', 'aria-labelledby': 'ct-ativar-t' },
+        h('p', { class: 'caption' }, 'Conversa de compra'),
+        h('h2', { id: 'ct-ativar-t', class: 'ct-boasvindas__t', tabindex: '-1' }, 'Negocie peças ', h('span', { class: 'keyword' }, 'sem cair em cilada.')),
+        h(
+          'ol',
+          { class: 'ct-passos', role: 'list' },
+          h('li', {}, h('span', {}, h('b', {}, 'Adicione o contato'), ' com nome e telefone e mande o convite para ele uma vez.')),
+          h('li', {}, h('span', {}, h('b', {}, 'Converse daqui mesmo.'), ' Ele recebe e responde pelo Telegram, com fotos e vídeos; tudo volta para esta tela.')),
+          h('li', {}, h('span', {}, h('b', {}, 'Proposta com botões.'), ' Ele aceita, recusa ou faz contraproposta, e cada valor é comparado com o preço TechStore.')),
+        ),
+        form,
+        h('details', { class: 'ct-ativar__mais' }, h('summary', {}, 'Já tenho uma chave de acesso'), formChave),
+      ),
+      this.status,
+    );
+    if (erroMsg) nome.focus();
+  }
+
+  private salvarToken(t: string) {
+    this.token = t;
+    gravar(CHAVE_CONTA, { token: t });
+  }
+
+  private sairDaConta() {
     try {
-      return lerEstado(localStorage.getItem(CHAVE_CONTATOS));
+      localStorage.removeItem(CHAVE_CONTA);
+      localStorage.removeItem(CHAVE_CACHE);
     } catch {
-      return estadoVazio();
+      /* nada */
+    }
+    window.clearTimeout(this.timer);
+    this.token = null;
+    this.cliente = null;
+    this.estado = estadoVazio();
+    this.ativo = null;
+    this.renderAtivacao();
+  }
+
+  private iniciar() {
+    this.cliente = new ClienteContatos(this.token!);
+    if (this.estado.versao === 0) this.estado = lerEstado(localStorage.getItem(CHAVE_CACHE));
+    this.bot ??= lerJson<{ bot?: string }>(CHAVE_CONTA, {}).bot ?? null;
+    this.ativo = contatosOrdenados(this.estado)[0]?.id ?? null;
+    this.montarEsqueleto();
+    this.renderTudo();
+    void this.sincronizar();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') void this.sincronizar();
+    });
+    window.addEventListener('online', () => void this.sincronizar());
+  }
+
+  // ---- sincronização ---------------------------------------------------------------------------
+
+  private async sincronizar() {
+    window.clearTimeout(this.timer);
+    if (!this.cliente) return;
+    let espera = SYNC_MS;
+    try {
+      const r = await this.cliente.estado(this.estado.versao || undefined);
+      this.setOffline(false);
+      if (r) {
+        if (r.bot) { this.bot = r.bot; gravar(CHAVE_CONTA, { token: this.token, bot: r.bot }); }
+        this.aplicar(r.estado);
+        this.renderTudo(true);
+      }
+    } catch (e) {
+      if (e instanceof ErroApi && e.status === 401) {
+        this.sairDaConta();
+        this.avisar('A chave deste aparelho não vale mais. Ative de novo.');
+        return;
+      }
+      this.setOffline(true, e instanceof Error ? e.message : undefined);
+      espera = SYNC_ERRO_MS;
+    }
+    if (document.visibilityState === 'visible') this.timer = window.setTimeout(() => void this.sincronizar(), espera);
+  }
+
+  private aplicar(e: Estado) {
+    this.estado = e;
+    gravar(CHAVE_CACHE, serializarEstado(e));
+    if (this.ativo && !e.contatos.some((c) => c.id === this.ativo)) this.ativo = null;
+    if (this.ativo && this.vista === 'conversa') this.marcarVisto(this.ativo);
+  }
+
+  /** Ação no servidor; atualiza a tela com o estado devolvido. Erro → aviso. */
+  private async acao(op: string, corpo: Record<string, unknown>): Promise<boolean> {
+    if (!this.cliente) return false;
+    this.ocupado = true;
+    try {
+      this.aplicar(await this.cliente.acao(op, corpo));
+      this.setOffline(false);
+      return true;
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'Erro no servidor de mensagens.';
+      this.mostrarErro(msg);
+      if (e instanceof ErroApi && e.status === 0) this.setOffline(true, msg);
+      return false;
+    } finally {
+      this.ocupado = false;
     }
   }
 
-  private mudar(novo: Estado) {
-    this.estado = novo;
-    try {
-      localStorage.setItem(CHAVE_CONTATOS, serializarEstado(novo));
-    } catch {
-      /* armazenamento cheio/bloqueado: vale só nesta aba */
+  private setOffline(off: boolean, msg?: string) {
+    this.offline = off;
+    if (!this.aviso) return;
+    this.aviso.hidden = !off;
+    this.aviso.textContent = off ? `${msg ?? 'Sem conexão com o servidor de mensagens.'} Tentando de novo…` : '';
+  }
+
+  private mostrarErro(msg: string) {
+    this.avisar(msg);
+    const alvo = this.paneConversa?.querySelector<HTMLElement>('.ct-erro-envio');
+    if (alvo) {
+      alvo.textContent = msg;
+      alvo.hidden = false;
     }
   }
 
   private avisar(msg: string) {
     this.status.textContent = '';
     setTimeout(() => { this.status.textContent = msg; }, 30);
+  }
+
+  private marcarVisto(cid: string) {
+    const ultima = conversaDe(this.estado, cid).at(-1)?.em;
+    if (ultima && this.visto[cid] !== ultima) {
+      this.visto[cid] = ultima;
+      gravar(CHAVE_VISTO, this.visto);
+    }
   }
 
   private get contato(): Contato | undefined {
@@ -190,6 +399,7 @@ class ContatosApp extends HTMLElement {
     const busca = h('input', { type: 'search', class: 'control ct-busca', id: 'ct-busca', placeholder: 'Buscar por nome, número ou peça', autocomplete: 'off' });
     busca.addEventListener('input', () => { this.buscaContato = busca.value; this.renderLista(); });
     this.ulContatos = h('ul', { class: 'ct-lista__itens', role: 'list' });
+    this.rodapeConta = h('div', { class: 'ct-conta' });
 
     const lista = h(
       'aside',
@@ -198,12 +408,14 @@ class ContatosApp extends HTMLElement {
       this.formNovo,
       h('div', { class: 'field ct-busca-campo' }, h('label', { class: 'sr-only', for: 'ct-busca' }, 'Buscar contato'), busca),
       this.ulContatos,
+      this.rodapeConta,
     );
     this.paneConversa = h('section', { class: 'ct-conversa ct-pane', 'aria-labelledby': 'ct-conv-t' });
     this.panePainel = h('aside', { class: 'ct-painel ct-pane', 'aria-labelledby': 'ct-painel-t' });
-    this.status = h('p', { class: 'sr-only', role: 'status', 'aria-live': 'polite' });
+    this.aviso = h('p', { class: 'ct-offline', role: 'alert', hidden: true });
     this.grade = h('div', { class: 'ct-grade', 'data-vista': this.vista }, lista, this.paneConversa, this.panePainel);
-    this.replaceChildren(this.grade, this.status);
+    this.replaceChildren(this.aviso, this.grade, this.status);
+    this.setOffline(this.offline);
   }
 
   private montarFormNovo(): HTMLFormElement {
@@ -227,9 +439,9 @@ class ContatosApp extends HTMLElement {
       h(
         'div',
         { class: 'field' },
-        h('label', { class: 'field__label', for: 'ct-tel' }, 'WhatsApp', h('span', { class: 'field__req', 'aria-hidden': 'true' }, ' *')),
+        h('label', { class: 'field__label', for: 'ct-tel' }, 'Telefone', h('span', { class: 'field__req', 'aria-hidden': 'true' }, ' *')),
         tel,
-        h('p', { class: 'field__hint', id: 'ct-tel-dica' }, 'DDD + número. Outro país: comece com +.'),
+        h('p', { class: 'field__hint', id: 'ct-tel-dica' }, 'DDD + número. Outro país: comece com +. Ele confirma o número no Telegram.'),
         erro('ct-tel-erro'),
       ),
       h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'ct-papel' }, 'Quem é'), h('span', { class: 'select' }, papel)),
@@ -238,7 +450,7 @@ class ContatosApp extends HTMLElement {
     );
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      this.salvarNovo(form, nome, tel, papel);
+      void this.salvarNovo(form, nome, tel, papel);
     });
     return form;
   }
@@ -247,9 +459,7 @@ class ContatosApp extends HTMLElement {
     this.formNovo.hidden = !abrir;
     this.btnNovo.setAttribute('aria-expanded', String(abrir));
     if (abrir) {
-      this.vista = 'lista';
-      this.grade.dataset['vista'] = 'lista';
-      this.closest('.ct')?.setAttribute('data-vista', 'lista');
+      this.irPara('lista');
       this.formNovo.querySelector<HTMLInputElement>('#ct-nome')?.focus();
     } else {
       this.formNovo.reset();
@@ -269,7 +479,7 @@ class ContatosApp extends HTMLElement {
     if (p) { p.textContent = msg; p.hidden = false; }
   }
 
-  private salvarNovo(form: HTMLFormElement, nome: HTMLInputElement, tel: HTMLInputElement, papel: HTMLSelectElement) {
+  private async salvarNovo(form: HTMLFormElement, nome: HTMLInputElement, tel: HTMLInputElement, papel: HTMLSelectElement) {
     this.limparErros();
     const n = nome.value.trim();
     const t = normalizarTelefone(tel.value);
@@ -282,42 +492,88 @@ class ContatosApp extends HTMLElement {
       return;
     }
     const interesses = [...form.querySelectorAll<HTMLInputElement>('input[name="interesses"]:checked')].map((i) => i.value as Categoria);
-    const c: Contato = { id: novoId(), nome: n, telefone: t, papel: papel.value as Papel, interesses, criadoEm: new Date().toISOString() };
-    this.mudar(adicionarContato(this.estado, c));
+    const antes = new Set(this.estado.contatos.map((c) => c.id));
+    const salvar = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    salvar.disabled = true;
+    const ok = await this.acao('contato', { nome: n, telefone: t, papel: papel.value as Papel, interesses });
+    salvar.disabled = false;
+    if (!ok) {
+      this.erro(tel, this.status.textContent || 'Não foi possível salvar. Tente de novo.');
+      return;
+    }
+    const novo = this.estado.contatos.find((c) => !antes.has(c.id));
     this.formNovo.reset();
     this.formNovo.hidden = true;
     this.btnNovo.setAttribute('aria-expanded', 'false');
-    this.avisar(`${c.nome} adicionado aos contatos.`);
-    this.abrirConversa(c.id);
+    this.avisar(`${n} adicionado. Envie o convite para começar a conversa.`);
+    if (novo) this.abrirConversa(novo.id);
+    else this.renderTudo();
   }
 
   // ---- navegação -------------------------------------------------------------------------------
 
+  private irPara(v: Vista) {
+    this.vista = v;
+    this.grade.dataset['vista'] = v;
+    this.closest('.ct')?.setAttribute('data-vista', v);
+  }
+
   private abrirConversa(id: string) {
     this.ativo = id;
-    this.vista = 'conversa';
     this.ferramenta = null;
     this.confirmarRemocao = false;
     this.propostaPeca = null;
+    this.irPara('conversa');
+    this.marcarVisto(id);
     this.renderTudo();
     this.paneConversa.querySelector<HTMLElement>('#ct-conv-t')?.focus();
   }
 
   private voltarParaLista() {
-    this.vista = 'lista';
-    this.grade.dataset['vista'] = 'lista';
-    this.closest('.ct')?.setAttribute('data-vista', 'lista');
+    this.irPara('lista');
     this.ulContatos.querySelector<HTMLElement>('[aria-current="true"]')?.focus();
   }
 
   // ---- render ----------------------------------------------------------------------------------
 
-  private renderTudo() {
-    this.grade.dataset['vista'] = this.vista;
-    this.closest('.ct')?.setAttribute('data-vista', this.vista);
+  /** `doServidor`: atualização vinda da sincronização — não refaz o compositor (preserva o que você digita). */
+  private renderTudo(doServidor = false) {
+    this.irPara(this.vista);
     this.renderLista();
-    this.renderConversa();
-    this.renderPainel();
+    this.renderConta();
+    if (doServidor && this.log && this.contato && this.paneConversa.dataset['contato'] === this.contato.id) {
+      this.renderTopo();
+      this.renderLog();
+      this.renderRapidas();
+      this.atualizarPlaceholder();
+    } else {
+      this.renderConversa();
+    }
+    if (!(doServidor && this.panePainel.contains(document.activeElement))) this.renderPainel();
+  }
+
+  private renderConta() {
+    const nome = this.estado.conta?.nome ?? '';
+    const chave = h('input', { class: 'control num ct-conta__chave', readonly: true, value: this.token ?? '', 'aria-label': 'Sua chave de acesso' });
+    const copiar = botao('Copiar chave', 'btn btn--ghost btn--sm', () => void this.copiar(this.token ?? '', 'Chave copiada.'), {}, ICO.copiar);
+    const mudar = h('input', { id: 'ct-conta-novo', class: 'control', maxlength: NOME_CONTA_MAX, value: nome, autocomplete: 'name' });
+    const formNome = h('form', { class: 'ct-conta__form', 'aria-label': 'Mudar meu nome' }, h('label', { class: 'field__label', for: 'ct-conta-novo' }, 'Seu nome para os contatos'), mudar, h('button', { type: 'submit', class: 'btn btn--ghost btn--sm' }, h('span', { class: 'btn__label' }, 'Salvar nome')));
+    formNome.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (await this.acao('nome', { nome: mudar.value })) { this.renderTudo(); this.avisar('Nome atualizado.'); }
+    });
+    const aberto = this.rodapeConta.querySelector('details')?.open ?? false;
+    this.rodapeConta.replaceChildren(
+      h(
+        'details',
+        { class: 'ct-conta__det', open: aberto },
+        h('summary', {}, svg(ICO.chave), h('span', {}, 'Você aparece como ', h('b', {}, nome || '—'))),
+        formNome,
+        h('p', { class: 'field__hint' }, 'Para usar em outro aparelho (celular, outro navegador), entre lá com esta chave. Guarde-a: sem ela, a conta não volta.'),
+        chave,
+        h('div', { class: 'ct-novo__acoes' }, copiar, botao('Sair deste aparelho', 'btn btn--ghost btn--sm', () => this.sairDaConta())),
+      ),
+    );
   }
 
   private renderLista() {
@@ -326,8 +582,8 @@ class ContatosApp extends HTMLElement {
     const termo = normalizar(this.buscaContato);
     const visiveis = termo
       ? todos.filter((c) => {
-          const pecas = conversaDe(this.estado, c.id).flatMap((m) => (m.produtoId ? [this.peca(m.produtoId)?.nome ?? ''] : []));
-          return normalizar([c.nome, c.telefone, ROTULO_PAPEL[c.papel], ...c.interesses.map((i) => ROTULO_CATEGORIA[i]), ...pecas].join(' ')).includes(termo);
+          const pecas = conversaDe(this.estado, c.id).flatMap((m) => (m.produtoId ? [this.peca(m.produtoId)?.nome ?? m.titulo ?? ''] : []));
+          return normalizar([c.nome, c.telefone, c.tgNome ?? '', ROTULO_PAPEL[c.papel], ...c.interesses.map((i) => ROTULO_CATEGORIA[i]), ...pecas].join(' ')).includes(termo);
         })
       : todos;
 
@@ -344,20 +600,30 @@ class ContatosApp extends HTMLElement {
         const ultima = ultimaMensagem(this.estado, c.id);
         const conversa = conversaDe(this.estado, c.id);
         const feitos = (this.estado.checklist[c.id] ?? []).filter((i) => CHECKLIST_COMPRA.some((x) => x.id === i)).length;
-        const risco = detectarAlertas(conversa).some((a) => a.nivel === 'alto');
+        const risco = alertasDoContato(c, conversa).some((a) => a.nivel === 'alto');
+        const novas = c.id === this.ativo && this.vista === 'conversa' ? 0 : naoLidas(this.estado, c.id, this.visto[c.id]);
+        const previa = ultima
+          ? `${ultima.autor === 'eu' ? 'Você: ' : ''}${ultima.texto.split('\n')[0]}`
+          : c.status === 'convidado' ? 'Convite ainda não aberto' : formatarTelefone(c.telefone);
         const b = h(
           'button',
           { type: 'button', class: 'ct-item', 'aria-current': c.id === this.ativo ? 'true' : undefined },
-          h('span', { class: 'ct-avatar', 'aria-hidden': 'true' }, iniciais(c.nome)),
+          h('span', { class: 'ct-avatar', 'aria-hidden': 'true' }, iniciais(c.nome), h('span', { class: `ct-avatar__luz ct-avatar__luz--${c.status}` })),
           h(
             'span',
             { class: 'ct-item__corpo' },
-            h('span', { class: 'ct-item__linha' }, h('span', { class: 'ct-item__nome' }, c.nome), ultima ? h('span', { class: 'ct-item__hora num' }, hora.format(new Date(ultima.em))) : null),
-            h('span', { class: 'ct-item__previa' }, ultima ? `${ultima.autor === 'eu' ? 'Você: ' : ''}${ultima.texto.split('\n')[0]}` : formatarTelefone(c.telefone)),
+            h(
+              'span',
+              { class: 'ct-item__linha' },
+              h('span', { class: 'ct-item__nome' }, c.nome),
+              ultima ? h('span', { class: 'ct-item__hora num' }, hora.format(new Date(ultima.em))) : null,
+              novas ? h('span', { class: 'ct-item__novas num', 'aria-label': `${novas} ${novas === 1 ? 'mensagem nova' : 'mensagens novas'}` }, String(novas)) : null,
+            ),
+            h('span', { class: 'ct-item__previa' }, previa),
             h(
               'span',
               { class: 'ct-item__meta caption' },
-              ROTULO_PAPEL[c.papel],
+              this.rotuloStatus(c),
               h('span', { class: 'ct-item__ck num' }, ` · ${feitos}/${CHECKLIST_COMPRA.length} verificações`),
               risco ? h('span', { class: 'ct-item__risco' }, svg(ICO.alerta), ' risco') : null,
             ),
@@ -369,12 +635,22 @@ class ContatosApp extends HTMLElement {
     );
   }
 
+  private rotuloStatus(c: Contato): string {
+    if (c.status === 'convidado') return 'Convite pendente';
+    if (c.status === 'saiu') return 'Saiu da conversa';
+    if (c.verificado === 'sim') return 'Número confirmado';
+    if (c.verificado === 'nao') return 'Número diferente';
+    return 'Conectado';
+  }
+
   private renderConversa() {
     const c = this.contato;
     this.log = null;
     this.texto = null;
     this.areaFerramenta = null;
     this.rapidas = null;
+    this.logAssinatura = '';
+    delete this.paneConversa.dataset['contato'];
     if (!c) {
       this.paneConversa.replaceChildren(
         h(
@@ -385,9 +661,9 @@ class ContatosApp extends HTMLElement {
           h(
             'ol',
             { class: 'ct-passos', role: 'list' },
-            h('li', {}, h('span', {}, h('b', {}, 'Adicione o contato'), ' com nome e WhatsApp: vendedor, loja, técnico ou amigo.')),
-            h('li', {}, h('span', {}, h('b', {}, 'Anexe peças, o carrinho ou o seu Monte seu PC'), ' e faça propostas: cada valor é comparado com o preço TechStore.')),
-            h('li', {}, h('span', {}, h('b', {}, 'Envie pelo WhatsApp'), ' com a mensagem pronta e registre as respostas: o painel aponta golpe, checa compatibilidade e guarda o checklist.')),
+            h('li', {}, h('span', {}, h('b', {}, 'Adicione o contato'), ' com nome e telefone: vendedor, loja, técnico ou amigo.')),
+            h('li', {}, h('span', {}, h('b', {}, 'Mande o convite uma vez.'), ' Ele abre o bot da TechStore no Telegram e a conversa fica ligada aqui.')),
+            h('li', {}, h('span', {}, h('b', {}, 'Anexe peças e faça propostas.'), ' Ele responde com texto, fotos, vídeos ou pelos botões; o painel aponta golpe e checa compatibilidade.')),
           ),
           this.estado.contatos.length === 0 ? botao('Adicionar o primeiro contato', 'btn btn--primario', () => this.alternarFormNovo(true), {}, ICO.mais) : null,
         ),
@@ -395,25 +671,46 @@ class ContatosApp extends HTMLElement {
       return;
     }
 
+    this.paneConversa.dataset['contato'] = c.id;
+    const topo = h('header', { class: 'ct-conv__topo' });
+    this.log = h('ol', { class: 'ct-log', role: 'log', 'aria-label': `Mensagens com ${c.nome}`, tabindex: '0' });
+    this.paneConversa.replaceChildren(topo, this.log, this.montarCompositor(c));
+    this.renderTopo();
+    this.renderLog();
+    this.renderRapidas();
+    this.renderFerramenta();
+  }
+
+  private renderTopo() {
+    const c = this.contato;
+    const topo = this.paneConversa.querySelector<HTMLElement>('.ct-conv__topo');
+    if (!c || !topo) return;
     const voltar = botao('Contatos', 'btn btn--ghost btn--sm ct-voltar', () => this.voltarParaLista(), {}, ICO.voltar);
     const remover = this.confirmarRemocao
       ? h(
           'span',
           { class: 'ct-confirma' },
-          botao('Confirmar remoção', 'btn btn--ghost btn--sm ct-perigo', () => this.remover(c)),
-          botao('Manter', 'btn btn--ghost btn--sm', () => { this.confirmarRemocao = false; this.renderConversa(); this.paneConversa.querySelector<HTMLElement>('.ct-remover')?.focus(); }),
+          botao('Confirmar remoção', 'btn btn--ghost btn--sm ct-perigo', () => void this.remover(c)),
+          botao('Manter', 'btn btn--ghost btn--sm', () => { this.confirmarRemocao = false; this.renderTopo(); this.paneConversa.querySelector<HTMLElement>('.ct-remover')?.focus(); }),
         )
       : botao('Remover', 'btn btn--ghost btn--sm ct-remover', () => {
           this.confirmarRemocao = true;
-          this.renderConversa();
+          this.renderTopo();
           this.paneConversa.querySelector<HTMLElement>('.ct-perigo')?.focus();
         }, { 'aria-label': `Remover ${c.nome}` }, ICO.lixo);
 
-    const topo = h(
-      'header',
-      { class: 'ct-conv__topo' },
+    const selo =
+      c.status === 'conectado'
+        ? c.verificado === 'sim'
+          ? h('span', { class: 'ct-selo ct-selo--ok' }, svg(ICO.ok), 'número confirmado')
+          : c.verificado === 'nao'
+            ? h('span', { class: 'ct-selo ct-selo--alerta' }, svg(ICO.alerta), `confirmou ${formatarTelefone(c.telefoneTg ?? '')}`)
+            : h('span', { class: 'ct-selo' }, 'número ainda não confirmado')
+        : h('span', { class: 'ct-selo ct-selo--pendente' }, c.status === 'saiu' ? 'saiu da conversa' : 'convite pendente');
+
+    topo.replaceChildren(
       voltar,
-      h('span', { class: 'ct-avatar ct-avatar--g', 'aria-hidden': 'true' }, iniciais(c.nome)),
+      h('span', { class: 'ct-avatar ct-avatar--g', 'aria-hidden': 'true' }, iniciais(c.nome), h('span', { class: `ct-avatar__luz ct-avatar__luz--${c.status}` })),
       h(
         'div',
         { class: 'ct-conv__id' },
@@ -423,41 +720,63 @@ class ContatosApp extends HTMLElement {
           { class: 'ct-conv__meta caption' },
           h('span', { class: 'num' }, formatarTelefone(c.telefone)),
           ` · ${ROTULO_PAPEL[c.papel]}`,
-          c.interesses.length ? ` · ${c.interesses.map((i) => ROTULO_CATEGORIA[i]).join(', ')}` : '',
+          c.tgNome && c.tgNome !== c.nome ? ` · no Telegram: ${c.tgNome}` : '',
         ),
+        selo,
       ),
-      h(
-        'div',
-        { class: 'ct-conv__acoes' },
-        h(
-          'a',
-          { class: 'btn btn--ghost btn--sm ct-whats', href: linkWhatsApp(c.telefone), target: '_blank', rel: 'noopener' },
-          svg(ICO.whats),
-          h('span', { class: 'btn__label' }, 'WhatsApp'),
-          h('span', { class: 'sr-only' }, ' (abre em nova aba)'),
-        ),
-        remover,
-      ),
+      h('div', { class: 'ct-conv__acoes' }, remover),
     );
+  }
 
-    this.log = h('ol', { class: 'ct-log', role: 'log', 'aria-label': `Mensagens com ${c.nome}`, tabindex: '0' });
-    this.paneConversa.replaceChildren(topo, this.log, this.montarCompositor(c));
-    this.renderLog();
-    this.renderRapidas();
-    this.renderFerramenta();
+  private cardConvite(c: Contato): HTMLElement | null {
+    if (c.status === 'conectado') return null;
+    if (!c.convite || !this.bot) {
+      return h(
+        'div',
+        { class: 'ct-convite' },
+        h('p', { class: 'caption' }, c.status === 'saiu' ? `${primeiroNome(c.nome)} saiu da conversa` : 'Convite'),
+        h('p', {}, c.status === 'saiu' ? 'Para voltar a conversar, gere um convite novo e mande para ele.' : 'Gerando o convite…'),
+        c.status === 'saiu' ? botao('Gerar convite novo', 'btn btn--primario btn--sm', () => void this.acao('convite', { contatoId: c.id }).then(() => this.renderTudo()), {}, ICO.convite) : null,
+      );
+    }
+    const link = linkConvite(this.bot, c.convite);
+    const texto = `Oi, ${primeiroNome(c.nome)}! Para conversarmos sobre peças de PC pela TechStore, abra: ${link}`;
+    const share = typeof navigator.share === 'function'
+      ? botao('Compartilhar', 'btn btn--ghost btn--sm', () => void navigator.share({ title: 'Convite TechStore', text: texto }).catch(() => undefined), {}, ICO.compartilhar)
+      : null;
+    return h(
+      'div',
+      { class: 'ct-convite' },
+      h('p', { class: 'caption' }, `Convite para ${primeiroNome(c.nome)}`),
+      h('p', {}, 'Mande este link para ele por SMS, e-mail ou como preferir. Quando ele abrir, a conversa liga e o que você escrever até lá sai na hora.'),
+      h('input', { class: 'control num ct-convite__link', readonly: true, value: link, 'aria-label': `Link do convite para ${c.nome}` }),
+      h('div', { class: 'ct-novo__acoes' }, botao('Copiar convite', 'btn btn--primario btn--sm', () => void this.copiar(texto, 'Convite copiado.'), {}, ICO.copiar), share),
+    );
+  }
+
+  private async copiar(t: string, ok: string) {
+    try {
+      await navigator.clipboard.writeText(t);
+      this.avisar(ok);
+    } catch {
+      this.avisar('Não foi possível copiar: selecione o texto e copie.');
+    }
   }
 
   private renderLog() {
     const c = this.contato;
     if (!c || !this.log) return;
     const conversa = conversaDe(this.estado, c.id);
-    if (conversa.length === 0) {
-      this.log.replaceChildren(
-        h('li', { class: 'ct-log__vazio' }, h('p', {}, `Comece a conversa com ${c.nome}.`), h('p', { class: 'caption' }, 'Use uma pergunta rápida, anexe uma peça ou faça uma proposta.')),
-      );
-      return;
-    }
+    const assinatura = `${c.status}|${c.convite}|${this.bot}|${conversa.map((m) => `${m.id}:${m.entrega ?? ''}`).join(',')}`;
+    if (assinatura === this.logAssinatura) return;
+    const noFim = this.log.scrollHeight - this.log.scrollTop - this.log.clientHeight < 80;
+    this.logAssinatura = assinatura;
     const itens: HTMLLIElement[] = [];
+    const convite = this.cardConvite(c);
+    if (convite) itens.push(h('li', { class: 'ct-log__convite' }, convite));
+    if (conversa.length === 0) {
+      itens.push(h('li', { class: 'ct-log__vazio' }, h('p', {}, `Comece a conversa com ${c.nome}.`), h('p', { class: 'caption' }, 'Use uma pergunta rápida, anexe uma peça ou faça uma proposta.')));
+    }
     let diaAtual = '';
     for (const m of conversa) {
       const d = rotuloDia(m.em);
@@ -465,10 +784,11 @@ class ContatosApp extends HTMLElement {
         diaAtual = d;
         itens.push(h('li', { class: 'ct-dia caption', 'aria-hidden': 'true' }, d));
       }
-      itens.push(this.bolha(c, m));
+      itens.push(m.tipo === 'sistema' ? h('li', { class: 'ct-sistema caption' }, m.texto) : this.bolha(c, m));
     }
     this.log.replaceChildren(...itens);
-    this.log.scrollTop = this.log.scrollHeight;
+    if (noFim || !this.log.dataset['montado']) this.log.scrollTop = this.log.scrollHeight;
+    this.log.dataset['montado'] = '1';
   }
 
   private bolha(c: Contato, m: Mensagem): HTMLLIElement {
@@ -477,19 +797,29 @@ class ContatosApp extends HTMLElement {
     const p = this.peca(m.produtoId);
     if (m.tipo === 'produto' && p) {
       corpo.push(this.cardPeca(p));
-    } else if (m.tipo === 'proposta' && p && m.valor !== undefined) {
-      const av = avaliarProposta(m.valor, p.preco.pix);
+    } else if (m.tipo === 'proposta' && m.valor !== undefined) {
+      const ref = p?.preco.pix;
+      const av = ref ? avaliarProposta(m.valor, ref) : null;
+      const resposta = this.estado.mensagens.filter((x) => x.tipo === 'resposta' && x.respostaA === m.id).at(-1);
       corpo.push(
         h(
           'div',
           { class: 'ct-prop' },
-          h('p', { class: 'caption' }, m.autor === 'eu' ? 'Sua proposta' : 'Proposta do contato'),
-          h('p', { class: 'ct-prop__nome' }, p.nome),
+          h('p', { class: 'caption' }, m.autor === 'eu' ? 'Sua proposta' : 'Contraproposta'),
+          h('p', { class: 'ct-prop__nome' }, p?.nome ?? m.titulo ?? 'Peça'),
           h('p', { class: 'ct-prop__valor num' }, formatBRL(m.valor), h('span', { class: 'ct-prop__pix' }, ' no PIX')),
-          h('p', { class: 'ct-prop__ref num' }, `TechStore (nova): ${formatBRL(p.preco.pix)}`),
-          h('p', { class: `ct-faixa ct-faixa--${av.faixa}` }, h('b', {}, ROTULO_FAIXA[av.faixa]), ` ${av.mensagem}`),
+          ref ? h('p', { class: 'ct-prop__ref num' }, `TechStore (nova): ${formatBRL(ref)}`) : null,
+          av ? h('p', { class: `ct-faixa ct-faixa--${av.faixa}` }, h('b', {}, ROTULO_FAIXA[av.faixa]), ` ${av.mensagem}`) : null,
+          m.autor === 'eu'
+            ? h('p', { class: `ct-prop__estado${resposta ? (resposta.aceite ? ' ct-prop__estado--ok' : ' ct-prop__estado--nao') : ''}` },
+                resposta ? (resposta.aceite ? 'Aceita' : 'Recusada') : m.entrega === 'enviada' ? `${primeiroNome(c.nome)} pode aceitar, recusar ou fazer contraproposta` : '')
+            : null,
         ),
       );
+    } else if (m.tipo === 'resposta') {
+      corpo.push(h('p', { class: `ct-resposta ${m.aceite ? 'ct-resposta--ok' : 'ct-resposta--nao'}` }, svg(m.aceite ? ICO.ok : ICO.alerta), m.texto));
+    } else if (m.tipo === 'foto' || m.tipo === 'video') {
+      corpo.push(this.midia(c, m));
     } else if (m.tipo === 'lista' && m.itens?.length) {
       const pecas = m.itens.map((id) => this.peca(id)).filter((x): x is ProdutoCarrinho => !!x);
       const total = pecas.reduce((s, x) => s + x.preco.pix, 0);
@@ -508,30 +838,51 @@ class ContatosApp extends HTMLElement {
       corpo.push(h('p', { class: 'ct-msg__texto' }, m.texto));
     }
 
-    const apagar = botao('Apagar', 'ct-msg__acao', () => {
-      this.mudar(removerMensagem(this.estado, m.id));
-      this.renderLog();
-      this.renderPainel();
-      this.renderLista();
-      this.avisar('Mensagem apagada.');
-      this.texto?.focus();
-    }, { 'aria-label': `Apagar mensagem de ${quem} das ${hora.format(new Date(m.em))}` });
+    const apagar = botao('Apagar', 'ct-msg__acao', () => void this.apagar(c, m), {
+      'aria-label': `Apagar mensagem de ${quem} das ${hora.format(new Date(m.em))}${m.autor === 'eu' ? ' (some também no Telegram dele)' : ''}`,
+    });
+    const entrega =
+      m.autor !== 'eu' || !m.entrega
+        ? null
+        : m.entrega === 'enviada'
+          ? h('span', { class: 'ct-entrega ct-entrega--ok' }, svg(ICO.ok), 'entregue')
+          : m.entrega === 'fila'
+            ? h('span', { class: 'ct-entrega' }, 'na fila: sai quando ele abrir o convite')
+            : h(
+                'span',
+                { class: 'ct-entrega ct-entrega--falhou' },
+                'não entregue',
+                c.status === 'conectado' ? botao('Tentar de novo', 'ct-msg__acao', () => void this.acao('reenviar', { contatoId: c.id, mensagemId: m.id }).then(() => this.renderTudo())) : null,
+              );
 
     return h(
       'li',
-      { class: `ct-msg ct-msg--${m.autor}` },
+      { class: `ct-msg ct-msg--${m.autor}`, 'data-tipo': m.tipo },
       h('p', { class: 'sr-only' }, `${quem}:`),
       ...corpo,
-      h(
-        'p',
-        { class: 'ct-msg__rodape' },
-        h('time', { class: 'num', datetime: m.em }, hora.format(new Date(m.em))),
-        m.autor === 'eu'
-          ? h('a', { class: 'ct-msg__acao', href: linkWhatsApp(c.telefone, m.texto), target: '_blank', rel: 'noopener' }, 'Enviar no WhatsApp', h('span', { class: 'sr-only' }, ' (abre em nova aba)'))
-          : null,
-        apagar,
-      ),
+      h('p', { class: 'ct-msg__rodape' }, h('time', { class: 'num', datetime: m.em }, hora.format(new Date(m.em))), entrega, apagar),
     );
+  }
+
+  private midia(c: Contato, m: Mensagem): HTMLElement {
+    const fig = h('figure', { class: 'ct-midia' });
+    const legenda = m.texto !== 'Foto' && m.texto !== 'Vídeo' ? h('figcaption', {}, m.texto) : null;
+    const carregando = h('p', { class: 'ct-midia__carregando caption' }, m.tipo === 'foto' ? 'Carregando foto…' : 'Carregando vídeo…');
+    fig.append(carregando);
+    if (legenda) fig.append(legenda);
+    if (!this.midias.has(m.id) && this.cliente) this.midias.set(m.id, this.cliente.midia(c.id, m.id));
+    this.midias.get(m.id)
+      ?.then((src) => {
+        const el = m.tipo === 'foto'
+          ? h('img', { src, alt: legenda ? `Foto de ${c.nome}: ${m.texto}` : `Foto enviada por ${c.nome}`, loading: 'lazy', decoding: 'async', width: 320, height: 240 })
+          : h('video', { src, controls: true, preload: 'metadata', width: 320, height: 240, 'aria-label': `Vídeo enviado por ${c.nome}` });
+        carregando.replaceWith(el);
+      })
+      .catch(() => {
+        this.midias.delete(m.id);
+        carregando.textContent = 'Não foi possível carregar. Atualize a página para tentar de novo.';
+      });
+    return fig;
   }
 
   private cardPeca(p: ProdutoCarrinho): HTMLElement {
@@ -554,40 +905,24 @@ class ContatosApp extends HTMLElement {
   // ---- compositor ------------------------------------------------------------------------------
 
   private montarCompositor(c: Contato): HTMLElement {
-    const autor = h(
-      'fieldset',
-      { class: 'ct-autor' },
-      h('legend', { class: 'sr-only' }, 'Quem escreveu'),
-      ...(['eu', 'contato'] as const).map((a) => {
-        const input = h('input', { type: 'radio', name: 'ct-autor', value: a, checked: this.autor === a });
-        input.addEventListener('change', () => {
-          this.autor = a;
-          this.atualizarModoAutor();
-        });
-        return h('label', { class: 'ct-autor__op' }, input, h('span', {}, a === 'eu' ? 'Eu' : c.nome.split(/\s+/)[0] ?? 'Contato'));
-      }),
-    );
-
-    this.texto = h('textarea', { id: 'ct-texto', class: 'control ct-texto', rows: 2, maxlength: TEXTO_MAX, placeholder: 'Escreva uma mensagem' });
+    this.texto = h('textarea', { id: 'ct-texto', class: 'control ct-texto', rows: 2, maxlength: TEXTO_MAX, placeholder: this.placeholder(c) });
     this.texto.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
-        this.enviarTexto(false);
+        void this.enviarTexto();
       }
     });
     const enviar = h('button', { type: 'submit', class: 'btn btn--primario ct-enviar' }, svg(ICO.enviar), h('span', { class: 'btn__label' }, 'Enviar'));
-    const zap = botao('Enviar e abrir WhatsApp', 'btn btn--ghost ct-enviar-zap', () => this.enviarTexto(true), {}, ICO.whats);
     const form = h(
       'form',
       { class: 'ct-form', 'aria-label': 'Nova mensagem' },
-      autor,
       h('label', { class: 'sr-only', for: 'ct-texto' }, 'Mensagem'),
       this.texto,
-      h('div', { class: 'ct-form__botoes' }, enviar, zap),
+      enviar,
     );
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      this.enviarTexto(false);
+      void this.enviarTexto();
     });
 
     const ferramenta = (rotulo: string, f: Exclude<Ferramenta, null>, ico: string) => {
@@ -608,25 +943,23 @@ class ContatosApp extends HTMLElement {
       { class: 'ct-tools', role: 'group', 'aria-label': 'Anexar' },
       ferramenta('Peça', 'peca', ICO.peca),
       ferramenta('Proposta', 'proposta', ICO.proposta),
-      botao('Carrinho', 'btn btn--ghost btn--sm ct-tool', () => this.anexarCarrinho(), {}, ICO.carrinho),
-      botao('Monte seu PC', 'btn btn--ghost btn--sm ct-tool', () => this.anexarMonte(), {}, ICO.monte),
+      botao('Carrinho', 'btn btn--ghost btn--sm ct-tool', () => void this.anexarCarrinho(), {}, ICO.carrinho),
+      botao('Monte seu PC', 'btn btn--ghost btn--sm ct-tool', () => void this.anexarMonte(), {}, ICO.monte),
     );
     this.areaFerramenta = h('div', { class: 'ct-ferramenta', id: 'ct-ferramenta', hidden: true });
     this.rapidas = h('div', { class: 'ct-rapidas', role: 'group', 'aria-label': 'Perguntas rápidas' });
-    const compositor = h('div', { class: 'ct-compor' }, this.rapidas, ferramentas, this.areaFerramenta, form);
-    queueMicrotask(() => this.atualizarModoAutor());
-    return compositor;
+    const erro = h('p', { class: 'ct-erro-envio', role: 'alert', hidden: true });
+    return h('div', { class: 'ct-compor' }, this.rapidas, ferramentas, this.areaFerramenta, erro, form);
   }
 
-  private atualizarModoAutor() {
+  private placeholder(c: Contato): string {
+    if (c.status === 'conectado') return 'Escreva uma mensagem';
+    return c.status === 'saiu' ? `${primeiroNome(c.nome)} saiu: gere um convite novo` : `Escreva: fica na fila até ${primeiroNome(c.nome)} abrir o convite`;
+  }
+
+  private atualizarPlaceholder() {
     const c = this.contato;
-    if (!c || !this.texto) return;
-    const eu = this.autor === 'eu';
-    this.texto.placeholder = eu ? 'Escreva uma mensagem' : `Cole aqui o que ${c.nome.split(/\s+/)[0]} respondeu`;
-    this.paneConversa.querySelector<HTMLElement>('.ct-enviar-zap')?.toggleAttribute('hidden', !eu);
-    this.paneConversa.querySelector('.ct-enviar .btn__label')!.textContent = eu ? 'Enviar' : 'Registrar resposta';
-    this.paneConversa.querySelector('.ct-compor')?.setAttribute('data-autor', this.autor);
-    if (this.ferramenta) this.renderFerramenta();
+    if (c && this.texto) this.texto.placeholder = this.placeholder(c);
   }
 
   /** Categoria em foco: a da última peça citada na conversa; sem peça, o primeiro interesse do contato. */
@@ -640,6 +973,9 @@ class ContatosApp extends HTMLElement {
   private renderRapidas() {
     if (!this.rapidas) return;
     const cat = this.categoriaEmFoco();
+    const chave = `${cat}`;
+    if (this.rapidas.dataset['cat'] === chave) return;
+    this.rapidas.dataset['cat'] = chave;
     this.rapidas.replaceChildren(
       ...perguntasRapidas(cat).map((q) =>
         botao(q, 'ct-rapida', () => {
@@ -662,9 +998,9 @@ class ContatosApp extends HTMLElement {
     const busca = h('input', { type: 'search', id: 'ct-busca-peca', class: 'control', placeholder: 'ex.: RX 9060, Ryzen 7, B650', autocomplete: 'off' });
     const escolher = (p: ProdutoCarrinho) => {
       if (this.ferramenta === 'peca') {
-        this.enviar({ tipo: 'produto', produtoId: p.id, texto: textoProduto({ nome: p.nome, pix: p.preco.pix }, this.autor, linkProduto(p)) });
         this.ferramenta = null;
         this.renderFerramenta();
+        void this.enviar({ tipo: 'produto', produtoId: p.id, titulo: p.nome, texto: textoProduto({ nome: p.nome, pix: p.preco.pix }, 'eu', linkProduto(p)) });
         this.texto?.focus();
       } else {
         this.propostaPeca = p.id;
@@ -720,7 +1056,7 @@ class ContatosApp extends HTMLElement {
       filtrar();
       return;
     }
-    const valor = h('input', { id: 'ct-valor', class: 'control num', inputmode: 'decimal', autocomplete: 'off', placeholder: formatBRL(Math.round(escolhida.preco.pix * 0.85)), 'aria-describedby': 'ct-valor-av' });
+    const valor = h('input', { id: 'ct-valor', class: 'control num', inputmode: 'decimal', autocomplete: 'off', placeholder: formatBRL(Math.round(escolhida.preco.pix * 0.85)), 'aria-describedby': 'ct-valor-av ct-valor-dica' });
     const avaliacao = h('p', { class: 'ct-faixa', id: 'ct-valor-av', 'aria-live': 'polite' }, `Referência TechStore (nova): ${formatBRL(escolhida.preco.pix)} no PIX.`);
     valor.addEventListener('input', () => {
       const v = lerValor(valor.value);
@@ -737,12 +1073,13 @@ class ContatosApp extends HTMLElement {
       'form',
       { class: 'ct-propform', 'aria-label': 'Nova proposta' },
       h('p', { class: 'ct-propform__peca' }, h('span', { class: 'caption' }, 'Peça'), h('b', {}, escolhida.nome)),
-      h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'ct-valor' }, this.autor === 'eu' ? 'Quanto você oferece (PIX)?' : 'Quanto o contato pediu (PIX)?'), valor),
+      h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'ct-valor' }, 'Quanto você oferece (PIX)?'), valor),
       avaliacao,
+      h('p', { class: 'field__hint', id: 'ct-valor-dica' }, c ? `${primeiroNome(c.nome)} recebe botões para aceitar, recusar ou fazer contraproposta.` : ''),
       h(
         'div',
         { class: 'ct-novo__acoes' },
-        h('button', { type: 'submit', class: 'btn btn--primario btn--sm' }, h('span', { class: 'btn__label' }, this.autor === 'eu' ? 'Enviar proposta' : 'Registrar proposta')),
+        h('button', { type: 'submit', class: 'btn btn--primario btn--sm' }, h('span', { class: 'btn__label' }, 'Enviar proposta')),
         botao('Trocar peça', 'btn btn--ghost btn--sm', () => { this.propostaPeca = null; this.ferramenta = 'proposta'; this.renderFerramenta(); this.areaFerramenta?.querySelector<HTMLElement>('input')?.focus(); }),
       ),
     );
@@ -756,9 +1093,9 @@ class ContatosApp extends HTMLElement {
         valor.focus();
         return;
       }
-      this.enviar({ tipo: 'proposta', produtoId: escolhida.id, valor: v, texto: textoProposta({ nome: escolhida.nome, pix: escolhida.preco.pix }, v, this.autor) });
       this.ferramenta = null;
       this.renderFerramenta();
+      void this.enviar({ tipo: 'proposta', produtoId: escolhida.id, titulo: escolhida.nome, valor: v, texto: textoProposta({ nome: escolhida.nome, pix: escolhida.preco.pix }, v, 'eu') });
       this.texto?.focus();
     });
     area.replaceChildren(...(atalhos ? [atalhos] : []), form);
@@ -766,30 +1103,35 @@ class ContatosApp extends HTMLElement {
 
   // ---- ações -----------------------------------------------------------------------------------
 
-  private enviar(dados: Pick<Mensagem, 'tipo' | 'texto'> & Partial<Mensagem>, abrirWhats = false) {
+  private async enviar(dados: Pick<Mensagem, 'tipo' | 'texto'> & Partial<Mensagem>): Promise<boolean> {
     const c = this.contato;
-    if (!c) return;
-    const m: Mensagem = { ...dados, id: novoId(), contatoId: c.id, autor: this.autor, em: new Date().toISOString() };
-    this.mudar(adicionarMensagem(this.estado, m));
-    if (abrirWhats && m.autor === 'eu') window.open(linkWhatsApp(c.telefone, m.texto), '_blank', 'noopener');
-    this.renderLog();
-    this.renderRapidas();
-    this.renderPainel();
-    this.renderLista();
+    if (!c) return false;
+    const erro = this.paneConversa.querySelector<HTMLElement>('.ct-erro-envio');
+    if (erro) erro.hidden = true;
+    const ok = await this.acao('mensagem', { contatoId: c.id, ...dados });
+    if (ok) {
+      this.marcarVisto(c.id);
+      this.renderLog();
+      this.renderRapidas();
+      this.renderPainel();
+      this.renderLista();
+    }
+    return ok;
   }
 
-  private enviarTexto(abrirWhats: boolean) {
+  private async enviarTexto() {
     const t = this.texto?.value.trim();
-    if (!t || !this.texto) {
+    if (!t || !this.texto || this.ocupado) {
       this.texto?.focus();
       return;
     }
-    this.enviar({ tipo: 'texto', texto: t }, abrirWhats);
-    this.texto.value = '';
-    this.texto.focus();
+    const campo = this.texto;
+    campo.value = '';
+    if (!(await this.enviar({ tipo: 'texto', texto: t }))) campo.value = t;
+    campo.focus();
   }
 
-  private anexarLista(titulo: string, ids: string[], vazio: string) {
+  private async anexarLista(titulo: string, ids: string[], vazio: string) {
     const pecas = ids.map((id) => this.peca(id)).filter((x): x is ProdutoCarrinho => !!x);
     if (pecas.length === 0) {
       this.avisar(vazio);
@@ -802,11 +1144,11 @@ class ContatosApp extends HTMLElement {
       }
       return;
     }
-    this.enviar({ tipo: 'lista', titulo, itens: pecas.map((p) => p.id), texto: textoLista(titulo, pecas.map((p) => ({ nome: p.nome, pix: p.preco.pix }))) });
+    await this.enviar({ tipo: 'lista', titulo, itens: pecas.map((p) => p.id), texto: textoLista(titulo, pecas.map((p) => ({ nome: p.nome, pix: p.preco.pix }))) });
   }
 
   private anexarCarrinho() {
-    this.anexarLista('Carrinho', carregarCarrinho().map((i) => i.id), 'Seu carrinho está vazio: adicione peças pela loja ou anexe uma peça.');
+    return this.anexarLista('Carrinho', carregarCarrinho().map((i) => i.id), 'Seu carrinho está vazio: adicione peças pela loja ou anexe uma peça.');
   }
 
   private anexarMonte() {
@@ -816,11 +1158,21 @@ class ContatosApp extends HTMLElement {
     } catch {
       ids = [];
     }
-    this.anexarLista('Monte seu PC', ids, 'Nenhuma montagem salva: escolha as peças no Monte seu PC primeiro.');
+    return this.anexarLista('Monte seu PC', ids, 'Nenhuma montagem salva: escolha as peças no Monte seu PC primeiro.');
   }
 
-  private remover(c: Contato) {
-    this.mudar(removerContato(this.estado, c.id));
+  private async apagar(c: Contato, m: Mensagem) {
+    if (await this.acao('apagar', { contatoId: c.id, mensagemId: m.id })) {
+      this.renderLog();
+      this.renderPainel();
+      this.renderLista();
+      this.avisar('Mensagem apagada.');
+      this.texto?.focus();
+    }
+  }
+
+  private async remover(c: Contato) {
+    if (!(await this.acao('remover', { contatoId: c.id }))) return;
     this.ativo = contatosOrdenados(this.estado)[0]?.id ?? null;
     this.vista = 'lista';
     this.confirmarRemocao = false;
@@ -841,9 +1193,9 @@ class ContatosApp extends HTMLElement {
           'ul',
           { class: 'ct-dicas', role: 'list' },
           h('li', {}, h('b', {}, 'Proposta x preço TechStore. '), 'Todo valor negociado é comparado com o preço da mesma peça nova na loja.'),
+          h('li', {}, h('b', {}, 'Número confirmado. '), 'O contato confirma o próprio número no Telegram; se não bater com o cadastrado, o painel avisa.'),
           h('li', {}, h('b', {}, 'Alerta de golpe. '), 'Sinal adiantado, conta de outra pessoa, pressa e "sem nota" acendem o alerta.'),
           h('li', {}, h('b', {}, 'Compatibilidade. '), 'Peças anexadas na conversa são checadas entre si: soquete, memória, fonte e gabinete.'),
-          h('li', {}, h('b', {}, 'Privado. '), 'Contatos e conversas ficam só neste navegador.'),
         ),
       );
       return;
@@ -882,6 +1234,7 @@ class ContatosApp extends HTMLElement {
                     h('b', { class: `ct-faixa--${av.faixa}` }, `${formatBRL(prop.valor)} · ${ROTULO_FAIXA[av.faixa]}`),
                   )
                 : null,
+              n.acordo ? h('p', { class: 'ct-neg__linha ct-neg__acordo num' }, h('span', {}, 'Acordo fechado'), h('b', {}, formatBRL(n.acordo.valor))) : null,
               comprar,
             );
           }),
@@ -903,17 +1256,17 @@ class ContatosApp extends HTMLElement {
     }
 
     // alertas
-    const alertas: Alerta[] = [...detectarAlertas(conversa)];
+    const alertas: Alerta[] = alertasDoContato(c, conversa);
     for (const { n, p } of pecas) {
       if (n.ultimaProposta?.autor === 'contato' && avaliarProposta(n.ultimaProposta.valor, p.preco.pix).faixa === 'suspeito') {
-        alertas.unshift({ id: `barato-${p.id}`, nivel: 'alto', titulo: 'Preço bom demais', dica: `${p.nome} por ${formatBRL(n.ultimaProposta.valor)} está muito abaixo do preço de uma nova. Desconfie.` });
+        alertas.splice(c.verificado === 'nao' ? 1 : 0, 0, { id: `barato-${p.id}`, nivel: 'alto', titulo: 'Preço bom demais', dica: `${p.nome} por ${formatBRL(n.ultimaProposta.valor)} está muito abaixo do preço de uma nova. Desconfie.` });
       }
     }
     const secAlertas = h('section', { class: 'ct-sec', 'aria-labelledby': 'ct-sec-alertas' }, h('h3', { id: 'ct-sec-alertas', class: 'ct-sec__t caption' }, `Alertas${alertas.length ? ` (${alertas.length})` : ''}`));
     secAlertas.append(
       alertas.length
         ? h('ul', { class: 'ct-alertas', role: 'list' }, ...alertas.map((a) => h('li', { class: `ct-alerta ct-alerta--${a.nivel}` }, svg(ICO.alerta), h('div', {}, h('b', {}, a.titulo), h('p', {}, a.dica)))))
-        : h('p', { class: 'ct-sec__vazio' }, 'Nada suspeito nas respostas registradas até agora.'),
+        : h('p', { class: 'ct-sec__vazio' }, 'Nada suspeito nas respostas até agora.'),
     );
 
     // checklist
@@ -931,8 +1284,9 @@ class ContatosApp extends HTMLElement {
         { class: 'ct-ck', role: 'list' },
         ...CHECKLIST_COMPRA.map((item) => {
           const input = h('input', { type: 'checkbox', id: `ct-ck-${item.id}`, checked: feitos.has(item.id), 'aria-describedby': `ct-ck-${item.id}-d` });
-          input.addEventListener('change', () => {
-            this.mudar(alternarChecklist(this.estado, c.id, item.id));
+          input.addEventListener('change', async () => {
+            input.disabled = true;
+            await this.acao('checklist', { contatoId: c.id, item: item.id, marcado: input.checked });
             this.renderPainel();
             this.renderLista();
             this.panePainel.querySelector<HTMLInputElement>(`#ct-ck-${item.id}`)?.focus();

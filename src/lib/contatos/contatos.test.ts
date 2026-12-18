@@ -1,25 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatarTelefone, linkWhatsApp, normalizarTelefone } from './telefone.ts';
-import {
-  adicionarContato,
-  adicionarMensagem,
-  alternarChecklist,
-  contatosOrdenados,
-  conversaDe,
-  estadoVazio,
-  lerEstado,
-  removerContato,
-  serializarEstado,
-} from './estado.ts';
-import type { Contato, Mensagem } from './estado.ts';
-import { avaliarProposta, detectarAlertas, lerValor, pecasEmNegociacao, perguntasRapidas, textoLista, textoProposta } from './negociacao.ts';
+import { formatarTelefone, mesmoTelefone, normalizarTelefone } from './telefone.ts';
+import { contatosOrdenados, conversaDe, estadoVazio, lerEstado, naoLidas, serializarEstado, ultimaMensagem } from './estado.ts';
+import type { Contato, Estado, Mensagem } from './estado.ts';
+import { alertasDoContato, avaliarProposta, detectarAlertas, lerValor, pecasEmNegociacao, perguntasRapidas, textoLista, textoProposta, textoResposta } from './negociacao.ts';
 
 const contato = (id: string, telefone: string, criadoEm = '2026-12-18T10:00:00.000Z'): Contato => ({
-  id, nome: `Contato ${id}`, telefone, papel: 'vendedor', interesses: ['placas-de-video'], criadoEm,
+  id, nome: `Contato ${id}`, telefone, papel: 'vendedor', interesses: ['placas-de-video'], criadoEm, convite: null, status: 'conectado', verificado: null,
 });
 const msg = (id: string, contatoId: string, em: string, extra: Partial<Mensagem> = {}): Mensagem => ({
   id, contatoId, autor: 'eu', tipo: 'texto', texto: `mensagem ${id}`, em, ...extra,
+});
+const estado = (contatos: Contato[], mensagens: Mensagem[] = [], checklist: Record<string, string[]> = {}): Estado => ({
+  v: 2, conta: { nome: 'Gui' }, contatos, mensagens, checklist, versao: 3,
 });
 
 test('telefone: DDD + número ganha o 55; internacional e inválido', () => {
@@ -35,59 +28,67 @@ test('telefone: DDD + número ganha o 55; internacional e inválido', () => {
   assert.equal(normalizarTelefone('abc'), null);
 });
 
-test('telefone: formatação e link do WhatsApp', () => {
+test('telefone: formatação e número confirmado no Telegram (com e sem o 9º dígito)', () => {
   assert.equal(formatarTelefone('5511987654321'), '+55 (11) 98765-4321');
   assert.equal(formatarTelefone('551133334444'), '+55 (11) 3333-4444');
   assert.equal(formatarTelefone('14155552671'), '+14155552671');
-  assert.equal(linkWhatsApp('5511987654321'), 'https://wa.me/5511987654321');
-  assert.equal(linkWhatsApp('5511987654321', 'Ainda está disponível?'), 'https://wa.me/5511987654321?text=Ainda%20est%C3%A1%20dispon%C3%ADvel%3F');
+  assert.equal(mesmoTelefone('5511987654321', '+5511987654321'), true);
+  assert.equal(mesmoTelefone('551187654321', '5511987654321'), true);
+  assert.equal(mesmoTelefone('5511987654321', '5521987654321'), false);
+  assert.equal(mesmoTelefone('5511987654321', '5511987650000'), false);
+  assert.equal(mesmoTelefone('14155552671', '14155552671'), true);
+  assert.equal(mesmoTelefone('5511987654321', ''), false);
 });
 
 test('estado: ida e volta pelo JSON; lixo e versão errada viram estado vazio', () => {
-  let e = adicionarContato(estadoVazio(), contato('a', '5511987654321'));
-  e = adicionarMensagem(e, msg('m1', 'a', '2026-12-18T10:01:00.000Z'));
-  e = alternarChecklist(e, 'a', 'nf');
+  const e = estado([contato('a', '5511987654321')], [msg('m1', 'a', '2026-12-18T10:01:00.000Z', { entrega: 'fila' })], { a: ['nf'] });
   assert.deepEqual(lerEstado(serializarEstado(e)), e);
   assert.deepEqual(lerEstado('{'), estadoVazio());
-  assert.deepEqual(lerEstado(JSON.stringify({ v: 2, contatos: [] })), estadoVazio());
+  assert.deepEqual(lerEstado(JSON.stringify({ v: 1, contatos: [] })), estadoVazio());
   assert.deepEqual(lerEstado(null), estadoVazio());
 });
 
-test('estado: descarta contato malformado e mensagem órfã ou incompleta', () => {
+test('estado: descarta contato malformado e mensagem órfã ou incompleta; campos internos somem', () => {
   const raw = JSON.stringify({
-    v: 1,
-    contatos: [contato('a', '5511987654321'), { id: 'b', nome: 'B', telefone: 'xx', papel: 'vendedor', criadoEm: '2026-12-18' }, { ...contato('c', '5511900000000'), papel: 'hacker' }],
+    v: 2,
+    contatos: [
+      { ...contato('a', '5511987654321'), chatId: 42 },
+      { id: 'b', nome: 'B', telefone: 'xx', papel: 'vendedor', criadoEm: '2026-12-18' },
+      { ...contato('c', '5511900000000'), papel: 'hacker' },
+    ],
     mensagens: [
-      msg('m1', 'a', '2026-12-18T10:01:00.000Z'),
+      { ...msg('m1', 'a', '2026-12-18T10:01:00.000Z'), tgMsgId: 9, midia: 'segredo' },
       msg('m2', 'zzz', '2026-12-18T10:02:00.000Z'),
       msg('m3', 'a', '2026-12-18T10:03:00.000Z', { tipo: 'proposta', produtoId: 'p1' }), // proposta sem valor
       msg('m4', 'a', 'ontem'),
+      msg('m5', 'a', '2026-12-18T10:04:00.000Z', { tipo: 'resposta', autor: 'contato' }), // resposta sem proposta
     ],
     checklist: { a: ['nf', 'nf', 3], zzz: ['nf'] },
   });
   const e = lerEstado(raw);
   assert.deepEqual(e.contatos.map((c) => c.id), ['a']);
+  assert.equal('chatId' in e.contatos[0]!, false);
   assert.deepEqual(e.mensagens.map((m) => m.id), ['m1']);
+  assert.equal('tgMsgId' in e.mensagens[0]!, false);
+  assert.equal('midia' in e.mensagens[0]!, false);
   assert.deepEqual(e.checklist, { a: ['nf'] });
 });
 
-test('estado: não duplica telefone; remover apaga conversa e checklist; ordem pela última conversa', () => {
-  let e = adicionarContato(estadoVazio(), contato('a', '5511987654321', '2026-12-18T09:00:00.000Z'));
-  e = adicionarContato(e, contato('b', '5511987654321'));
-  assert.equal(e.contatos.length, 1);
-  e = adicionarContato(e, contato('b', '5521999998888', '2026-12-18T09:30:00.000Z'));
-  assert.deepEqual(contatosOrdenados(e).map((c) => c.id), ['b', 'a']);
-  e = adicionarMensagem(e, msg('m1', 'a', '2026-12-18T11:00:00.000Z'));
-  e = adicionarMensagem(e, msg('m0', 'a', '2026-12-18T10:00:00.000Z'));
+test('estado: ordem pela última conversa, mensagens de sistema não contam, não lidas', () => {
+  const e = estado(
+    [contato('a', '5511987654321', '2026-12-18T09:00:00.000Z'), contato('b', '5521999998888', '2026-12-18T09:30:00.000Z')],
+    [
+      msg('m1', 'a', '2026-12-18T11:00:00.000Z', { autor: 'contato' }),
+      msg('m0', 'a', '2026-12-18T10:00:00.000Z'),
+      msg('s', 'b', '2026-12-18T12:00:00.000Z', { tipo: 'sistema', autor: 'contato' }),
+    ],
+  );
   assert.deepEqual(contatosOrdenados(e).map((c) => c.id), ['a', 'b']);
   assert.deepEqual(conversaDe(e, 'a').map((m) => m.id), ['m0', 'm1']);
-  e = alternarChecklist(e, 'a', 'video');
-  e = removerContato(e, 'a');
-  assert.deepEqual(e.contatos.map((c) => c.id), ['b']);
-  assert.equal(e.mensagens.length, 0);
-  assert.deepEqual(e.checklist, {});
-  // mensagem para contato inexistente é ignorada
-  assert.equal(adicionarMensagem(e, msg('x', 'a', '2026-12-18T12:00:00.000Z')).mensagens.length, 0);
+  assert.equal(ultimaMensagem(e, 'b'), undefined);
+  assert.equal(naoLidas(e, 'a', undefined), 1);
+  assert.equal(naoLidas(e, 'a', '2026-12-18T11:00:00.000Z'), 0);
+  assert.equal(naoLidas(e, 'b', undefined), 0);
 });
 
 test('proposta: faixas em relação ao preço TechStore', () => {
@@ -120,6 +121,10 @@ test('alertas: só mensagens do contato, um por tipo, na ordem de gravidade', ()
   ]);
   assert.deepEqual(alertas.map((a) => a.id), ['adiantado', 'terceiro', 'pressa', 'sem-nota', 'mineracao']);
   assert.deepEqual(detectarAlertas([{ autor: 'contato', texto: 'Está disponível sim, com nota e garantia.' }]), []);
+  // mensagem de sistema não dispara alerta; número diferente vem primeiro
+  assert.deepEqual(detectarAlertas([{ autor: 'contato', tipo: 'sistema', texto: 'só hoje, sinal antes' }]), []);
+  assert.deepEqual(alertasDoContato({ verificado: 'nao' }, [msg('1', 'a', '2026-12-18T10:00:00.000Z', { autor: 'contato', texto: 'só hoje' })]).map((a) => a.id), ['numero', 'pressa']);
+  assert.deepEqual(alertasDoContato({ verificado: 'sim' }, []), []);
 });
 
 test('negociação: peças citadas e última proposta de cada uma', () => {
@@ -133,12 +138,25 @@ test('negociação: peças citadas e última proposta de cada uma', () => {
   assert.deepEqual(r.map((p) => p.produtoId), ['gpu', 'cpu']);
   assert.deepEqual(r[0]!.ultimaProposta, { valor: 2200, autor: 'contato', em: '2026-12-18T10:06:00.000Z' });
   assert.equal(r[1]!.ultimaProposta, undefined);
+  assert.equal(r[0]!.acordo, undefined);
+});
+
+test('negociação: proposta aceita pelos botões vira acordo; recusa desfaz', () => {
+  const base: Mensagem[] = [
+    msg('p1', 'a', '2026-12-18T10:00:00.000Z', { tipo: 'proposta', produtoId: 'gpu', valor: 2000 }),
+    msg('r1', 'a', '2026-12-18T10:01:00.000Z', { tipo: 'resposta', autor: 'contato', respostaA: 'p1', aceite: true }),
+  ];
+  assert.deepEqual(pecasEmNegociacao(base)[0]!.acordo, { valor: 2000, em: '2026-12-18T10:01:00.000Z' });
+  const recusa = [...base, msg('r2', 'a', '2026-12-18T10:02:00.000Z', { tipo: 'resposta', autor: 'contato', respostaA: 'p1', aceite: false })];
+  assert.equal(pecasEmNegociacao(recusa)[0]!.acordo, undefined);
+  assert.match(textoResposta(true, 2000, 'RX 9060 XT'), /^Aceitou a proposta de R\$\s2\.000,00 pela RX 9060 XT\.$/);
 });
 
 test('textos prontos e perguntas por categoria', () => {
   assert.match(textoProposta({ nome: 'RTX X', pix: 3000 }, 2500, 'eu'), /^Minha proposta pela RTX X: R\$\s2\.500,00 no PIX\.\nNova, na TechStore, ela sai por R\$\s3\.000,00\.$/);
   const lista = textoLista('Monte seu PC', [{ nome: 'A', pix: 100 }, { nome: 'B', pix: 50.5 }]);
   assert.match(lista, /^Monte seu PC: 2 peças\n• A — R\$\s100,00\n• B — R\$\s50,50\nTotal TechStore no PIX: R\$\s150,50$/);
+  assert.match(textoProposta({ nome: 'RTX X', pix: 0 }, 2500, 'contato'), /^Contraproposta pela RTX X: R\$\s2\.500,00 no PIX\.$/);
   assert.equal(perguntasRapidas('placas-de-video')[0], 'Já foi usada em mineração?');
   assert.equal(perguntasRapidas(null)[0], 'Ainda está disponível?');
 });

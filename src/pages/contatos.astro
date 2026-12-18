@@ -1,9 +1,9 @@
 ---
 /**
- * Contatos — conversas de compra de hardware (pedido do dono, 18/12/2026). A ilha <contatos-app> monta a lista de
- * contatos (nome + WhatsApp), a conversa e o painel da compra: proposta x preço TechStore, alertas de golpe,
- * compatibilidade das peças citadas e checklist de compra segura. Tudo fica no localStorage do navegador; a mensagem
- * sai pelo WhatsApp (link wa.me com o texto pronto).
+ * Contatos — conversas de compra de hardware dentro do site (pedido do dono, 18/12/2026). A ilha <contatos-app> monta a
+ * lista de contatos (nome + telefone), a conversa e o painel da compra: proposta x preço TechStore, alertas de golpe,
+ * compatibilidade das peças citadas e checklist de compra segura. As mensagens saem pelo bot do Telegram da TechStore
+ * (api/contatos.ts + api/telegram.ts na Vercel) e as respostas do contato voltam para a conversa; nada redireciona.
  * Tema da página: verde e preto contínuos (faixas de luz verde que correm devagar sobre o grafite; paradas com
  * prefers-reduced-motion). Sem roxo nesta página.
  */
@@ -15,7 +15,7 @@ import '../styles/fields.css';
 
 <ShopLayout
   title="Contatos"
-  descricao="Converse com vendedores, lojas e técnicos pelo WhatsApp com peças, propostas comparadas ao preço TechStore, alerta de golpe e checklist de compra."
+  descricao="Converse com vendedores, lojas e técnicos daqui do site: peças, propostas com botões, número confirmado, alerta de golpe e checklist de compra."
   noindex
   mainClass="ct-main"
 >
@@ -30,8 +30,9 @@ import '../styles/fields.css';
       <p class="caption"><b>Contatos</b> · conversa de compra de hardware</p>
       <h1 class="ct-topo__t">Contatos</h1>
       <p class="ct-topo__lead">
-        Seus vendedores, lojas e técnicos num lugar só. Anexe peças, o carrinho ou o Monte seu PC, faça propostas
-        comparadas ao preço TechStore e envie pelo WhatsApp. O painel avisa quando algo cheira a golpe.
+        Seus vendedores, lojas e técnicos num lugar só, conversando daqui mesmo. Anexe peças, o carrinho ou o Monte seu
+        PC, faça propostas que eles respondem com um toque e veja cada valor comparado ao preço TechStore. O painel
+        confirma o número de quem está do outro lado e avisa quando algo cheira a golpe.
       </p>
     </header>
 
@@ -39,7 +40,7 @@ import '../styles/fields.css';
       <contatos-app class="ct-app">
         <p class="ct-carregando caption">Carregando seus contatos…</p>
         <noscript>
-          <p>O Contatos precisa de JavaScript para guardar seus contatos e conversas neste navegador.</p>
+          <p>O Contatos precisa de JavaScript para carregar seus contatos e conversas.</p>
           <Button variant="ghost" href={url('/')}>Voltar para a loja</Button>
         </noscript>
       </contatos-app>
@@ -416,30 +417,9 @@ import '../styles/fields.css';
     .ct-aviso { color: var(--warn); font-size: var(--step--1); }
 
     .ct-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2xs); align-items: end; }
-    .ct-autor { grid-column: 1 / -1; display: inline-flex; justify-self: start; margin: 0; padding: 2px; border: 1px solid var(--control-border); border-radius: 999px; }
-    .ct-autor__op { position: relative; cursor: pointer; }
-    .ct-autor__op input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-    .ct-autor__op span {
-      display: inline-flex;
-      align-items: center;
-      min-height: calc(var(--alvo-compacto) - 4px);
-      padding: 0 0.9rem;
-      font-size: var(--step--1);
-      font-weight: 700;
-      border-radius: 999px;
-      color: var(--text-muted);
-      max-width: 14ch;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .ct-autor__op input:checked + span { background: var(--green); color: var(--on-green); }
-    .ct-autor__op input:focus-visible + span { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-    .ct-compor[data-autor='contato'] .ct-texto { border-style: dashed; }
-    .ct-texto { resize: vertical; min-height: 3rem; max-height: 10rem; }
-    .ct-form__botoes { display: flex; flex-direction: column; gap: var(--space-3xs); }
-    .ct-form__botoes [hidden] { display: none; }
-    .ct-enviar-zap .btn__label { font-size: var(--step--1); }
+    .ct-enviar { min-height: 3.25rem; }
+    .ct-erro-envio { color: var(--danger); font-size: var(--step--1); }
+    .ct-erro-envio[hidden] { display: none; }
 
     .ct-boasvindas { display: grid; align-content: center; gap: var(--space-s); height: 100%; padding: var(--space-l); overflow-y: auto; }
     .ct-boasvindas__t { font-size: var(--step-3); font-weight: 800; font-stretch: var(--wdth-condensed); line-height: var(--leading-snug); max-width: 18ch; }
@@ -501,6 +481,118 @@ import '../styles/fields.css';
     .ct-ck__item input:checked ~ span:last-child { color: var(--green-hi); }
     .ct-ck__dica { padding-inline-start: calc(1.25rem + var(--space-2xs)); font-size: var(--step--2); color: var(--text-muted); }
 
+    /* ── conta, convite e estados do Telegram ────────────────────────────── */
+    .ct-ativar { display: grid; gap: var(--space-s); max-width: 44rem; padding: var(--space-l); }
+    .ct-ativar__form { display: grid; gap: var(--space-xs); max-width: 28rem; }
+    .ct-ativar__form .btn { justify-self: start; }
+    .ct-ativar__mais summary, .ct-conta__det summary {
+      display: flex;
+      align-items: center;
+      gap: 0.5ch;
+      min-height: var(--target-min);
+      cursor: pointer;
+      color: var(--green-hi);
+      font-size: var(--step--1);
+    }
+    .ct-ativar__mais summary:focus-visible, .ct-conta__det summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+    .ct-ativar__chave { display: grid; gap: var(--space-2xs); max-width: 28rem; padding-block-start: var(--space-2xs); }
+    .ct-ativar__chave .btn { justify-self: start; }
+    .ct-offline {
+      margin-block-end: var(--space-xs);
+      padding: var(--space-2xs) var(--space-xs);
+      color: var(--warn);
+      font-size: var(--step--1);
+      border: 1px solid color-mix(in oklch, var(--warn) 60%, transparent);
+      border-radius: var(--radius-md);
+      background: var(--bg-2);
+    }
+    .ct-offline[hidden] { display: none; }
+    .ct-conta { border-block-start: 1px solid color-mix(in oklch, var(--green) 20%, transparent); padding-block-start: var(--space-2xs); }
+    .ct-conta__det summary { color: var(--text-muted); }
+    .ct-conta__det summary b { color: var(--text); }
+    .ct-conta__det[open] { display: grid; gap: var(--space-2xs); }
+    .ct-conta__form { display: grid; gap: var(--space-3xs); }
+    .ct-conta__form .btn, .ct-conta__det .ct-novo__acoes { justify-self: start; }
+    .ct-conta__chave { font-size: var(--step--2) !important; }
+
+    .ct-avatar { position: relative; }
+    .ct-avatar__luz {
+      position: absolute;
+      inset: auto -0.1rem -0.1rem auto;
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 50%;
+      border: 2px solid var(--bg-1);
+      background: var(--text-muted);
+    }
+    .ct-avatar__luz--conectado { background: var(--green-hi); }
+    .ct-avatar__luz--saiu { background: var(--danger); }
+    .ct-item__novas {
+      flex: none;
+      min-width: 1.4rem;
+      padding: 0 0.35em;
+      font-size: var(--step--2);
+      text-align: center;
+      color: var(--on-green);
+      background: var(--green);
+      border-radius: 999px;
+    }
+    .ct-selo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3em;
+      margin-block-start: 0.15rem;
+      font-family: var(--font-mono);
+      font-size: var(--step--2);
+      color: var(--text-muted);
+    }
+    .ct-selo--ok { color: var(--green-hi); }
+    .ct-selo--alerta { color: var(--danger); }
+    .ct-selo--pendente { color: var(--warn); }
+
+    .ct-log__convite { align-self: stretch; }
+    .ct-convite {
+      display: grid;
+      gap: var(--space-2xs);
+      padding: var(--space-xs) var(--space-s);
+      border: 1px dashed var(--green);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(160deg, color-mix(in oklch, var(--green) 14%, var(--bg-1)), var(--bg-1));
+    }
+    .ct-convite > p:not(.caption) { color: var(--text-muted); font-size: var(--step--1); max-width: 56ch; }
+    .ct-convite__link { font-size: var(--step--1) !important; color: var(--green-hi) !important; }
+    .ct-sistema {
+      align-self: center;
+      max-width: 90%;
+      text-align: center;
+      text-transform: none;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+    }
+    .ct-entrega { display: inline-flex; align-items: center; gap: 0.3em; }
+    .ct-entrega--ok { color: var(--green-hi); }
+    .ct-entrega--falhou { color: var(--danger); }
+    .ct-prop__estado { font-size: var(--step--2); font-family: var(--font-mono); color: var(--text-muted); }
+    .ct-prop__estado:empty { display: none; }
+    .ct-prop__estado--ok { color: var(--green-hi); }
+    .ct-prop__estado--nao { color: var(--danger); }
+    .ct-resposta { display: inline-flex; align-items: center; gap: 0.4em; font-weight: 700; }
+    .ct-resposta--ok { color: var(--green-hi); }
+    .ct-resposta--nao { color: var(--danger); }
+    .ct-midia { display: grid; gap: 0.3rem; margin: 0; }
+    .ct-midia img, .ct-midia video {
+      display: block;
+      width: 100%;
+      max-width: 20rem;
+      height: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--green-lo);
+      background: var(--bg-2);
+    }
+    .ct-midia figcaption { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .ct-midia__carregando { min-height: 6rem; display: grid; place-items: center; padding: var(--space-xs); border: 1px dashed var(--green-lo); border-radius: var(--radius-md); }
+    .ct-neg__acordo b { color: var(--green-hi); }
+
     /* ── responsivo ──────────────────────────────────────────────────────── */
     @media (max-width: 79.99em) {
       .ct-grade { grid-template-columns: minmax(15rem, 18rem) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: auto; }
@@ -524,9 +616,8 @@ import '../styles/fields.css';
       .ct-conv__topo .ct-avatar { display: none; }
       .ct-conv__acoes { width: 100%; justify-content: start; }
       .ct-msg { max-width: 92%; }
-      .ct-form { grid-template-columns: minmax(0, 1fr); }
-      .ct-form__botoes { flex-direction: row; }
-      .ct-form__botoes .btn { flex: 1; }
+      .ct-enviar .btn__label { display: none; }
+      .ct-enviar { min-width: var(--target-min); }
       .ct-painel { grid-template-columns: minmax(0, 1fr); }
     }
   }
