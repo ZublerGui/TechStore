@@ -143,6 +143,8 @@ class ContatosApp extends HTMLElement {
   private timer: number | undefined;
   private offline = false;
   private ocupado = false;
+  /** A 1ª sincronização da página baixa tudo (o cache local pode estar velho com a mesma versão). */
+  private sincronizado = false;
 
   // regiões fixas
   private grade!: HTMLDivElement;
@@ -309,7 +311,8 @@ class ContatosApp extends HTMLElement {
     if (!this.cliente) return;
     let espera = SYNC_MS;
     try {
-      const r = await this.cliente.estado(this.estado.versao || undefined);
+      const r = await this.cliente.estado(this.sincronizado && this.estado.versao ? this.estado.versao : undefined);
+      this.sincronizado = true;
       this.setOffline(false);
       if (r) {
         if (r.bot) { this.bot = r.bot; gravar(CHAVE_CONTA, { token: this.token, bot: r.bot }); }
