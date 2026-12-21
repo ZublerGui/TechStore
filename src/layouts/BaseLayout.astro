@@ -29,12 +29,14 @@ interface Props {
   categoriaAtual?: Categoria;
   /** Classe extra no <main>. */
   mainClass?: string;
+  /** `true` → sem rodapé (telas de aplicativo que ocupam a janela inteira, como /contatos). */
+  semRodape?: boolean;
 }
 
 const DESCRICAO_PADRAO =
   'Peças de PC com preço próprio definido pelo desempenho: processadores, placas de vídeo e mais, no PIX ou em 10× sem juros.';
 
-const { title, noindex = false, categoriaAtual, mainClass } = Astro.props;
+const { title, noindex = false, categoriaAtual, mainClass, semRodape = false } = Astro.props;
 // Lê o apelido obsoleto sem acionar o aviso de depreciação aqui dentro (o aviso fica para quem ainda o usa).
 const apelido: unknown = Reflect.get(Astro.props, 'description');
 const description = (Astro.props.descricao ?? (typeof apelido === 'string' ? apelido : '')).trim() || DESCRICAO_PADRAO;
@@ -123,7 +125,7 @@ const imagemSocial = raizCanonica ? `${raizCanonica}/og/techstore.jpg` : undefin
       <slot />
     </main>
 
-    <SiteFooter />
+    {!semRodape && <SiteFooter />}
     <TabBar />
 
     <!-- Filtro do liquid glass (camada 7). Só é usado com html.liquid-ok (Chromium). -->

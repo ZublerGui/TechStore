@@ -82,7 +82,7 @@ for (const [nome, opts] of [['celular 390', CELULAR], ['tablet 768', TABLET]] as
 }
 
 test.describe('celular 390: navegação com o polegar', () => {
-  test('barra inferior fixa com Início, Buscar, Monte seu PC e Carrinho; cabeçalho só com marca e categorias', async ({ browser, browserName }) => {
+  test('barra inferior fixa com Início, Buscar, Monte seu PC e Carrinho; cabeçalho só com marca e botão Peças', async ({ browser, browserName }) => {
     const { ctx, page } = await abrir(browser, browserName, CELULAR);
     await page.goto('/placas-de-video');
     const barra = page.getByRole('navigation', { name: 'Atalhos' });
@@ -91,9 +91,23 @@ test.describe('celular 390: navegação com o polegar', () => {
     expect(caixa.y + caixa.height, 'presa embaixo').toBeGreaterThanOrEqual(844 - 1);
     await expect(barra.getByRole('link')).toHaveCount(4);
     await expect(page.locator('.site-header__acoes')).toBeHidden();
-    // categorias do cabeçalho: faixa rolável com as 8, a atual marcada
+    // categorias: botão "Peças" abre a folha com as 8 (sem arrastar para o lado), a atual marcada
+    const pecas = page.getByRole('button', { name: /Peças/ });
+    await expect(pecas).toBeVisible();
+    expect((await pecas.boundingBox())!.height, 'alvo ≥ 44 px').toBeGreaterThanOrEqual(44);
     await expect(page.locator('.cat-nav__link')).toHaveCount(8);
-    await expect(page.locator('.cat-nav__link[aria-current="page"]')).toHaveText('Placas de vídeo');
+    await expect(page.locator('.cat-nav__link').first()).toBeHidden();
+    await pecas.click();
+    const painel = page.locator('#pecas-painel');
+    await expect(painel).toBeVisible();
+    for (const link of await painel.getByRole('link').all()) await expect(link).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem rolagem lateral').toBe(true);
+    await expect(painel.locator('[aria-current="page"]')).toContainText('Placas de vídeo');
+    await page.keyboard.press('Escape');
+    await expect(painel).toBeHidden();
+    await pecas.click();
+    await painel.getByRole('link', { name: /Coolers/ }).click();
+    await expect(page).toHaveURL(/\/coolers\/?$/);
 
     await barra.getByRole('link', { name: 'Buscar' }).click();
     await expect(page).toHaveURL(/\/busca\/?$/);
