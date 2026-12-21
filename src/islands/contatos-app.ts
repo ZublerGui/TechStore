@@ -8,7 +8,6 @@ import { adicionar as adicionarAoCarrinho } from '../lib/cart/store.ts';
 import type { MapaCarrinho, ProdutoCarrinho } from '../lib/cart/totais.ts';
 import { ROTULO_CATEGORIA, normalizar } from '../lib/catalog/consulta.ts';
 import { formatBRL } from '../lib/catalog/preco.ts';
-import { CATEGORIAS } from '../lib/catalog/types.ts';
 import type { Categoria, Produto } from '../lib/catalog/types.ts';
 import { checarSelecao, rotuloStatus, selecaoDeProdutos, statusGeral } from '../lib/compat/index.ts';
 import { ClienteContatos, criarConta, ErroApi, linkConvite } from '../lib/contatos/cliente.ts';
@@ -55,7 +54,7 @@ const CHAVE_VISTO = 'techstore:contatos:visto:v1';
 const SYNC_MS = 3000;
 const SYNC_ERRO_MS = 15000;
 type Ferramenta = 'peca' | 'proposta' | null;
-type Vista = 'lista' | 'conversa';
+type Vista = 'lista' | 'conversa' | 'painel';
 
 const hora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const dia = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -100,6 +99,7 @@ const ICO = {
   compartilhar: 'M12 4v11M7 9l5-5 5 5M5 14v6h14v-6',
   convite: 'M4 6h16v12H4zM4 7l8 6 8-6',
   ok: 'M5 12.5 10 17l9-10',
+  painel: 'M4 4h16v16H4zM4 9h16M9 9v11',
   chave: 'M8 15a4 4 0 1 1 3.9-5H21v3h-2v2h-3v-2h-4.1A4 4 0 0 1 8 15z',
 };
 
@@ -192,13 +192,13 @@ class ContatosApp extends HTMLElement {
   // ---- conta -----------------------------------------------------------------------------------
 
   private renderAtivacao(erroMsg = '') {
-    const nome = h('input', { id: 'ct-conta-nome', class: 'control', required: true, maxlength: NOME_CONTA_MAX, autocomplete: 'name', placeholder: 'ex.: Guilherme', 'aria-describedby': 'ct-conta-dica ct-conta-erro' });
+    const nome = h('input', { id: 'ct-conta-nome', class: 'control', required: true, maxlength: NOME_CONTA_MAX, autocomplete: 'name', placeholder: 'ex.: Guilherme', 'aria-describedby': 'ct-conta-erro' });
     const erro = h('p', { class: 'field__error', id: 'ct-conta-erro', hidden: !erroMsg }, erroMsg);
     const enviar = h('button', { type: 'submit', class: 'btn btn--primario' }, h('span', { class: 'btn__label' }, 'Ativar meus Contatos'));
     const form = h(
       'form',
       { class: 'ct-ativar__form', novalidate: true, 'aria-label': 'Ativar Contatos' },
-      h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'ct-conta-nome' }, 'Como você quer aparecer para os contatos?'), nome, h('p', { class: 'field__hint', id: 'ct-conta-dica' }, 'É o nome que aparece em cima das suas mensagens.'), erro),
+      h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'ct-conta-nome' }, 'Como você quer aparecer para os contatos?'), nome, erro),
       enviar,
     );
     form.addEventListener('submit', async (e) => {
@@ -253,15 +253,7 @@ class ContatosApp extends HTMLElement {
       h(
         'section',
         { class: 'ct-ativar ct-pane', 'aria-labelledby': 'ct-ativar-t' },
-        h('p', { class: 'caption' }, 'Conversa de compra'),
         h('h2', { id: 'ct-ativar-t', class: 'ct-boasvindas__t', tabindex: '-1' }, 'Negocie peças ', h('span', { class: 'keyword' }, 'sem cair em cilada.')),
-        h(
-          'ol',
-          { class: 'ct-passos', role: 'list' },
-          h('li', {}, h('span', {}, h('b', {}, 'Adicione o contato'), ' com nome e telefone e mande o convite para ele uma vez.')),
-          h('li', {}, h('span', {}, h('b', {}, 'Converse daqui mesmo.'), ' Ele recebe e responde pelo Telegram, com fotos e vídeos; tudo volta para esta tela.')),
-          h('li', {}, h('span', {}, h('b', {}, 'Proposta com botões.'), ' Ele aceita, recusa ou faz contraproposta, e cada valor é comparado com o preço TechStore.')),
-        ),
         form,
         h('details', { class: 'ct-ativar__mais' }, h('summary', {}, 'Já tenho uma chave de acesso'), formChave),
       ),
@@ -425,15 +417,9 @@ class ContatosApp extends HTMLElement {
     const nome = h('input', { id: 'ct-nome', name: 'nome', class: 'control', required: true, maxlength: NOME_MAX, autocomplete: 'off', 'aria-describedby': 'ct-nome-erro' });
     const tel = h('input', {
       id: 'ct-tel', name: 'telefone', type: 'tel', class: 'control num', required: true, inputmode: 'tel', autocomplete: 'off',
-      placeholder: '(11) 98765-4321', 'aria-describedby': 'ct-tel-dica ct-tel-erro',
+      placeholder: '(11) 98765-4321', 'aria-describedby': 'ct-tel-erro',
     });
     const papel = h('select', { id: 'ct-papel', name: 'papel', class: 'control' }, ...PAPEIS.map((p) => h('option', { value: p }, ROTULO_PAPEL[p])));
-    const interesses = h(
-      'fieldset',
-      { class: 'ct-interesses' },
-      h('legend', { class: 'field__label' }, 'Peças que ele vende ou que você quer'),
-      h('div', { class: 'ct-chips' }, ...CATEGORIAS.map((c) => h('label', { class: 'ct-chip' }, h('input', { type: 'checkbox', name: 'interesses', value: c }), h('span', {}, ROTULO_CATEGORIA[c])))),
-    );
     const erro = (id: string) => h('p', { class: 'field__error', id, hidden: true });
     const form = h(
       'form',
@@ -444,11 +430,9 @@ class ContatosApp extends HTMLElement {
         { class: 'field' },
         h('label', { class: 'field__label', for: 'ct-tel' }, 'Telefone', h('span', { class: 'field__req', 'aria-hidden': 'true' }, ' *')),
         tel,
-        h('p', { class: 'field__hint', id: 'ct-tel-dica' }, 'DDD + número. Outro país: comece com +. Ele confirma o número no Telegram.'),
         erro('ct-tel-erro'),
       ),
       h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'ct-papel' }, 'Quem é'), h('span', { class: 'select' }, papel)),
-      interesses,
       h('div', { class: 'ct-novo__acoes' }, h('button', { type: 'submit', class: 'btn btn--primario btn--sm' }, h('span', { class: 'btn__label' }, 'Salvar contato')), botao('Cancelar', 'btn btn--ghost btn--sm', () => this.alternarFormNovo(false))),
     );
     form.addEventListener('submit', (e) => {
@@ -508,7 +492,7 @@ class ContatosApp extends HTMLElement {
     this.formNovo.reset();
     this.formNovo.hidden = true;
     this.btnNovo.setAttribute('aria-expanded', 'false');
-    this.avisar(`${n} adicionado. Envie o convite para começar a conversa.`);
+    this.avisar(`${n} adicionado.`);
     if (novo) this.abrirConversa(novo.id);
     else this.renderTudo();
   }
@@ -530,6 +514,16 @@ class ContatosApp extends HTMLElement {
     this.marcarVisto(id);
     this.renderTudo();
     this.paneConversa.querySelector<HTMLElement>('#ct-conv-t')?.focus();
+  }
+
+  private abrirPainel() {
+    this.irPara('painel');
+    this.panePainel.querySelector<HTMLElement>('#ct-painel-t')?.focus();
+  }
+
+  private voltarParaConversa() {
+    this.irPara('conversa');
+    this.paneConversa.querySelector<HTMLElement>('.ct-painel-btn')?.focus();
   }
 
   private voltarParaLista() {
@@ -572,7 +566,7 @@ class ContatosApp extends HTMLElement {
         { class: 'ct-conta__det', open: aberto },
         h('summary', {}, svg(ICO.chave), h('span', {}, 'Você aparece como ', h('b', {}, nome || '—'))),
         formNome,
-        h('p', { class: 'field__hint' }, 'Para usar em outro aparelho (celular, outro navegador), entre lá com esta chave. Guarde-a: sem ela, a conta não volta.'),
+        h('p', { class: 'field__hint' }, 'Sua chave: use para entrar em outro aparelho.'),
         chave,
         h('div', { class: 'ct-novo__acoes' }, copiar, botao('Sair deste aparelho', 'btn btn--ghost btn--sm', () => this.sairDaConta())),
       ),
@@ -591,7 +585,7 @@ class ContatosApp extends HTMLElement {
       : todos;
 
     if (todos.length === 0) {
-      this.ulContatos.replaceChildren(h('li', { class: 'ct-vazio-lista' }, 'Nenhum contato ainda. Adicione o primeiro vendedor, loja ou técnico.'));
+      this.ulContatos.replaceChildren(h('li', { class: 'ct-vazio-lista' }, 'Nenhum contato ainda.'));
       return;
     }
     if (visiveis.length === 0) {
@@ -602,12 +596,11 @@ class ContatosApp extends HTMLElement {
       ...visiveis.map((c) => {
         const ultima = ultimaMensagem(this.estado, c.id);
         const conversa = conversaDe(this.estado, c.id);
-        const feitos = (this.estado.checklist[c.id] ?? []).filter((i) => CHECKLIST_COMPRA.some((x) => x.id === i)).length;
         const risco = alertasDoContato(c, conversa).some((a) => a.nivel === 'alto');
         const novas = c.id === this.ativo && this.vista === 'conversa' ? 0 : naoLidas(this.estado, c.id, this.visto[c.id]);
         const previa = ultima
           ? `${ultima.autor === 'eu' ? 'Você: ' : ''}${ultima.texto.split('\n')[0]}`
-          : c.status === 'convidado' ? 'Convite ainda não aberto' : formatarTelefone(c.telefone);
+          : c.status === 'convidado' ? 'Convite pendente' : c.status === 'saiu' ? 'Saiu da conversa' : formatarTelefone(c.telefone);
         const b = h(
           'button',
           { type: 'button', class: 'ct-item', 'aria-current': c.id === this.ativo ? 'true' : undefined },
@@ -623,27 +616,13 @@ class ContatosApp extends HTMLElement {
               novas ? h('span', { class: 'ct-item__novas num', 'aria-label': `${novas} ${novas === 1 ? 'mensagem nova' : 'mensagens novas'}` }, String(novas)) : null,
             ),
             h('span', { class: 'ct-item__previa' }, previa),
-            h(
-              'span',
-              { class: 'ct-item__meta caption' },
-              this.rotuloStatus(c),
-              h('span', { class: 'ct-item__ck num' }, ` · ${feitos}/${CHECKLIST_COMPRA.length} verificações`),
-              risco ? h('span', { class: 'ct-item__risco' }, svg(ICO.alerta), ' risco') : null,
-            ),
+            risco ? h('span', { class: 'ct-item__meta caption' }, h('span', { class: 'ct-item__risco' }, svg(ICO.alerta), ' risco')) : null,
           ),
         );
         b.addEventListener('click', () => this.abrirConversa(c.id));
         return h('li', {}, b);
       }),
     );
-  }
-
-  private rotuloStatus(c: Contato): string {
-    if (c.status === 'convidado') return 'Convite pendente';
-    if (c.status === 'saiu') return 'Saiu da conversa';
-    if (c.verificado === 'sim') return 'Número confirmado';
-    if (c.verificado === 'nao') return 'Número diferente';
-    return 'Conectado';
   }
 
   private renderConversa() {
@@ -659,15 +638,7 @@ class ContatosApp extends HTMLElement {
         h(
           'div',
           { class: 'ct-boasvindas' },
-          h('p', { class: 'caption' }, 'Conversa de compra'),
-          h('h2', { id: 'ct-conv-t', class: 'ct-boasvindas__t', tabindex: '-1' }, 'Negocie peças ', h('span', { class: 'keyword' }, 'sem cair em cilada.')),
-          h(
-            'ol',
-            { class: 'ct-passos', role: 'list' },
-            h('li', {}, h('span', {}, h('b', {}, 'Adicione o contato'), ' com nome e telefone: vendedor, loja, técnico ou amigo.')),
-            h('li', {}, h('span', {}, h('b', {}, 'Mande o convite uma vez.'), ' Ele abre o bot da TechStore no Telegram e a conversa fica ligada aqui.')),
-            h('li', {}, h('span', {}, h('b', {}, 'Anexe peças e faça propostas.'), ' Ele responde com texto, fotos, vídeos ou pelos botões; o painel aponta golpe e checa compatibilidade.')),
-          ),
+          h('h2', { id: 'ct-conv-t', class: 'ct-boasvindas__t', tabindex: '-1' }, this.estado.contatos.length === 0 ? 'Adicione seu primeiro contato' : 'Escolha um contato'),
           this.estado.contatos.length === 0 ? botao('Adicionar o primeiro contato', 'btn btn--primario', () => this.alternarFormNovo(true), {}, ICO.mais) : null,
         ),
       );
@@ -708,7 +679,7 @@ class ContatosApp extends HTMLElement {
           ? h('span', { class: 'ct-selo ct-selo--ok' }, svg(ICO.ok), 'número confirmado')
           : c.verificado === 'nao'
             ? h('span', { class: 'ct-selo ct-selo--alerta' }, svg(ICO.alerta), `confirmou ${formatarTelefone(c.telefoneTg ?? '')}`)
-            : h('span', { class: 'ct-selo' }, 'número ainda não confirmado')
+            : h('span', { class: 'ct-selo' }, 'número não confirmado')
         : h('span', { class: 'ct-selo ct-selo--pendente' }, c.status === 'saiu' ? 'saiu da conversa' : 'convite pendente');
 
     topo.replaceChildren(
@@ -718,16 +689,10 @@ class ContatosApp extends HTMLElement {
         'div',
         { class: 'ct-conv__id' },
         h('h2', { id: 'ct-conv-t', class: 'ct-conv__nome', tabindex: '-1' }, c.nome),
-        h(
-          'p',
-          { class: 'ct-conv__meta caption' },
-          h('span', { class: 'num' }, formatarTelefone(c.telefone)),
-          ` · ${ROTULO_PAPEL[c.papel]}`,
-          c.tgNome && c.tgNome !== c.nome ? ` · no Telegram: ${c.tgNome}` : '',
-        ),
+        h('p', { class: 'ct-conv__meta caption' }, h('span', { class: 'num' }, formatarTelefone(c.telefone))),
         selo,
       ),
-      h('div', { class: 'ct-conv__acoes' }, remover),
+      h('div', { class: 'ct-conv__acoes' }, botao('Painel', 'btn btn--ghost btn--sm ct-painel-btn', () => this.abrirPainel(), { 'aria-label': 'Painel da compra' }, ICO.painel), remover),
     );
   }
 
@@ -738,7 +703,7 @@ class ContatosApp extends HTMLElement {
         'div',
         { class: 'ct-convite' },
         h('p', { class: 'caption' }, c.status === 'saiu' ? `${primeiroNome(c.nome)} saiu da conversa` : 'Convite'),
-        h('p', {}, c.status === 'saiu' ? 'Para voltar a conversar, gere um convite novo e mande para ele.' : 'Gerando o convite…'),
+        c.status === 'saiu' ? null : h('p', {}, 'Gerando o convite…'),
         c.status === 'saiu' ? botao('Gerar convite novo', 'btn btn--primario btn--sm', () => void this.acao('convite', { contatoId: c.id }).then(() => this.renderTudo()), {}, ICO.convite) : null,
       );
     }
@@ -751,7 +716,6 @@ class ContatosApp extends HTMLElement {
       'div',
       { class: 'ct-convite' },
       h('p', { class: 'caption' }, `Convite para ${primeiroNome(c.nome)}`),
-      h('p', {}, 'Mande este link para ele por SMS, e-mail ou como preferir. Quando ele abrir, a conversa liga e o que você escrever até lá sai na hora.'),
       h('input', { class: 'control num ct-convite__link', readonly: true, value: link, 'aria-label': `Link do convite para ${c.nome}` }),
       h('div', { class: 'ct-novo__acoes' }, botao('Copiar convite', 'btn btn--primario btn--sm', () => void this.copiar(texto, 'Convite copiado.'), {}, ICO.copiar), share),
     );
@@ -778,7 +742,7 @@ class ContatosApp extends HTMLElement {
     const convite = this.cardConvite(c);
     if (convite) itens.push(h('li', { class: 'ct-log__convite' }, convite));
     if (conversa.length === 0) {
-      itens.push(h('li', { class: 'ct-log__vazio' }, h('p', {}, `Comece a conversa com ${c.nome}.`), h('p', { class: 'caption' }, 'Use uma pergunta rápida, anexe uma peça ou faça uma proposta.')));
+      itens.push(h('li', { class: 'ct-log__vazio' }, h('p', {}, `Comece a conversa com ${primeiroNome(c.nome)}.`)));
     }
     let diaAtual = '';
     for (const m of conversa) {
@@ -812,10 +776,10 @@ class ContatosApp extends HTMLElement {
           h('p', { class: 'ct-prop__nome' }, p?.nome ?? m.titulo ?? 'Peça'),
           h('p', { class: 'ct-prop__valor num' }, formatBRL(m.valor), h('span', { class: 'ct-prop__pix' }, ' no PIX')),
           ref ? h('p', { class: 'ct-prop__ref num' }, `TechStore (nova): ${formatBRL(ref)}`) : null,
-          av ? h('p', { class: `ct-faixa ct-faixa--${av.faixa}` }, h('b', {}, ROTULO_FAIXA[av.faixa]), ` ${av.mensagem}`) : null,
+          av ? h('p', { class: `ct-faixa ct-faixa--${av.faixa}` }, h('b', {}, ROTULO_FAIXA[av.faixa])) : null,
           m.autor === 'eu'
             ? h('p', { class: `ct-prop__estado${resposta ? (resposta.aceite ? ' ct-prop__estado--ok' : ' ct-prop__estado--nao') : ''}` },
-                resposta ? (resposta.aceite ? 'Aceita' : 'Recusada') : m.entrega === 'enviada' ? `${primeiroNome(c.nome)} pode aceitar, recusar ou fazer contraproposta` : '')
+                resposta ? (resposta.aceite ? 'Aceita' : 'Recusada') : m.entrega === 'enviada' ? 'aguardando resposta' : '')
             : null,
         ),
       );
@@ -850,7 +814,7 @@ class ContatosApp extends HTMLElement {
         : m.entrega === 'enviada'
           ? h('span', { class: 'ct-entrega ct-entrega--ok' }, svg(ICO.ok), 'entregue')
           : m.entrega === 'fila'
-            ? h('span', { class: 'ct-entrega' }, 'na fila: sai quando ele abrir o convite')
+            ? h('span', { class: 'ct-entrega' }, 'na fila')
             : h(
                 'span',
                 { class: 'ct-entrega ct-entrega--falhou' },
@@ -957,7 +921,7 @@ class ContatosApp extends HTMLElement {
 
   private placeholder(c: Contato): string {
     if (c.status === 'conectado') return 'Escreva uma mensagem';
-    return c.status === 'saiu' ? `${primeiroNome(c.nome)} saiu: gere um convite novo` : `Escreva: fica na fila até ${primeiroNome(c.nome)} abrir o convite`;
+    return c.status === 'saiu' ? `${primeiroNome(c.nome)} saiu: gere um convite novo` : 'Escreva uma mensagem';
   }
 
   private atualizarPlaceholder() {
@@ -1188,19 +1152,14 @@ class ContatosApp extends HTMLElement {
 
   private renderPainel() {
     const c = this.contato;
-    const titulo = h('h2', { id: 'ct-painel-t', class: 'ct-pane__t' }, 'Painel da compra');
+    const titulo = h(
+      'div',
+      { class: 'ct-painel__topo' },
+      c ? botao('Conversa', 'btn btn--ghost btn--sm ct-painel__voltar', () => this.voltarParaConversa(), { 'aria-label': `Voltar para a conversa com ${c.nome}` }, ICO.voltar) : null,
+      h('h2', { id: 'ct-painel-t', class: 'ct-pane__t', tabindex: '-1' }, 'Painel da compra'),
+    );
     if (!c) {
-      this.panePainel.replaceChildren(
-        titulo,
-        h(
-          'ul',
-          { class: 'ct-dicas', role: 'list' },
-          h('li', {}, h('b', {}, 'Proposta x preço TechStore. '), 'Todo valor negociado é comparado com o preço da mesma peça nova na loja.'),
-          h('li', {}, h('b', {}, 'Número confirmado. '), 'O contato confirma o próprio número no Telegram; se não bater com o cadastrado, o painel avisa.'),
-          h('li', {}, h('b', {}, 'Alerta de golpe. '), 'Sinal adiantado, conta de outra pessoa, pressa e "sem nota" acendem o alerta.'),
-          h('li', {}, h('b', {}, 'Compatibilidade. '), 'Peças anexadas na conversa são checadas entre si: soquete, memória, fonte e gabinete.'),
-        ),
-      );
+      this.panePainel.replaceChildren(titulo, h('p', { class: 'ct-sec__vazio' }, 'Abra uma conversa para ver propostas, alertas e o checklist.'));
       return;
     }
     const conversa = conversaDe(this.estado, c.id);
@@ -1210,7 +1169,7 @@ class ContatosApp extends HTMLElement {
     // peças em negociação
     const secPecas = h('section', { class: 'ct-sec', 'aria-labelledby': 'ct-sec-pecas' }, h('h3', { id: 'ct-sec-pecas', class: 'ct-sec__t caption' }, 'Peças em negociação'));
     if (pecas.length === 0) {
-      secPecas.append(h('p', { class: 'ct-sec__vazio' }, 'Anexe uma peça ou faça uma proposta para comparar com o preço TechStore.'));
+      secPecas.append(h('p', { class: 'ct-sec__vazio' }, 'Anexe uma peça ou faça uma proposta.'));
     } else {
       secPecas.append(
         h(
@@ -1248,9 +1207,7 @@ class ContatosApp extends HTMLElement {
     // compatibilidade
     const secCompat = h('section', { class: 'ct-sec', 'aria-labelledby': 'ct-sec-compat' }, h('h3', { id: 'ct-sec-compat', class: 'ct-sec__t caption' }, 'Compatibilidade'));
     const resultados = checarSelecao(selecaoDeProdutos(pecas.map(({ p }) => comoProduto(p))));
-    if (resultados.length === 0) {
-      secCompat.append(h('p', { class: 'ct-sec__vazio' }, 'Com 2 peças que se encaixam (ex.: processador e placa-mãe) a compatibilidade é checada aqui.'));
-    } else {
+    if (resultados.length > 0) {
       const geral = statusGeral(resultados);
       secCompat.append(
         h('p', { class: `ct-compat-geral ct-st--${geral}` }, rotuloStatus(geral)),
@@ -1266,11 +1223,7 @@ class ContatosApp extends HTMLElement {
       }
     }
     const secAlertas = h('section', { class: 'ct-sec', 'aria-labelledby': 'ct-sec-alertas' }, h('h3', { id: 'ct-sec-alertas', class: 'ct-sec__t caption' }, `Alertas${alertas.length ? ` (${alertas.length})` : ''}`));
-    secAlertas.append(
-      alertas.length
-        ? h('ul', { class: 'ct-alertas', role: 'list' }, ...alertas.map((a) => h('li', { class: `ct-alerta ct-alerta--${a.nivel}` }, svg(ICO.alerta), h('div', {}, h('b', {}, a.titulo), h('p', {}, a.dica)))))
-        : h('p', { class: 'ct-sec__vazio' }, 'Nada suspeito nas respostas até agora.'),
-    );
+    secAlertas.append(h('ul', { class: 'ct-alertas', role: 'list' }, ...alertas.map((a) => h('li', { class: `ct-alerta ct-alerta--${a.nivel}` }, svg(ICO.alerta), h('div', {}, h('b', {}, a.titulo), h('p', {}, a.dica))))));
 
     // checklist
     const feitos = new Set(this.estado.checklist[c.id] ?? []);
@@ -1280,13 +1233,13 @@ class ContatosApp extends HTMLElement {
     const secCk = h(
       'section',
       { class: 'ct-sec', 'aria-labelledby': 'ct-sec-ck' },
-      h('h3', { id: 'ct-sec-ck', class: 'ct-sec__t caption' }, 'Checklist de compra segura ', h('span', { class: 'num' }, `${n}/${CHECKLIST_COMPRA.length}`)),
+      h('h3', { id: 'ct-sec-ck', class: 'ct-sec__t caption' }, 'Checklist ', h('span', { class: 'num' }, `${n}/${CHECKLIST_COMPRA.length}`)),
       h('span', { class: 'ct-progresso', 'aria-hidden': 'true' }, barra),
       h(
         'ul',
         { class: 'ct-ck', role: 'list' },
         ...CHECKLIST_COMPRA.map((item) => {
-          const input = h('input', { type: 'checkbox', id: `ct-ck-${item.id}`, checked: feitos.has(item.id), 'aria-describedby': `ct-ck-${item.id}-d` });
+          const input = h('input', { type: 'checkbox', id: `ct-ck-${item.id}`, checked: feitos.has(item.id) });
           input.addEventListener('change', async () => {
             input.disabled = true;
             await this.acao('checklist', { contatoId: c.id, item: item.id, marcado: input.checked });
@@ -1297,14 +1250,14 @@ class ContatosApp extends HTMLElement {
           return h(
             'li',
             {},
-            h('label', { class: 'ct-ck__item', for: `ct-ck-${item.id}` }, input, h('span', { class: 'ct-ck__box', 'aria-hidden': 'true' }), h('span', {}, item.rotulo)),
-            h('p', { class: 'ct-ck__dica', id: `ct-ck-${item.id}-d` }, item.dica),
+            h('label', { class: 'ct-ck__item', for: `ct-ck-${item.id}`, title: item.dica }, input, h('span', { class: 'ct-ck__box', 'aria-hidden': 'true' }), h('span', {}, item.rotulo)),
           );
         }),
       ),
     );
 
-    this.panePainel.replaceChildren(titulo, secAlertas, secPecas, secCompat, secCk);
+    // só o que tem conteúdo: alertas e compatibilidade aparecem quando existem
+    this.panePainel.replaceChildren(titulo, ...(alertas.length ? [secAlertas] : []), secPecas, ...(resultados.length ? [secCompat] : []), secCk);
   }
 }
 
