@@ -12,7 +12,7 @@ test.describe('fluxo de compra', () => {
     const hrefs = await page.locator('a[href^="/"]').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).getAttribute('href')!.replace(/\/$/, '')));
     const cats = [...new Set(hrefs.filter((h) => ordem.includes(h.slice(1))))].map((h) => h.slice(1));
     expect(cats).toEqual(ordem);
-    await page.locator('a[href="/processadores"]').first().click();
+    await page.locator('a[href="/processadores"]:visible').first().click();
     await expect(page).toHaveURL(/\/processadores\/?$/);
   });
 

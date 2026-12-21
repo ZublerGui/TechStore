@@ -230,10 +230,10 @@ test('resize 1280 → 650 → 500 → 1280 continua completo sem recarregar', as
 test('header: cada botão com a própria borda 1 px opaca; borda 1 px opaca e ≥ 3:1 nos demais controles', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  // botões do cabeçalho (categorias, Monte seu PC, Buscar, Carrinho): todos com borda própria visível em repouso
+  // botões do cabeçalho (Peças, Monte seu PC, Buscar, Carrinho): todos com borda própria visível em repouso
   const hdr = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.site-header .hdr-btn')].filter((e) => e.getBoundingClientRect().width > 0)
     .map((e) => ({ id: (e.textContent ?? '').trim().slice(0, 14), borda: getComputedStyle(e).borderTopColor, larg: getComputedStyle(e).borderTopWidth })));
-  expect(hdr.length, '8 categorias + 3 ações').toBe(11);
+  expect(hdr.length, 'Peças + 3 ações').toBe(4);
   for (const x of hdr) expect(x.larg === '1px' && !/rgba\(.*, 0\)$/.test(x.borda), `borda própria: ${x.id} (${x.borda} ${x.larg})`).toBe(true);
   await page.goto('/styleguide');
   const demais = await page.evaluate(() => {

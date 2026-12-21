@@ -11,12 +11,26 @@ import ShopLayout from '../components/shop/ShopLayout.astro';
 import Button from '../components/ui/Button.astro';
 import { url } from '../lib/url.ts';
 import '../styles/fields.css';
+
+/** Suporte (pedido do dono, 21/12/2026): os erros mais comuns, cada um com a solução em uma ou duas frases. */
+const SUPORTE: readonly { problema: string; solucao: string }[] = [
+  { problema: 'Meu contato não recebeu o convite', solucao: 'Abra a conversa, toque em "Copiar convite" e mande o link por SMS, e-mail ou outro app. Ele precisa ter o Telegram instalado.' },
+  { problema: 'A mensagem ficou "na fila"', solucao: 'É normal: ela sai sozinha assim que o contato abrir o convite.' },
+  { problema: 'A mensagem aparece como "não entregue"', solucao: 'Toque em "Tentar de novo". Se continuar, o contato bloqueou o bot: gere um convite novo e mande para ele.' },
+  { problema: 'O contato saiu da conversa', solucao: 'Toque em "Gerar convite novo" na conversa e mande o link de novo para ele.' },
+  { problema: 'Aparece "Sem conexão"', solucao: 'Confira sua internet. O site tenta de novo sozinho, e suas conversas continuam salvas.' },
+  { problema: 'O número do contato não bate', solucao: 'O contato confirmou no Telegram um número diferente do que você cadastrou. Desconfie e não pague nada antes de conferir quem é.' },
+  { problema: 'Troquei de aparelho e sumiram meus contatos', solucao: 'Toque em "Já tenho uma chave de acesso" e cole a sua chave. Ela fica em "Você aparece como…", no fim da lista de contatos.' },
+  { problema: 'A foto ou o vídeo não carrega', solucao: 'Atualize a página. Arquivos acima de 20 MB não chegam pelo Telegram: peça uma versão menor.' },
+  { problema: 'Acho que é golpe', solucao: 'Não pague sinal adiantado nem para conta de outra pessoa. Prefira entrega em mãos e siga o checklist do painel da compra.' },
+];
 ---
 
 <ShopLayout
   title="Contatos"
   descricao="Converse com vendedores, lojas e técnicos daqui do site: peças, propostas com botões, número confirmado, alerta de golpe e checklist de compra."
   noindex
+  semRodape
   mainClass="ct-main"
 >
   <div class="ct-fundo" aria-hidden="true">
@@ -25,26 +39,44 @@ import '../styles/fields.css';
     <span class="ct-fundo__grade"></span>
   </div>
 
-  <div class="grid-14 ct">
-    <header class="col-full ct-topo">
-      <p class="caption"><b>Contatos</b> · conversa de compra de hardware</p>
+  <div class="ct">
+    <header class="ct-topo">
       <h1 class="ct-topo__t">Contatos</h1>
-      <p class="ct-topo__lead">
-        Seus vendedores, lojas e técnicos num lugar só, conversando daqui mesmo. Anexe peças, o carrinho ou o Monte seu
-        PC, faça propostas que eles respondem com um toque e veja cada valor comparado ao preço TechStore. O painel
-        confirma o número de quem está do outro lado e avisa quando algo cheira a golpe.
-      </p>
+      <button class="btn btn--ghost btn--sm ct-suporte-btn" type="button" popovertarget="ct-suporte">
+        <svg class="ct-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" /></svg>
+        <span class="btn__label">Suporte</span>
+      </button>
     </header>
 
-    <div class="col-full">
-      <contatos-app class="ct-app">
-        <p class="ct-carregando caption">Carregando seus contatos…</p>
-        <noscript>
-          <p>O Contatos precisa de JavaScript para carregar seus contatos e conversas.</p>
-          <Button variant="ghost" href={url('/')}>Voltar para a loja</Button>
-        </noscript>
-      </contatos-app>
+    <contatos-app class="ct-app">
+      <p class="ct-carregando caption">Carregando seus contatos…</p>
+      <noscript>
+        <p>O Contatos precisa de JavaScript para carregar seus contatos e conversas.</p>
+        <Button variant="ghost" href={url('/')}>Voltar para a loja</Button>
+      </noscript>
+    </contatos-app>
+  </div>
+
+  <div id="ct-suporte" class="ct-suporte" popover aria-labelledby="ct-suporte-t">
+    <div class="ct-suporte__topo">
+      <h2 id="ct-suporte-t" class="ct-suporte__t">Suporte</h2>
+      <button class="ct-suporte__fechar" type="button" popovertarget="ct-suporte" popovertargetaction="hide" aria-label="Fechar">
+        <svg class="ct-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
     </div>
+    <p class="ct-suporte__lead">Qual é o problema?</p>
+    <ul class="ct-suporte__lista" role="list">
+      {
+        SUPORTE.map((s) => (
+          <li>
+            <details class="ct-suporte__item" name="ct-suporte">
+              <summary>{s.problema}</summary>
+              <p>{s.solucao}</p>
+            </details>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 
   <script>
@@ -109,26 +141,44 @@ import '../styles/fields.css';
       .ct-fundo__onda { animation: none; }
     }
 
-    .ct { row-gap: var(--space-m); padding-block: var(--space-l) var(--space-2xl); }
-    .ct-topo { display: grid; gap: var(--space-2xs); }
+    /* Tela de aplicativo: ocupa exatamente a janela abaixo do cabeçalho (e acima da TabBar no celular). A página não
+       rola; só a lista, a conversa e o painel rolam por dentro, até o fim do que há para ver. */
+    .ct {
+      --ct-baixo: 0px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      box-sizing: border-box;
+      height: calc(100dvh - var(--header-h) - var(--ct-baixo));
+      min-height: 30rem;
+      max-width: var(--page-max);
+      margin-inline: auto;
+      padding: var(--space-s) var(--page-pad);
+    }
+    .ct-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); }
     .ct-topo__t {
-      font-size: var(--step-5);
+      font-size: var(--step-3);
       font-weight: 800;
       font-stretch: var(--wdth-condensed);
-      line-height: var(--leading-tight);
+      line-height: 1;
       color: var(--green);
     }
-    .ct-topo__lead { color: var(--text-muted); max-width: var(--measure); }
+    .ct-app { flex: 1; min-height: 0; }
     .ct-carregando { padding: var(--space-l); }
 
     /* ── grade de 3 painéis ──────────────────────────────────────────────── */
-    .ct-app { display: block; min-width: 0; }
+    .ct-app { display: flex; flex-direction: column; min-width: 0; }
     .ct-grade {
+      flex: 1;
+      min-height: 0;
       display: grid;
       gap: var(--space-s);
       grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr) minmax(17rem, 21rem);
-      height: clamp(36rem, calc(100svh - var(--header-h) - 5rem), 60rem);
+      grid-template-rows: minmax(0, 1fr);
     }
+    .ct-grade .ct-painel__voltar, .ct-grade .ct-painel-btn { display: none; }
+    .ct-painel__topo { display: flex; align-items: center; gap: var(--space-2xs); }
+    .ct-painel__topo .ct-pane__t:focus { outline: none; }
     .ct-grade > * { min-width: 0; min-height: 0; }
     .ct-pane {
       display: flex;
@@ -281,6 +331,8 @@ import '../styles/fields.css';
       background:
         radial-gradient(circle at 1px 1px, color-mix(in oklch, var(--green) 10%, transparent) 1px, transparent 1.5px) 0 0 / 1.25rem 1.25rem;
     }
+    /* contém os .sr-only (absolutos) de cada bolha: sem isso eles escapam do log e esticam a página */
+    .ct-log, .ct-msg { position: relative; }
     .ct-log:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
     .ct-log__vazio { margin: auto; text-align: center; color: var(--text-muted); display: grid; gap: var(--space-3xs); }
     .ct-dia {
@@ -593,32 +645,92 @@ import '../styles/fields.css';
     .ct-midia__carregando { min-height: 6rem; display: grid; place-items: center; padding: var(--space-xs); border: 1px dashed var(--green-lo); border-radius: var(--radius-md); }
     .ct-neg__acordo b { color: var(--green-hi); }
 
-    /* ── responsivo ──────────────────────────────────────────────────────── */
-    @media (max-width: 79.99em) {
-      .ct-grade { grid-template-columns: minmax(15rem, 18rem) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: auto; }
-      .ct-lista, .ct-conversa { height: clamp(34rem, calc(100svh - var(--header-h) - 5rem), 52rem); }
-      .ct-painel { grid-column: 1 / -1; overflow: visible; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); align-items: start; }
-      .ct-painel > .ct-pane__t { grid-column: 1 / -1; }
+    /* ── suporte ───────────────────────────────────────────────────────── */
+    .ct-suporte {
+      position: fixed;
+      inset: 0;
+      width: min(100% - 2 * var(--page-pad), 34rem);
+      max-height: min(40rem, 100dvh - 2 * var(--space-l));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      margin: auto;
+      padding: var(--space-s);
+      border: 1px solid var(--green-lo);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(to bottom, color-mix(in oklch, var(--green) 7%, transparent), transparent 9rem), var(--bg-2);
+      color: var(--text);
     }
+    .ct-suporte::backdrop { background: color-mix(in oklch, var(--bg-0) 70%, transparent); }
+    .ct-suporte__topo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); }
+    .ct-suporte__t { font-size: var(--step-2); font-weight: 800; font-stretch: var(--wdth-semi); color: var(--green); }
+    .ct-suporte__lead { margin-block: var(--space-3xs) var(--space-xs); color: var(--text-muted); }
+    .ct-suporte__fechar {
+      display: inline-grid;
+      place-items: center;
+      width: var(--target-min);
+      height: var(--target-min);
+      border: 1px solid var(--text-muted);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .ct-suporte__fechar:hover { border-color: var(--green-hi); color: var(--green-hi); }
+    .ct-suporte__fechar:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+    .ct-suporte__lista { display: grid; gap: var(--space-3xs); margin: 0; padding: 0; }
+    .ct-suporte__item { border: 1px solid color-mix(in oklch, var(--green) 25%, transparent); border-radius: var(--radius-md); background: var(--bg-1); }
+    .ct-suporte__item[open] { border-color: var(--green-lo); background: var(--tint-green); }
+    .ct-suporte__item summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2xs);
+      min-height: var(--target-min);
+      padding: var(--space-2xs) var(--space-xs);
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+    }
+    .ct-suporte__item summary::-webkit-details-marker { display: none; }
+    .ct-suporte__item summary::after { content: '+'; font-family: var(--font-mono); color: var(--green); }
+    .ct-suporte__item[open] summary::after { content: '−'; }
+    .ct-suporte__item summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-md); }
+    .ct-suporte__item p { margin: 0; padding: 0 var(--space-xs) var(--space-xs); color: var(--text-muted); }
+
+    /* ── responsivo ──────────────────────────────────────────────────────── */
+    /* < 80em: lista + conversa lado a lado; o painel da compra abre no lugar da conversa (botão "Painel") */
+    @media (max-width: 79.99em) {
+      .ct-grade { grid-template-columns: minmax(15rem, 18rem) minmax(0, 1fr); }
+      .ct-grade .ct-painel-btn, .ct-grade .ct-painel__voltar { display: inline-flex; }
+      .ct-grade[data-vista='painel'] .ct-conversa { display: none; }
+      .ct-grade:not([data-vista='painel']) .ct-painel { display: none; }
+    }
+    /* celular: uma coisa por vez (lista → conversa → painel), acima da TabBar */
     @media (max-width: 47.99em) {
-      .ct { padding-block-start: var(--space-s); }
-      .ct-topo__lead { display: none; }
+      .ct { --ct-baixo: calc(3.75rem + env(safe-area-inset-bottom, 0px)); padding-block: var(--space-2xs); min-height: 26rem; }
       .ct-grade { grid-template-columns: minmax(0, 1fr); }
-      .ct-lista, .ct-conversa { height: calc(100svh - 11rem); min-height: 28rem; }
       .ct-grade[data-vista='lista'] .ct-conversa,
       .ct-grade[data-vista='lista'] .ct-painel { display: none; }
-      .ct-grade[data-vista='conversa'] .ct-lista { display: none; }
+      .ct-grade:not([data-vista='lista']) .ct-lista { display: none; }
       .ct-conv__topo .ct-voltar { display: inline-flex; }
-      .ct[data-vista='conversa'] .ct-topo { display: none; }
+      .ct[data-vista='conversa'] .ct-topo,
+      .ct[data-vista='painel'] .ct-topo { display: none; }
       .ct-tools { flex-wrap: nowrap; overflow-x: auto; padding-block-end: 0.2rem; }
       .ct-tool { flex: none; }
-      .ct-conv__topo { flex-wrap: wrap; padding-inline: var(--space-xs); }
+      .ct-conv__topo { padding-inline: var(--space-xs); gap: var(--space-2xs); }
       .ct-conv__topo .ct-avatar { display: none; }
-      .ct-conv__acoes { width: 100%; justify-content: start; }
+      .ct-conv__acoes { flex-wrap: nowrap; }
+      /* só ícone no celular; o rótulo continua para leitor de tela */
+      .ct-conv__topo .btn, .ct-painel__topo .btn { min-width: var(--target-min); padding-inline: 0; justify-content: center; }
+      .ct-conv__topo .btn__label, .ct-painel__topo .btn__label {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+      }
+      .ct-conv__topo .ct-confirma .btn { padding-inline: 0.6rem; }
+      .ct-conv__topo .ct-confirma .btn__label { position: static; width: auto; height: auto; clip-path: none; }
       .ct-msg { max-width: 92%; }
       .ct-enviar .btn__label { display: none; }
       .ct-enviar { min-width: var(--target-min); }
-      .ct-painel { grid-template-columns: minmax(0, 1fr); }
+      .ct-rapidas { flex-wrap: nowrap; overflow-x: auto; }
     }
   }
 </style>

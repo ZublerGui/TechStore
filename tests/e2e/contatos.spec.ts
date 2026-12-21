@@ -89,7 +89,7 @@ async function conectado(page: Page, api: Api, nome = 'Rafa', tel = '11 98765-43
   await novoContato(page, nome, tel);
   await expect(page.locator('#ct-conv-t')).toHaveText(nome);
   await api.texto(`/start ${await api.convite(nome)}`);
-  await expect(page.locator('.ct-selo')).toHaveText('número ainda não confirmado', { timeout: 8000 });
+  await expect(page.locator('.ct-selo')).toHaveText('número não confirmado', { timeout: 8000 });
 }
 
 test('home: botão Contatos fica logo acima do quadro de vidro da GPU e abre a página', async ({ page }) => {
@@ -151,7 +151,7 @@ test('contato: valida o número, convite do bot, fila e entrega quando ele abre 
   await expect(page.locator('.ct-convite__link')).toHaveValue(`https://t.me/${BOT}?start=${convite}`);
 
   await escrever(page, 'Oi! Tem a RX 9060 XT?');
-  await expect(page.locator('.ct-msg--eu .ct-entrega')).toHaveText('na fila: sai quando ele abrir o convite');
+  await expect(page.locator('.ct-msg--eu .ct-entrega')).toHaveText('na fila');
   expect(api.tg.enviadasPara(CHAT)).toHaveLength(0);
 
   await api.texto(`/start ${convite}`);
@@ -204,7 +204,7 @@ test('proposta: botões no Telegram, aceite vira acordo; contraproposta barata a
   await page.getByRole('button', { name: 'Enviar proposta' }).click();
   const prop = page.locator('.ct-msg--eu .ct-prop').last();
   await expect(prop.locator('.ct-prop__valor')).toContainText(/R\$\s?2\.000,00/);
-  await expect(prop.locator('.ct-prop__estado')).toContainText('pode aceitar, recusar ou fazer contraproposta');
+  await expect(prop.locator('.ct-prop__estado')).toContainText('aguardando resposta');
 
   const envio = api.tg.ultimaPara(CHAT)!;
   const botoes = (envio.params['reply_markup'] as { inline_keyboard: { text: string; callback_data: string }[][] }).inline_keyboard.flat();
@@ -238,7 +238,6 @@ test('número confirmado no Telegram: bate → selo verde; não bate → alerta'
   await conectado(page, api);
   await api.texto('', { text: undefined, contact: { phone_number: '+5511987654321', user_id: CHAT } });
   await expect(page.locator('.ct-selo')).toHaveText('número confirmado', { timeout: 8000 });
-  await expect(page.locator('.ct-item__meta')).toContainText('Número confirmado');
   await api.texto('', { text: undefined, contact: { phone_number: '5521911112222', user_id: CHAT } });
   await expect(page.locator('.ct-selo')).toHaveText('confirmou +55 (21) 91111-2222', { timeout: 8000 });
   await expect(page.locator('.ct-alerta').first()).toContainText('Número diferente do cadastrado');
@@ -306,18 +305,55 @@ test('servidor fora do ar: aviso e o texto não se perde', async ({ page }) => {
   await expect(page.locator('.ct-offline')).toBeHidden({ timeout: 8000 });
 });
 
-test('celular: lista → conversa → voltar', async ({ page }) => {
+test('celular: lista → conversa → painel → conversa → lista, sem a página rolar', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await abrir(page);
   await ativar(page);
   await novoContato(page, 'Ana', '11 97777-6666');
   await expect(page.locator('.ct-conversa')).toBeVisible();
   await expect(page.locator('.ct-lista')).toBeHidden();
+  await expect(page.locator('.ct-painel')).toBeHidden();
+  await page.getByRole('button', { name: 'Painel da compra' }).click();
+  await expect(page.locator('.ct-painel')).toBeVisible();
+  await expect(page.locator('.ct-conversa')).toBeHidden();
+  await expect(page.locator('.ct-ck__item')).toHaveCount(7);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), 'painel rola por dentro, a página não').toBe(true);
+  await page.getByRole('button', { name: 'Voltar para a conversa com Ana' }).click();
+  await expect(page.locator('.ct-conversa')).toBeVisible();
   await page.locator('.ct-voltar').click();
   await expect(page.locator('.ct-lista')).toBeVisible();
   await expect(page.locator('.ct-conversa')).toBeHidden();
   await page.locator('.ct-item', { hasText: 'Ana' }).click();
   await expect(page.locator('#ct-conv-t')).toHaveText('Ana');
+});
+
+for (const [w, h] of [[1440, 900], [1024, 768], [390, 844]] as const) {
+  test(`${w}px: a tela cabe na janela (sem rodapé, sem rolar a página) e só a conversa rola`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    const api = await abrir(page);
+    await ativar(page);
+    await conectado(page, api);
+    for (let i = 0; i < 25; i++) await api.texto(`mensagem ${i}`);
+    await expect(page.locator('.ct-msg--contato')).toHaveCount(25, { timeout: 8000 });
+    await expect(page.locator('.site-footer')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), 'página do tamanho da janela').toBe(true);
+    const log = await page.locator('.ct-log').evaluate((el) => ({ rola: el.scrollHeight > el.clientHeight, noFim: el.scrollHeight - el.scrollTop - el.clientHeight < 2 }));
+    expect(log).toEqual({ rola: true, noFim: true });
+  });
+}
+
+test('suporte: abre pelo botão, mostra as opções de erro com a solução e fecha com Esc', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await abrir(page);
+  await page.getByRole('button', { name: 'Suporte' }).click();
+  const painel = page.locator('#ct-suporte');
+  await expect(painel).toBeVisible();
+  await expect(painel.locator('summary')).toHaveCount(9);
+  await painel.getByText('A mensagem aparece como "não entregue"').click();
+  await expect(painel.getByText('Tentar de novo', { exact: false })).toBeVisible();
+  for (const s of await painel.locator('summary').all()) expect((await s.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await page.keyboard.press('Escape');
+  await expect(painel).toBeHidden();
 });
 
 test('/contatos: sem erros de console/CSP e sem atributo style= no HTML', async ({ page, request }) => {
