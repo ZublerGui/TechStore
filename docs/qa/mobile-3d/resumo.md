@@ -3,7 +3,9 @@
 Pedido do dono: "Melhore o site para que fique prático para o celular, a animação do site e 3D seja visível por
 todos sem fazer quaisquer download na máquina."
 
-Produção (Vercel, pública, sem login): https://mobile-3d-vercel.vercel.app
+Produção (Vercel, pública, sem login): https://techstorezubler.vercel.app — o mesmo site serve celular, tablet e
+computador (layout responsivo). O projeto de teste `mobile-3d-vercel` era uma cópia do mesmo código e foi apagado
+em 21/12/2026; as medições abaixo de 16/12 foram feitas nele.
 
 ## Antes × depois
 
@@ -54,6 +56,8 @@ Lighthouse "antes": `docs/qa/lighthouse.md` (commit e673f03). "Depois": `node te
   carregado + 8 peças), reduced-motion, nenhum asset externo, peso dos assets 3D.
 - Produção (`QA_BASE_URL=https://mobile-3d-vercel.vercel.app`, mobile + smoke + home em chromium, chromium-gpu,
   firefox e webkit): **98/98 passaram**.
+- 21/12/2026, no projeto único (`QA_BASE_URL=https://techstorezubler.vercel.app`): mobile + smoke + home **98/98** e
+  `contatos.spec.ts` (inclui 390 px) **36/36**, nos 4 projetos.
 
 ## Screenshots (produção)
 
