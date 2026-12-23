@@ -21,6 +21,7 @@
     "telegram:configurar": "node --env-file=.env.local scripts/telegram-configurar.ts",
     "astro": "astro",
     "build:assets": "node src/three/tools/build-assets.ts",
+    "prints": "node scripts/prints.ts",
     "qa:budget": "node tests/perf/budget.ts --out docs/qa/budget.md",
     "qa:lh": "node tests/perf/lighthouse.mjs"
   },
