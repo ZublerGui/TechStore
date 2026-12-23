@@ -1,16 +1,64 @@
 # TechStore
 
-Loja de peças de PC com visual "datasheet industrial noturno". São só 8 categorias: processadores, placas-mãe, memória RAM, placas de vídeo, armazenamento, fontes, coolers e gabinetes. Os preços são **próprios**: cada peça tem um índice de desempenho e o preço segue esse índice, pela fórmula publicada da categoria (no PIX ou em 10× sem juros).
+**Loja de peças de PC em que o preço de cada peça sai do desempenho dela: a mais fraca nunca custa mais que a mais forte.**
 
-O site é estático (Astro) e ainda não tem checkout. O carrinho fica no navegador (`localStorage`) como orçamento. As imagens de produto são desenhos técnicos originais (`public/art/`), não fotos.
+### [Ver o site no ar →](https://zublergui.github.io/TechStore/)
+
+[![Página inicial da TechStore: título "Preço pelo desempenho, peça por peça", campo de busca, atalhos das 8 categorias e uma placa de vídeo em um painel de vidro verde](docs/prints/home.webp)](https://zublergui.github.io/TechStore/)
+
+São 176 peças em 8 categorias: processadores, placas-mãe, memória RAM, placas de vídeo, armazenamento, fontes, coolers e gabinetes. Dá para pesquisar, comparar, montar um PC compatível e guardar o orçamento. Ainda não há checkout: a loja não vende nem cobra.
+
+## O que dá para fazer
+
+### Ver uma placa de vídeo por dentro, em 3D
+Ao rolar a página inicial, a placa se abre em camadas e cada parte ganha nome e função. O modelo 3D é original e também roda no celular.
+
+![Placa de vídeo aberta em camadas, em 3D, com etiquetas para backplate, placa de circuito, núcleo, heatpipes, dissipador, tampa e ventoinhas](docs/prints/explosao-3d.webp)
+
+### Filtrar e comparar peças
+Cada categoria tem filtros próprios (marca, memória, preço) e ordenação. Todo cartão mostra as especificações, o índice de desempenho e o preço no PIX ou em 10× sem juros. A busca encontra peças por marca, modelo, chip ou soquete.
+
+![Listagem de placas de vídeo com filtros de marca, VRAM e memória à esquerda e cartões com especificações, índice e preço](docs/prints/listagem.webp)
+
+### Entender o preço
+A página do produto mostra o índice de desempenho e como ele vira preço. Nenhum valor é copiado de outra loja, e a página [Como definimos os preços](https://zublergui.github.io/TechStore/sobre-os-precos/) explica o método.
+
+![Página da GeForce RTX 5070 com preço de R$ 3.799,90 no PIX, índice de desempenho 192 e desenho técnico da placa](docs/prints/produto.webp)
+
+### Montar um PC compatível
+O "Monte seu PC" vai etapa por etapa e esconde o que não encaixa nas peças já escolhidas. No fim, mostra a checagem de compatibilidade e o total, e manda tudo para o carrinho. Se falta um dado oficial, ele avisa "não foi possível checar" em vez de dizer que serve.
+
+![Resumo de uma montagem: lista de checagens de compatibilidade à esquerda e, à direita, as peças escolhidas com o total de R$ 8.759,20 no PIX](docs/prints/monte-seu-pc.webp)
+
+### Negociar com mais segurança
+Em Contatos, a conversa com o vendedor acontece dentro do site e chega a ele pelo Telegram. O painel compara a proposta com o preço da loja e alerta sobre sinais de golpe, como pedido de PIX adiantado.
+
+![Conversa com um vendedor fictício: proposta de R$ 2.000,00 por uma placa de vídeo e alertas de pagamento antecipado e pressão para decidir](docs/prints/contatos.webp)
+
+<sub>Os nomes, números e mensagens deste print são fictícios.</sub>
+
+### Usar no celular
+As telas se adaptam ao celular, com menu na parte de baixo e o mesmo 3D.
+
+<p>
+  <img src="docs/prints/celular-explosao-3d.webp" width="300" alt="No celular, a placa de vídeo aberta em 3D com marcadores numerados e a legenda das 8 partes">
+  <img src="docs/prints/celular-listagem.webp" width="300" alt="No celular, a listagem de placas de vídeo com botão de filtros, ordenação, índice e preço">
+</p>
+
+---
+
+# Documentação técnica
+
+O site é estático (Astro), e só o Contatos usa funções de servidor (`api/`, na Vercel). O carrinho fica no navegador (`localStorage`) como orçamento. Os preços seguem o índice de desempenho pela fórmula publicada da categoria. As imagens de produto são desenhos técnicos originais (`public/art/`), não fotos.
 
 ## No ar
-- **GitHub Pages** (sempre no ar): https://zublergui.github.io/TechStore/
+- **GitHub Pages** (endereço principal, sempre no ar): https://zublergui.github.io/TechStore/
+- **Vercel** (o mesmo site, mais a API do Contatos): https://techstorezubler.vercel.app/
 - **Servidor no meu PC** (no ar enquanto o PC estiver ligado): https://desktop-f8e0jtl.tailf03bb0.ts.net/
 
 ## Destaques técnicos
 - **Astro 7 estático com ilhas em TypeScript puro** (custom elements, sem framework de UI): 4,7–7,5 KB de JS gzip por rota de loja.
-- **Scroll story** com GSAP ScrollTrigger e CSS scroll-driven, um único canvas **Three.js** (WebGL2) carregado só depois do LCP, e fallback estático para celular, aparelho fraco e `prefers-reduced-motion`.
+- **Scroll story** com GSAP ScrollTrigger e CSS scroll-driven, um único canvas **Three.js** (WebGL2) carregado só depois do LCP, também no celular, com fallback estático para aparelho fraco e `prefers-reduced-motion`.
 - **Design system próprio**: tokens OKLCH com fallback hex, `@layer`, container queries e vidro em camadas (liquid glass só no Chromium).
 - **Preço coerente com desempenho**: índice por produto e fórmula por categoria, com teste garantindo que mais fraco nunca custa mais; catálogo validado por schema Zod (`validate:catalog`); compatibilidade com dado ausente diz "não foi possível checar".
 - **Qualidade medida**: Lighthouse mobile 99–100, CLS ≤ 0,02, CSP ligado, testes unitários (`node --test`) e e2e (Playwright) em Chromium, Firefox e WebKit.
@@ -28,11 +76,13 @@ npm run dev:stop   # para o dev server (npm run dev:fg roda em primeiro plano)
 ```
 
 Rotas principais:
-- `/`: home com a scroll story e o 3D. No celular, em aparelho fraco ou com `prefers-reduced-motion`, aparece o poster estático.
+- `/`: home com a scroll story e o 3D. Em aparelho fraco ou com `prefers-reduced-motion`, aparece o poster estático.
 - `/processadores`, `/placas-mae`, `/memoria-ram`, `/placas-de-video`, `/armazenamento`, `/fontes`, `/coolers`, `/gabinetes`
 - `/produto/<slug>`
+- `/monte-seu-pc`
 - `/carrinho`
 - `/busca`
+- `/contatos`
 - `/sobre-os-precos`
 - `/styleguide`: design system, sem indexação.
 
@@ -50,6 +100,7 @@ Na home, `?motion=lite` e `?motion=completo` forçam o modo de animação e `?fp
 | `npm run validate:catalog` | valida o catálogo: specs fora do schema, fonte de loja, spec de energia ou dimensão sem fonte oficial, índice ou preço fora da fórmula, produto mais fraco custando mais. É estrito por padrão; `-- --permissivo` só avisa das dimensões. |
 | `npm run test:unit` | testes unitários (`node --test`): preço, consultas, compatibilidade, carrinho, motion |
 | `npm run test:e2e` | Playwright no Chromium, Firefox e WebKit (rode `npm run build` antes) |
+| `npm run prints` | refaz os prints deste README em `docs/prints/` (rode `npm run build` antes; o 3D precisa de GPU). `-- home produto` refaz só os citados |
 | `npm run qa:budget` | JS/CSS/HTML gzip por rota e peso dos assets, gravado em `docs/qa/budget.md` |
 | `npm run qa:lh -- /rota …` | Lighthouse mobile, gravado em `docs/qa/lighthouse.md` |
 | `npm run build:assets` | regenera o modelo 3D (`public/models/gpu.glb`), os quadros da montagem e os posters |
@@ -94,4 +145,5 @@ O CSP é gerado pelo Astro como `<meta>` em cada página (`security.csp` no `ast
 - `docs/precos/metodo.md` e `docs/precos/tabela.md`: método de precificação própria e tabela atual.
 - `docs/precos/2026-12.md`: histórico da antiga reverificação em lojas (substituída em 17/12/2026).
 - `docs/qa/`: relatórios de QA, orçamento, Lighthouse e screenshots por marco.
+- `docs/prints/`: prints deste README, feitos por `scripts/prints.ts`.
 - `docs/assets.md`: créditos e licenças dos assets (modelo 3D procedural, fontes OFL).
